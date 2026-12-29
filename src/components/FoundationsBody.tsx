@@ -48,12 +48,6 @@ const RADIUS_STYLE_OPTIONS: { value: 'round' | 'squircle'; label: string }[] = [
   { value: 'round', label: 'Round' },
   { value: 'squircle', label: 'Squircle' }
 ];
-const GRID_FILTER_OPTIONS: { value: 'all' | GridBreakpointId; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'desktop', label: 'Desktop' },
-  { value: 'tablet', label: 'Tablet' },
-  { value: 'mobile', label: 'Mobile' }
-];
 
 const FIGMA_COLORS_URL =
   'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=375-2';
@@ -713,13 +707,10 @@ export function FoundationsBody({
 
   // Spacing, Radius & Grids state
   const [srgTab, setSrgTab] = useState<'spacing' | 'radius' | 'grids'>('spacing');
-  const [activeSpaceToken, setActiveSpaceToken] = useState<string>('space/md');
   const [spacingMatrixView, setSpacingMatrixView] = useState<'scale' | 'ratio'>('scale');
   const [innerRadius, setInnerRadius] = useState<number>(12);
   const [padSize, setPadSize] = useState<number>(16);
   const [squircle, setSquircle] = useState<boolean>(false);
-  const [activeGridIdx, setActiveGridIdx] = useState<number>(0);
-  const [gridFilter, setGridFilter] = useState<'all' | GridBreakpointId>('all');
 
   const copyValue = async (val: string, label?: string) => {
     await navigator.clipboard.writeText(val);
@@ -1460,36 +1451,18 @@ export function FoundationsBody({
   }
 
   // spacing-radius-grids
-  const activeSpace = SPACING_TOKENS.find((s) => s.token === activeSpaceToken) ?? SPACING_TOKENS[2];
   const outerRadius = innerRadius + padSize;
   const cornerStyle = squircle ? 'squircle' : 'round';
-  const activeGrid = GRID_SPECS[activeGridIdx] ?? GRID_SPECS[0];
   const hasRadiusChanges = innerRadius !== 12 || padSize !== 16 || squircle;
-  const hasSrgChanges =
-    activeSpaceToken !== 'space/md' ||
-    spacingMatrixView !== 'scale' ||
-    hasRadiusChanges ||
-    activeGridIdx !== 0 ||
-    gridFilter !== 'all';
+  const hasSrgChanges = spacingMatrixView !== 'scale' || hasRadiusChanges;
 
   const resetSrgAdjustments = () => {
-    setActiveSpaceToken('space/md');
     setSpacingMatrixView('scale');
     setInnerRadius(12);
     setPadSize(16);
     setSquircle(false);
-    setActiveGridIdx(0);
-    setGridFilter('all');
     onNotify('Reset spacing, radius & grid adjustments');
   };
-
-  const allGridTokenRows = GRID_SPECS.flatMap((g) => [
-    { id: g.id, token: `${g.token}-cols`, label: `${g.name} columns`, value: `${g.columns} cols` },
-    { id: g.id, token: `${g.token}-gutter`, label: `${g.name} gutter`, value: g.gutter },
-    { id: g.id, token: `${g.token}-margin`, label: `${g.name} margin`, value: g.margin }
-  ]);
-  const visibleGridTokenRows =
-    gridFilter === 'all' ? allGridTokenRows : allGridTokenRows.filter((row) => row.id === gridFilter);
 
   return (
     <motion.main key="spacing-radius-grids" className="shell fd-page" initial="hidden" animate="visible" exit="exit">
@@ -1506,7 +1479,7 @@ export function FoundationsBody({
           domain="space"
           role="scale"
           modifier="pad"
-          example={`${activeSpace.token} · ${toCssVar(activeSpace.token)}`}
+          example="space/md · var(--space-md)"
         />
       ) : srgTab === 'radius' ? (
         <TokenGrammarBar
@@ -1520,7 +1493,7 @@ export function FoundationsBody({
           domain="grid"
           role="breakpoint"
           modifier="prop"
-          example={`grid/${activeGrid.id}-cols · var(--grid-${activeGrid.id}-cols)`}
+          example="grid/desktop-cols · var(--grid-desktop-cols)"
         />
       )}
 
@@ -1549,51 +1522,14 @@ export function FoundationsBody({
           {srgTab === 'spacing' && (
             <motion.div key="srg-spacing" className="fd-tab-panel" {...TAB_PANEL_MOTION}>
               <div className="fd-subcard">
-                <div className="fd-type-specimen">
-                  <div className="fd-specimen-left">
-                    <span className="fd-eyebrow">Spacing Specimen · {activeSpace.token}</span>
-                    <div className="fd-specimen-metric">
-                      <span>{activeSpace.px}px</span>
-                      <small>{activeSpace.rem}</small>
-                    </div>
-                    <div className="fd-spacing-stage is-hero" aria-hidden="true">
-                      <span className="fd-spacing-block" />
-                      <span className="fd-spacing-gap" style={{ width: `${activeSpace.px}px` }}>
-                        <span className="fd-spacing-measure">{activeSpace.px}</span>
-                      </span>
-                      <span className="fd-spacing-block" />
-                    </div>
-                    <p className="fd-specimen-desc">{activeSpace.usage}</p>
-                  </div>
-
-                  <div className="fd-weights-stack is-compact">
-                    {SPACING_TOKENS.map((s) => (
-                      <button
-                        key={s.token}
-                        type="button"
-                        className={`fd-weight-row is-compact${activeSpaceToken === s.token ? ' is-active' : ''}`}
-                        onClick={() => setActiveSpaceToken(s.token)}
-                      >
-                        <span className="fd-selector-num">{s.px}</span>
-                        <span className="fd-weight-meta">
-                          <strong>{s.token}</strong>
-                          <small>{s.rem} · {s.px}px</small>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="fd-subcard">
                 <div className="fd-card-head">
                   <div>
-                    <span className="fd-eyebrow">Spacing Token Matrix</span>
-                    <h2>Scale &amp; Padding Law</h2>
+                    <span className="fd-eyebrow">4px Geometric Rhythm</span>
+                    <h2>Spacing Scale</h2>
                   </div>
                   <SegmentedControl
                     id="fd-spacing-matrix-view"
-                    ariaLabel="Spacing matrix view"
+                    ariaLabel="Spacing view"
                     options={SPACING_VIEW_OPTIONS}
                     value={spacingMatrixView}
                     onChange={setSpacingMatrixView}
@@ -1601,64 +1537,61 @@ export function FoundationsBody({
                 </div>
 
                 <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={spacingMatrixView} className="fd-type-matrix" {...TAB_PANEL_MOTION}>
-                    {spacingMatrixView === 'scale'
-                      ? SPACING_TOKENS.map((s) => {
-                          const cssVar = toCssVar(s.token);
-                          return (
-                            <button
-                              key={s.token}
-                              type="button"
-                              className="fd-token-row"
-                              onClick={() => copyValue(cssVar, s.token)}
-                            >
-                              <div className="fd-token-row-left">
-                                <span className="fd-selector-num is-row">{s.px}</span>
-                                <span className="fd-token-row-text">
-                                  <strong>{s.token}</strong>
-                                  <small>{s.usage}</small>
+                  {spacingMatrixView === 'scale' ? (
+                    <motion.div key="scale" className="fd-space-ruler-list" {...TAB_PANEL_MOTION}>
+                      {SPACING_TOKENS.map((s) => {
+                        const cssVar = toCssVar(s.token);
+                        return (
+                          <div key={s.token} className="fd-space-ruler-row">
+                            <div className="fd-space-ruler-token">
+                              <strong>{s.token}</strong>
+                              <small>{cssVar}</small>
+                            </div>
+                            <div className="fd-caliper-track" aria-hidden="true">
+                              <span
+                                className="fd-caliper-bar"
+                                style={{ width: `${Math.min(144, s.px * 2.2)}px` }}
+                              />
+                            </div>
+                            <div className="fd-space-ruler-metric">
+                              <strong>{s.px}px</strong>
+                              <span>{s.rem}</span>
+                            </div>
+                            <p className="fd-space-ruler-usage">{s.usage}</p>
+                          </div>
+                        );
+                      })}
+                    </motion.div>
+                  ) : (
+                    <motion.div key="ratio" className="fd-ratio-grid" {...TAB_PANEL_MOTION}>
+                      {PADDING_RATIO_PAIRS.map((p) => {
+                        const cssVar = toCssVar(p.token);
+                        return (
+                          <div key={p.token} className="fd-ratio-card">
+                            <div className="fd-ratio-stage" aria-hidden="true">
+                              <span
+                                className="fd-ratio-box"
+                                style={{
+                                  padding: `${Math.min(14, p.py)}px ${Math.min(28, p.px)}px`
+                                }}
+                              >
+                                <span className="fd-ratio-core">
+                                  {p.py} × {p.px}
                                 </span>
-                              </div>
-                              <div className="fd-token-row-right">
-                                <span className="fd-spacing-bar-wrap" aria-hidden="true">
-                                  <span className="fd-spacing-bar" style={{ width: `${Math.max(8, s.px * 2)}px` }} />
-                                </span>
-                                <span className="fd-mono-spec">{s.px}px · {s.rem}</span>
+                              </span>
+                            </div>
+                            <div className="fd-ratio-meta">
+                              <div className="fd-ratio-meta-head">
+                                <strong>{p.token}</strong>
                                 <span className="fd-pill">{cssVar}</span>
                               </div>
-                            </button>
-                          );
-                        })
-                      : PADDING_RATIO_PAIRS.map((p) => {
-                          const cssVar = toCssVar(p.token);
-                          return (
-                            <button
-                              key={p.token}
-                              type="button"
-                              className="fd-token-row"
-                              onClick={() => copyValue(`padding: ${p.py}px ${p.px}px;`, p.token)}
-                            >
-                              <div className="fd-token-row-left">
-                                <span
-                                  className="fd-ratio-demo-pill"
-                                  style={{ padding: `${Math.max(4, Math.min(8, p.py))}px ${Math.max(8, Math.min(16, p.px))}px` }}
-                                  aria-hidden="true"
-                                >
-                                  2:1
-                                </span>
-                                <span className="fd-token-row-text">
-                                  <strong>{p.token}</strong>
-                                  <small>{p.label} · {p.usage}</small>
-                                </span>
-                              </div>
-                              <div className="fd-token-row-right">
-                                <span className="fd-mono-spec">py {p.py} · px {p.px}</span>
-                                <span className="fd-pill">{cssVar}</span>
-                              </div>
-                            </button>
-                          );
-                        })}
-                  </motion.div>
+                              <small>{p.usage}</small>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </motion.div>
+                  )}
                 </AnimatePresence>
               </div>
 
@@ -1771,7 +1704,7 @@ export function FoundationsBody({
               <div className="fd-subcard">
                 <div className="fd-card-head">
                   <div>
-                    <span className="fd-eyebrow">Radius Token Matrix</span>
+                    <span className="fd-eyebrow">Radius Tokens</span>
                     <h2>Corner Scale</h2>
                   </div>
                   <SegmentedControl
@@ -1783,38 +1716,24 @@ export function FoundationsBody({
                   />
                 </div>
 
-                <div className="fd-type-matrix">
+                <div className="fd-radius-showcase-grid">
                   {RADIUS_STEPS.map((step) => {
-                    const cssVal = step.value >= 9999 ? '9999px' : `${step.value}px`;
-                    const cssVar = toCssVar(step.token);
+                    const cssVal = step.value >= 9999 ? 'Full / Pill' : `${step.value}px`;
                     return (
-                      <button
-                        key={step.token}
-                        type="button"
-                        className="fd-token-row"
-                        onClick={() => copyValue(cssVar, step.token)}
-                      >
-                        <div className="fd-token-row-left">
-                          <span
-                            className="fd-radius-row-swatch"
-                            style={
-                              {
-                                borderRadius: step.value >= 9999 ? '9999px' : `${Math.min(step.value, 16)}px`,
-                                cornerShape: cornerStyle
-                              } as React.CSSProperties
-                            }
-                            aria-hidden="true"
-                          />
-                          <span className="fd-token-row-text">
-                            <strong>{step.token}</strong>
-                            <small>{step.value >= 9999 ? 'Full / Pill contour' : `${step.value}px corner radius`}</small>
-                          </span>
-                        </div>
-                        <div className="fd-token-row-right">
-                          <span className="fd-mono-spec">{step.value >= 9999 ? 'Full (Pill)' : cssVal}</span>
-                          <span className="fd-pill">{cssVar}</span>
-                        </div>
-                      </button>
+                      <div key={step.token} className="fd-radius-showcase-item">
+                        <span
+                          className="fd-radius-swatch"
+                          style={
+                            {
+                              borderRadius: step.value >= 9999 ? '9999px' : `${Math.min(step.value, 24)}px`,
+                              cornerShape: cornerStyle
+                            } as React.CSSProperties
+                          }
+                          aria-hidden="true"
+                        />
+                        <strong>{step.token}</strong>
+                        <span>{cssVal}</span>
+                      </div>
                     );
                   })}
                 </div>
@@ -1825,98 +1744,35 @@ export function FoundationsBody({
           {srgTab === 'grids' && (
             <motion.div key="srg-grids" className="fd-tab-panel" {...TAB_PANEL_MOTION}>
               <div className="fd-subcard">
-                <div className="fd-type-specimen">
-                  <div className="fd-specimen-left">
-                    <span className="fd-eyebrow">{activeGrid.viewport}</span>
-                    <div className="fd-specimen-title">{activeGrid.name}</div>
+                <div className="fd-grids-stack">
+                  {GRID_SPECS.map((g) => (
+                    <div key={g.id} className="fd-grid-item">
+                      <div className="fd-card-head">
+                        <div>
+                          <span className="fd-eyebrow">{g.viewport}</span>
+                          <h2>{g.name}</h2>
+                        </div>
+                        <div className="fd-grid-meta">
+                          <span>{g.token}</span>
+                          <span>{g.columns} cols</span>
+                          <span>Gutter {g.gutter}</span>
+                          <span>Margin {g.margin}</span>
+                        </div>
+                      </div>
 
-                    <div
-                      className="fd-grid-blueprint is-hero"
-                      style={{ gridTemplateColumns: `repeat(${activeGrid.columns}, minmax(0, 1fr))` }}
-                      aria-hidden="true"
-                    >
-                      {Array.from({ length: activeGrid.columns }).map((_, idx) => (
-                        <span key={idx} className="fd-grid-col" />
-                      ))}
-                    </div>
-
-                    <div className="fd-grid-meta">
-                      <span>{activeGrid.columns} cols</span>
-                      <span>Gutter {activeGrid.gutter}</span>
-                      <span>Margin {activeGrid.margin}</span>
-                    </div>
-                    <p className="fd-grid-note">{activeGrid.notes}</p>
-                  </div>
-
-                  <div className="fd-weights-stack">
-                    {GRID_SPECS.map((g, idx) => (
-                      <button
-                        key={g.id}
-                        type="button"
-                        className={`fd-weight-row${activeGridIdx === idx ? ' is-active' : ''}`}
-                        onClick={() => {
-                          setActiveGridIdx(idx);
-                          setGridFilter(g.id);
-                        }}
+                      <div
+                        className="fd-grid-blueprint"
+                        style={{ gridTemplateColumns: `repeat(${g.columns}, minmax(0, 1fr))` }}
+                        aria-hidden="true"
                       >
-                        <span className="fd-selector-num">{g.columns}</span>
-                        <span className="fd-weight-meta">
-                          <strong>{g.token}</strong>
-                          <small>{g.name} · {g.columns} cols · Gutter {g.gutter}</small>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
+                        {Array.from({ length: g.columns }).map((_, idx) => (
+                          <span key={idx} className="fd-grid-col" />
+                        ))}
+                      </div>
+                      <p className="fd-grid-note">{g.notes}</p>
+                    </div>
+                  ))}
                 </div>
-              </div>
-
-              <div className="fd-subcard">
-                <div className="fd-card-head">
-                  <div>
-                    <span className="fd-eyebrow">Grid Token Matrix</span>
-                    <h2>Breakpoint Tokens</h2>
-                  </div>
-                  <SegmentedControl
-                    id="fd-grid-filter"
-                    ariaLabel="Filter grid breakpoint tokens"
-                    options={GRID_FILTER_OPTIONS}
-                    value={gridFilter}
-                    onChange={(v) => {
-                      setGridFilter(v);
-                      if (v !== 'all') {
-                        const idx = GRID_SPECS.findIndex((g) => g.id === v);
-                        if (idx >= 0) setActiveGridIdx(idx);
-                      }
-                    }}
-                  />
-                </div>
-
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={gridFilter} className="fd-type-matrix" {...TAB_PANEL_MOTION}>
-                    {visibleGridTokenRows.map((row) => {
-                      const cssVar = toCssVar(row.token);
-                      return (
-                        <button
-                          key={row.token}
-                          type="button"
-                          className="fd-token-row"
-                          onClick={() => copyValue(cssVar, row.token)}
-                        >
-                          <div className="fd-token-row-left">
-                            <span className="fd-token-row-text">
-                              <strong>{row.token}</strong>
-                              <small>{row.label}</small>
-                            </span>
-                          </div>
-                          <div className="fd-token-row-right">
-                            <span className="fd-mono-spec">{row.value}</span>
-                            <span className="fd-pill">{cssVar}</span>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </motion.div>
-                </AnimatePresence>
               </div>
             </motion.div>
           )}
