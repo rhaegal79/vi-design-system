@@ -1673,8 +1673,8 @@ body {
   --vi-sl-pad: 3px;
   --vi-sl-inner-h: calc(var(--vi-sl-track-h) - 6px);
   --vi-sl-inner-r: max(0px, calc(var(--vi-sl-bar-r) - 3px));
-  --vi-ps-track: #1f1f25;
-  --vi-ps-track-hover: #26262e;
+  --vi-ps-track: #101014;
+  --vi-ps-track-hover: #141419;
 }
 
 [data-theme='light'] .controls-box .radius-slider-slot .vi-slider-field.vi-slider-field {
