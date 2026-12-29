@@ -26,13 +26,13 @@ export interface BadgeGroupSnippetState {
   radius: number;
 }
 
-const TW_TONE: Record<BadgeTone, { subtle: string; border: string; text: string; solid: string }> = {
-  neutral: { subtle: 'bg-zinc-200 dark:bg-zinc-800', border: 'border-zinc-300 dark:border-zinc-700', text: 'text-zinc-800 dark:text-zinc-300', solid: 'bg-zinc-600 text-white' },
-  brand: { subtle: 'bg-zinc-200 dark:bg-zinc-800', border: 'border-zinc-950 dark:border-zinc-50', text: 'text-zinc-950 dark:text-zinc-50', solid: 'bg-zinc-950 text-white dark:bg-zinc-50 dark:text-zinc-950' },
-  success: { subtle: 'bg-emerald-100 dark:bg-emerald-950', border: 'border-emerald-500', text: 'text-emerald-700 dark:text-emerald-400', solid: 'bg-emerald-600 text-white' },
-  warning: { subtle: 'bg-amber-100 dark:bg-amber-950', border: 'border-amber-500', text: 'text-amber-700 dark:text-amber-400', solid: 'bg-amber-600 text-white' },
-  error: { subtle: 'bg-red-100 dark:bg-red-950', border: 'border-red-500', text: 'text-red-700 dark:text-red-400', solid: 'bg-red-600 text-white' },
-  info: { subtle: 'bg-sky-100 dark:bg-sky-950', border: 'border-sky-500', text: 'text-sky-700 dark:text-sky-400', solid: 'bg-sky-600 text-white' }
+const TW_TONE: Record<BadgeTone, { subtle: string; soft: string; border: string; text: string; solid: string }> = {
+  neutral: { subtle: 'bg-zinc-200 dark:bg-zinc-800', soft: 'bg-zinc-200 dark:bg-zinc-800', border: 'border-zinc-300 dark:border-zinc-700', text: 'text-zinc-800 dark:text-zinc-300', solid: 'bg-zinc-600 text-white' },
+  brand: { subtle: 'bg-zinc-200 dark:bg-zinc-800', soft: 'bg-zinc-300 dark:bg-zinc-800', border: 'border-zinc-950 dark:border-zinc-50', text: 'text-zinc-950 dark:text-zinc-50', solid: 'bg-zinc-950 text-white dark:bg-zinc-50 dark:text-zinc-950' },
+  success: { subtle: 'bg-emerald-100 dark:bg-emerald-950', soft: 'bg-emerald-200 dark:bg-emerald-900', border: 'border-emerald-500', text: 'text-emerald-800 dark:text-emerald-400', solid: 'bg-emerald-600 text-white' },
+  warning: { subtle: 'bg-amber-100 dark:bg-amber-950', soft: 'bg-amber-200 dark:bg-amber-900', border: 'border-amber-500', text: 'text-amber-800 dark:text-amber-400', solid: 'bg-amber-600 text-white' },
+  error: { subtle: 'bg-red-100 dark:bg-red-950', soft: 'bg-red-200 dark:bg-red-900', border: 'border-red-500', text: 'text-red-800 dark:text-red-400', solid: 'bg-red-600 text-white' },
+  info: { subtle: 'bg-sky-100 dark:bg-sky-950', soft: 'bg-sky-200 dark:bg-sky-900', border: 'border-sky-500', text: 'text-sky-800 dark:text-sky-400', solid: 'bg-sky-600 text-white' }
 };
 
 const TW_SIZE: Record<BadgeSize, string> = {
@@ -49,7 +49,7 @@ function twBadgeClasses(s: { variant: BadgeStyle; tone: BadgeTone; size: BadgeSi
   const t = TW_TONE[s.tone];
   const byStyle: Record<BadgeStyle, string> = {
     subtle: `${t.subtle} border ${t.border} ${t.text}`,
-    soft: `${t.subtle} border border-transparent ${t.text}`,
+    soft: `${t.soft} border border-transparent ${t.text}`,
     outline: `bg-transparent border ${t.border} ${t.text}`,
     solid: `${t.solid} border border-transparent`,
     ghost: `bg-transparent border border-transparent ${t.text}`
@@ -221,7 +221,7 @@ ${s.position === 'leading' ? `${badge}\n${msg}${arrow}` : `${msg}\n${badge}`}
       'inline-flex items-center gap-2 p-1 font-medium',
       s.position === 'leading' ? 'pr-3' : 'pl-3',
       twRadius(s.radius),
-      s.variant === 'subtle' ? `${t.subtle} ${t.text} ${t.border}` : `${t.subtle} ${t.text} border-transparent`,
+      s.variant === 'subtle' ? `${t.subtle} ${t.text} ${t.border}` : `${t.soft} ${t.text} border-transparent`,
       'border',
       'transition-colors duration-[140ms] hover:duration-[220ms] ease-[cubic-bezier(0.2,0.8,0.2,1)]'
     ].join(' ');
