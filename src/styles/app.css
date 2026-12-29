@@ -1288,6 +1288,76 @@ body {
   min-height: 176px;
 }
 
+.badge-stage-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+.real-ui-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.real-ui-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.real-ui-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.real-ui-row--head {
+  padding-top: 0;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.real-ui-row-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.real-ui-row-muted {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.real-ui-canvas {
+  justify-content: center;
+}
+
+.real-ui-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.real-ui-badge-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  cursor: pointer;
+}
+
 .real-ui-top {
   display: flex;
   flex-direction: column;

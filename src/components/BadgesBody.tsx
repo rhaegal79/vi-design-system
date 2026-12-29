@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ViBadge, type BadgeSize, type BadgeStyle, type BadgeTone } from '../../packages/badges';
+import { ViButton } from '../../packages/react/ViButton';
 import { VI_DURATION_ENTER, VI_DURATION_EXIT, VI_EASE, VI_ENTER, createViLayerVariants } from '../../packages/motion';
 import { SegmentedControl } from './SegmentedControl';
 import {
@@ -352,11 +353,15 @@ export function BadgesBody({ onNotify }: { onNotify: (msg: string) => void }) {
                     </motion.span>
                   ))}
                   <motion.span key="__add" layout transition={VI_ENTER} style={{ display: 'inline-flex' }}>
-                    <button type="button" className="real-ui-badge-btn" onClick={() => setTags(FILTER_TAGS)} disabled={tags.length === FILTER_TAGS.length}>
-                      <ViBadge variant="ghost" tone="neutral" size="lg" leadingIcon={<StrokeIcon path="M12 5v14M5 12h14" />}>
-                        Reset
-                      </ViBadge>
-                    </button>
+                    <ViButton
+                      variant="secondary"
+                      size="sm"
+                      leadingIcon={<StrokeIcon path="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5" />}
+                      onClick={() => setTags(FILTER_TAGS)}
+                      disabled={tags.length === FILTER_TAGS.length}
+                    >
+                      Reset
+                    </ViButton>
                   </motion.span>
                 </AnimatePresence>
               </div>

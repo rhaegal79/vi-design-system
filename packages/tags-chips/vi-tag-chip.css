@@ -12,8 +12,8 @@
 
   /* Dark Mode Semantic Tokens (Default) */
   --vi-tc-bg-surface: #141416;
-  --vi-tc-bg-soft: #1f1f24;
-  --vi-tc-bg-soft-hover: #2a2a31;
+  --vi-tc-bg-soft: #24242b;
+  --vi-tc-bg-soft-hover: #2f2f38;
   --vi-tc-bg-brand: #fafafa;
   --vi-tc-bg-brand-hover: #e5e5e5;
   --vi-tc-bg-disabled: #18181b;
@@ -30,17 +30,17 @@
   --vi-tc-border-disabled: #222226;
 
   /* Semantic Tones (Dark Mode) */
-  --vi-tc-success-bg: #0b2419;
+  --vi-tc-success-bg: #0e2e1f;
   --vi-tc-success-solid: #079455;
   --vi-tc-success-text: #47cd89;
   --vi-tc-success-border: #17b26a;
 
-  --vi-tc-warning-bg: #2a1d08;
+  --vi-tc-warning-bg: #332209;
   --vi-tc-warning-solid: #dc6803;
   --vi-tc-warning-text: #fdb022;
   --vi-tc-warning-border: #f79009;
 
-  --vi-tc-danger-bg: #2c1311;
+  --vi-tc-danger-bg: #361513;
   --vi-tc-danger-solid: #d92d20;
   --vi-tc-danger-text: #f97066;
   --vi-tc-danger-border: #f04438;
@@ -53,8 +53,8 @@
 [data-theme='light'] .vi-chip-group,
 [data-theme='light'] .vi-tag-input-wrap {
   --vi-tc-bg-surface: #ffffff;
-  --vi-tc-bg-soft: #ededf1;
-  --vi-tc-bg-soft-hover: #e1e1e8;
+  --vi-tc-bg-soft: #e4e4ec;
+  --vi-tc-bg-soft-hover: #d8d8e4;
   --vi-tc-bg-brand: #0e0e11;
   --vi-tc-bg-brand-hover: #26262a;
   --vi-tc-bg-disabled: #efeff3;
@@ -71,17 +71,17 @@
   --vi-tc-border-disabled: #e4e4e7;
 
   /* Semantic Tones (Light Mode) */
-  --vi-tc-success-bg: #ecfdf3;
+  --vi-tc-success-bg: #d1fadf;
   --vi-tc-success-solid: #079455;
   --vi-tc-success-text: #067647;
   --vi-tc-success-border: #17b26a;
 
-  --vi-tc-warning-bg: #fffaeb;
+  --vi-tc-warning-bg: #fef0c7;
   --vi-tc-warning-solid: #dc6803;
   --vi-tc-warning-text: #b54708;
   --vi-tc-warning-border: #f79009;
 
-  --vi-tc-danger-bg: #fef3f2;
+  --vi-tc-danger-bg: #fee4e2;
   --vi-tc-danger-solid: #d92d20;
   --vi-tc-danger-text: #b42318;
   --vi-tc-danger-border: #f04438;

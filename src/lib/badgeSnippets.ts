@@ -27,12 +27,12 @@ export interface BadgeGroupSnippetState {
 }
 
 const TW_TONE: Record<BadgeTone, { subtle: string; border: string; text: string; solid: string }> = {
-  neutral: { subtle: 'bg-zinc-100 dark:bg-zinc-900', border: 'border-zinc-200 dark:border-zinc-800', text: 'text-zinc-700 dark:text-zinc-300', solid: 'bg-zinc-600 text-white' },
-  brand: { subtle: 'bg-zinc-100 dark:bg-zinc-900', border: 'border-zinc-950 dark:border-zinc-50', text: 'text-zinc-950 dark:text-zinc-50', solid: 'bg-zinc-950 text-white dark:bg-zinc-50 dark:text-zinc-950' },
-  success: { subtle: 'bg-emerald-50 dark:bg-emerald-950', border: 'border-emerald-500', text: 'text-emerald-700 dark:text-emerald-400', solid: 'bg-emerald-600 text-white' },
-  warning: { subtle: 'bg-amber-50 dark:bg-amber-950', border: 'border-amber-500', text: 'text-amber-700 dark:text-amber-400', solid: 'bg-amber-600 text-white' },
-  error: { subtle: 'bg-red-50 dark:bg-red-950', border: 'border-red-500', text: 'text-red-600 dark:text-red-400', solid: 'bg-red-600 text-white' },
-  info: { subtle: 'bg-blue-50 dark:bg-blue-950', border: 'border-blue-500', text: 'text-blue-700 dark:text-blue-400', solid: 'bg-blue-600 text-white' }
+  neutral: { subtle: 'bg-zinc-200 dark:bg-zinc-800', border: 'border-zinc-300 dark:border-zinc-700', text: 'text-zinc-800 dark:text-zinc-300', solid: 'bg-zinc-600 text-white' },
+  brand: { subtle: 'bg-zinc-200 dark:bg-zinc-800', border: 'border-zinc-950 dark:border-zinc-50', text: 'text-zinc-950 dark:text-zinc-50', solid: 'bg-zinc-950 text-white dark:bg-zinc-50 dark:text-zinc-950' },
+  success: { subtle: 'bg-emerald-100 dark:bg-emerald-950', border: 'border-emerald-500', text: 'text-emerald-700 dark:text-emerald-400', solid: 'bg-emerald-600 text-white' },
+  warning: { subtle: 'bg-amber-100 dark:bg-amber-950', border: 'border-amber-500', text: 'text-amber-700 dark:text-amber-400', solid: 'bg-amber-600 text-white' },
+  error: { subtle: 'bg-red-100 dark:bg-red-950', border: 'border-red-500', text: 'text-red-700 dark:text-red-400', solid: 'bg-red-600 text-white' },
+  info: { subtle: 'bg-sky-100 dark:bg-sky-950', border: 'border-sky-500', text: 'text-sky-700 dark:text-sky-400', solid: 'bg-sky-600 text-white' }
 };
 
 const TW_SIZE: Record<BadgeSize, string> = {
