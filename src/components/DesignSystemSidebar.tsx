@@ -220,7 +220,6 @@ interface SidebarTreeContentProps {
   expanded: Record<string, boolean>;
   onToggleGroup: (groupId: string) => void;
   onSelectItem: (id: DocPage) => void;
-  onResetAll?: () => void;
   inputId: string;
   inputRef?: React.RefObject<HTMLInputElement | null>;
 }
@@ -232,7 +231,6 @@ function SidebarTreeContent({
   expanded,
   onToggleGroup,
   onSelectItem,
-  onResetAll,
   inputId,
   inputRef
 }: SidebarTreeContentProps) {
@@ -587,30 +585,6 @@ function SidebarTreeContent({
         </nav>
       </ViScrollArea>
 
-      {onResetAll && (
-        <button
-          type="button"
-          className="ds-reset-foot"
-          onClick={onResetAll}
-        >
-          <svg
-            width="13"
-            height="13"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-            <path d="M3 3v5h5" />
-          </svg>
-          <span>Reset adjustments</span>
-        </button>
-      )}
-
       <a
         href={`${FIGMA_FILE_BASE}?node-id=0-1`}
         target="_blank"
@@ -628,10 +602,9 @@ function SidebarTreeContent({
 export interface DesignSystemSidebarProps {
   page: DocPage;
   onPageChange: (page: DocPage) => void;
-  onResetAll?: () => void;
 }
 
-export function DesignSystemSidebar({ page, onPageChange, onResetAll }: DesignSystemSidebarProps) {
+export function DesignSystemSidebar({ page, onPageChange }: DesignSystemSidebarProps) {
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState<Record<string, boolean>>(() => {
     const activeGroupId = getDocPageMeta(page).group.id;
@@ -788,7 +761,6 @@ export function DesignSystemSidebar({ page, onPageChange, onResetAll }: DesignSy
           expanded={expanded}
           onToggleGroup={toggleGroup}
           onSelectItem={handleSelectDesktop}
-          onResetAll={onResetAll}
           inputId={desktopFilterId}
           inputRef={desktopInputRef}
         />
@@ -835,14 +807,6 @@ export function DesignSystemSidebar({ page, onPageChange, onResetAll }: DesignSy
               expanded={expanded}
               onToggleGroup={toggleGroup}
               onSelectItem={handleSelectMobile}
-              onResetAll={
-                onResetAll
-                  ? () => {
-                      onResetAll();
-                      closeDrawer();
-                    }
-                  : undefined
-              }
               inputId={mobileFilterId}
             />
           </div>

@@ -33,6 +33,25 @@ function toCssVar(token: string): string {
   return `var(--${token.replace(/\//g, '-')})`;
 }
 
+function ResetGlyph() {
+  return (
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+  );
+}
+
 function TokenGrammarBar({
   domain,
   role,
@@ -804,19 +823,6 @@ export function FoundationsBody({
                 <ViBadge variant="outline" tone="brand" size="sm">
                   Outline
                 </ViBadge>
-                {brandHex && (
-                  <ViButton
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      onBrandHexChange?.(null);
-                      setHexDraft('#6366f1');
-                      onNotify('Reset to default Monochrome theme');
-                    }}
-                  >
-                    Reset
-                  </ViButton>
-                )}
               </div>
             </div>
 
@@ -873,6 +879,24 @@ export function FoundationsBody({
                   </small>
                 </span>
               </button>
+
+              <ViButton
+                variant="secondary"
+                size="sm"
+                className="fd-local-reset-btn"
+                disabled={!brandHex && semanticFilter === 'surfaces' && primitiveCategory === 'all'}
+                leadingIcon={<ResetGlyph />}
+                onClick={() => {
+                  onBrandHexChange?.(null);
+                  setHexDraft('#6366f1');
+                  setHsv(hexToHsv('#6366f1'));
+                  setSemanticFilter('surfaces');
+                  setPrimitiveCategory('all');
+                  onNotify('Reset color adjustments');
+                }}
+              >
+                Reset adjustments
+              </ViButton>
             </div>
           </div>
 
@@ -1291,6 +1315,23 @@ export function FoundationsBody({
                 hidden
                 onChange={(e) => void handleFontFiles(e.target.files)}
               />
+
+              <ViButton
+                variant="secondary"
+                size="sm"
+                className="fd-local-reset-btn"
+                disabled={uploadedFonts.length === 0 && activeFontId === 'satoshi' && typeWeight === 600}
+                leadingIcon={<ResetGlyph />}
+                onClick={() => {
+                  setUploadedFonts([]);
+                  setActiveFontId('satoshi');
+                  setTypeWeight(600);
+                  if (fileInputRef.current) fileInputRef.current.value = '';
+                  onNotify('Reset typography adjustments');
+                }}
+              >
+                Reset adjustments
+              </ViButton>
             </div>
           </div>
 
@@ -1359,6 +1400,24 @@ export function FoundationsBody({
   const outerRadius = innerRadius + padSize;
   const cornerStyle = squircle ? 'squircle' : 'round';
   const activeGrid = GRID_SPECS[activeGridIdx] ?? GRID_SPECS[0];
+  const hasRadiusChanges = innerRadius !== 12 || padSize !== 16 || squircle;
+  const hasSrgChanges =
+    activeSpaceToken !== 'space/md' ||
+    spacingMatrixView !== 'scale' ||
+    hasRadiusChanges ||
+    activeGridIdx !== 0 ||
+    gridFilter !== 'all';
+
+  const resetSrgAdjustments = () => {
+    setActiveSpaceToken('space/md');
+    setSpacingMatrixView('scale');
+    setInnerRadius(12);
+    setPadSize(16);
+    setSquircle(false);
+    setActiveGridIdx(0);
+    setGridFilter('all');
+    onNotify('Reset spacing, radius & grid adjustments');
+  };
 
   const allGridTokenRows = GRID_SPECS.flatMap((g) => [
     { id: g.id, token: `${g.token}-cols`, label: `${g.name} columns`, value: `${g.columns} cols` },
@@ -1415,6 +1474,15 @@ export function FoundationsBody({
             value={srgTab}
             onChange={setSrgTab}
           />
+          <ViButton
+            variant="secondary"
+            size="sm"
+            disabled={!hasSrgChanges}
+            leadingIcon={<ResetGlyph />}
+            onClick={resetSrgAdjustments}
+          >
+            Reset adjustments
+          </ViButton>
         </div>
 
         <div className="fd-section-divider" />
@@ -1602,15 +1670,30 @@ export function FoundationsBody({
                   />
                 </div>
 
-                <button
-                  type="button"
-                  className={`toggle-chip${squircle ? ' active' : ''}`}
-                  onClick={() => setSquircle((v) => !v)}
-                  aria-pressed={squircle}
-                  style={{ alignSelf: 'flex-start' }}
-                >
-                  {squircle ? 'Squircle smoothing: On' : 'Squircle smoothing: Off'}
-                </button>
+                <div className="fd-concentric-actions">
+                  <button
+                    type="button"
+                    className={`toggle-chip${squircle ? ' active' : ''}`}
+                    onClick={() => setSquircle((v) => !v)}
+                    aria-pressed={squircle}
+                  >
+                    {squircle ? 'Squircle smoothing: On' : 'Squircle smoothing: Off'}
+                  </button>
+                  <ViButton
+                    variant="secondary"
+                    size="sm"
+                    disabled={!hasRadiusChanges}
+                    leadingIcon={<ResetGlyph />}
+                    onClick={() => {
+                      setInnerRadius(12);
+                      setPadSize(16);
+                      setSquircle(false);
+                      onNotify('Reset radius adjustments');
+                    }}
+                  >
+                    Reset
+                  </ViButton>
+                </div>
               </div>
 
               <div className="fd-concentric-stage" aria-hidden="true">
