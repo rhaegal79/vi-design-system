@@ -250,17 +250,19 @@ export class SliderExampleComponent {
     const hCls = o.sliderSize === 'sm' ? 'h-5' : o.sliderSize === 'lg' ? 'h-9' : 'h-7';
     const trackBg =
       o.sliderStyle === 'outline'
-        ? 'bg-zinc-100 dark:bg-zinc-900'
-        : 'bg-zinc-200 dark:bg-zinc-800';
+        ? 'bg-transparent ring-1 ring-inset ring-zinc-900/12 dark:ring-white/15'
+        : o.sliderStyle === 'smooth'
+          ? 'bg-[#e4e4ec] dark:bg-[#22222a]'
+          : 'bg-[#d2d2dc] dark:bg-[#131318]';
     const fillBg =
       o.sliderStyle === 'outline'
-        ? 'bg-zinc-300 dark:bg-zinc-700'
-        : 'bg-zinc-950 dark:bg-zinc-50';
+        ? 'bg-[#e2e2ea] dark:bg-[#2c2c35]'
+        : 'bg-white dark:bg-[#34343d]';
     return `<div class="flex flex-col gap-2 w-full">
-  <div class="relative w-full ${hCls} ${rTw} ${trackBg} overflow-hidden">
+  <div class="relative w-full ${hCls} p-[3px] ${rTw} ${trackBg}">
     <div class="relative h-full w-full ${rTw} overflow-hidden">
       <div class="absolute inset-y-0 flex items-center justify-end pr-3 ${rTw} ${fillBg}" style="left: ${isRange ? o.sliderRange[0] : 0}%; width: ${isRange ? o.sliderRange[1] - o.sliderRange[0] : o.sliderValue}%">
-        <span class="w-[3px] h-2.5 rounded-full bg-white/75 dark:bg-zinc-950/75" aria-hidden="true" />
+        <span class="w-[3px] h-2.5 rounded-full bg-zinc-900 dark:bg-white" aria-hidden="true" />
       </div>
     </div>
   </div>

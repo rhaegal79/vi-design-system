@@ -1,7 +1,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import './vi-progress-slider.css';
 
-export type SliderStyle = 'filled' | 'outline';
+export type SliderStyle = 'filled' | 'smooth' | 'outline';
 export type SliderSize = 'sm' | 'md' | 'lg';
 export type SliderMode = 'single' | 'range';
 
@@ -77,7 +77,7 @@ export function ViSlider({
   const span = max - min || 1;
   const toPct = (v: number) => Math.max(0, Math.min(100, ((v - min) / span) * 100));
 
-  const safeStyle: SliderStyle = variant === 'outline' ? 'outline' : 'filled';
+  const safeStyle: SliderStyle = variant === 'outline' || variant === 'smooth' ? variant : 'filled';
 
   const valueFromClientX = (clientX: number) => {
     const el = trackRef.current;

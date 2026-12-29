@@ -55,6 +55,7 @@ const PROGRESS_TONES: { value: ProgressTone; label: string }[] = [
 
 const SLIDER_STYLES: { value: SliderStyle; label: string }[] = [
   { value: 'filled', label: 'Filled' },
+  { value: 'smooth', label: 'Smooth' },
   { value: 'outline', label: 'Outline' }
 ];
 
@@ -103,6 +104,7 @@ export function ProgressSlidersBody({ onNotify }: { onNotify: (msg: string) => v
   // Real Interfaces interactive state
   const [queueStep, setQueueStep] = useState(68);
   const [volume, setVolume] = useState(72);
+  const [micGain, setMicGain] = useState(48);
   const [priceRange, setPriceRange] = useState<[number, number]>([20, 80]);
 
   const copyTimer = useRef<number | null>(null);
@@ -670,16 +672,24 @@ export function ProgressSlidersBody({ onNotify }: { onNotify: (msg: string) => v
             <motion.div className="real-ui-surface real-ui-form" variants={PAGE_CONTENT}>
               <ViSlider
                 variant="filled"
-                size="lg"
+                size="md"
                 value={volume}
                 onChange={setVolume}
                 label="Audio output"
                 formatValue={(v) => `${v}%`}
               />
               <ViSlider
+                variant="smooth"
+                size="md"
+                value={micGain}
+                onChange={setMicGain}
+                label="Mic gain"
+                formatValue={(v) => `${v}%`}
+              />
+              <ViSlider
                 mode="range"
                 variant="outline"
-                size="lg"
+                size="md"
                 min={0}
                 max={100}
                 step={5}
@@ -693,7 +703,7 @@ export function ProgressSlidersBody({ onNotify }: { onNotify: (msg: string) => v
             </motion.div>
             <div className="real-ui-caption">
               <span>Mobile control sheet</span>
-              <span>Filled single, Outline range</span>
+              <span>Filled, Smooth, Outline</span>
             </div>
           </motion.div>
         </div>
