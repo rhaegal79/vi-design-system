@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { VI_ENTER } from '../../packages/motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { VI_DURATION_ENTER, VI_DURATION_EXIT, VI_EASE, VI_ENTER } from '../../packages/motion';
 import { ViScrollArea } from '../../packages/scroll-fields';
 import type { DocPage } from './ComponentHeader';
 
@@ -271,12 +271,15 @@ function SidebarTreeContent({
   }, [trimmed]);
 
   const highlightedId = dragging && previewId ? previewId : page;
+  const activeGroup = filteredGroups.find((g) => g.items.some((i) => i.id === page));
+  const isActiveGroupOpen = Boolean(
+    activeGroup && (trimmed ? true : expanded[activeGroup.id])
+  );
 
   const syncPill = useCallback(() => {
     const nav = navRef.current;
     const el = linkRefs.current[page];
     if (!nav || !el || el.offsetParent === null) {
-      setPill(null);
       return;
     }
     const nRect = nav.getBoundingClientRect();
@@ -500,7 +503,8 @@ function SidebarTreeContent({
                 y: pill.y,
                 width: pill.width,
                 height: pill.height,
-                scale: dragging ? 1.02 : 1
+                scale: dragging ? 1.02 : 1,
+                opacity: isActiveGroupOpen ? 1 : 0
               }}
               transition={dragging || prefersReduced ? { duration: 0 } : VI_ENTER}
             />
@@ -549,34 +553,70 @@ function SidebarTreeContent({
                       <span className="ds-tree-group-count">{group.items.length}</span>
                     </button>
 
-                    {isOpen && (
-                      <ul id={listId} className="ds-tree-children">
-                        {group.items.map((item) => {
-                          const active = item.id === page;
-                          const highlighted = item.id === highlightedId;
-                          return (
-                            <li key={item.id}>
-                              <a
-                                ref={(el) => {
-                                  linkRefs.current[item.id] = el;
-                                }}
-                                href={`#${item.id}`}
-                                className={`ds-tree-link${highlighted ? ' is-active' : ''}`}
-                                aria-current={active ? 'page' : undefined}
-                                onDragStart={(e) => e.preventDefault()}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  if (suppressClickRef.current) return;
-                                  onSelectItem(item.id);
-                                }}
-                              >
-                                {item.label}
-                              </a>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.ul
+                          key={listId}
+                          id={listId}
+                          className="ds-tree-children"
+                          initial={prefersReduced ? false : { height: 0, opacity: 0 }}
+                          animate={{
+                            height: 'auto',
+                            opacity: 1,
+                            transition: prefersReduced
+                              ? { duration: 0 }
+                              : {
+                                  height: { duration: VI_DURATION_ENTER, ease: VI_EASE },
+                                  opacity: { duration: VI_DURATION_ENTER, ease: VI_EASE }
+                                }
+                          }}
+                          exit={
+                            prefersReduced
+                              ? { opacity: 0, transition: { duration: 0 } }
+                              : {
+                                  height: 0,
+                                  opacity: 0,
+                                  transition: {
+                                    height: { duration: VI_DURATION_EXIT, ease: VI_EASE },
+                                    opacity: { duration: VI_DURATION_EXIT * 0.85, ease: VI_EASE }
+                                  }
+                                }
+                          }
+                          style={{ overflow: 'hidden' }}
+                          onUpdate={() => {
+                            if (!dragging) syncPill();
+                          }}
+                          onAnimationComplete={() => {
+                            if (!dragging) syncPill();
+                          }}
+                        >
+                          {group.items.map((item) => {
+                            const active = item.id === page;
+                            const highlighted = item.id === highlightedId;
+                            return (
+                              <li key={item.id}>
+                                <a
+                                  ref={(el) => {
+                                    linkRefs.current[item.id] = el;
+                                  }}
+                                  href={`#${item.id}`}
+                                  className={`ds-tree-link${highlighted ? ' is-active' : ''}`}
+                                  aria-current={active ? 'page' : undefined}
+                                  onDragStart={(e) => e.preventDefault()}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    if (suppressClickRef.current) return;
+                                    onSelectItem(item.id);
+                                  }}
+                                >
+                                  {item.label}
+                                </a>
+                              </li>
+                            );
+                          })}
+                        </motion.ul>
+                      )}
+                    </AnimatePresence>
                   </li>
                 );
               })}

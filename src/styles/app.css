@@ -3883,8 +3883,8 @@ body {
 }
 
 .ds-tree-children {
-  margin-left: 18px;
-  padding-left: 12px;
+  margin: 0 0 0 18px;
+  padding: 2px 0 2px 12px;
   border-left: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -5660,6 +5660,7 @@ body {
 }
 
 @media (max-width: 960px) {
+
   .fd-pipeline,
   .fd-type-specimen,
   .fd-concentric-card,
