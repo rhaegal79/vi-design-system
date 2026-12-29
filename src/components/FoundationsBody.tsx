@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { createViLayerVariants } from '../../packages/motion';
-import { ViAvatar } from '../../packages/avatars';
 import { ViBadge } from '../../packages/badges';
-import { ViInput } from '../../packages/inputs';
 import { ViSlider } from '../../packages/progress-sliders';
 import { ViButton } from '../../packages/react/ViButton';
-import { ViToggle } from '../../packages/toggles';
 import { SegmentedControl } from './SegmentedControl';
 import { FigmaLibraryButton, RADIUS_STEPS } from './docShared';
 import {
@@ -606,10 +603,6 @@ export function FoundationsBody({
   const [typeWeight, setTypeWeight] = useState<number>(600);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Minimal UI preview interactive state
-  const [previewWorkspace, setPreviewWorkspace] = useState<string>('Vi Design System');
-  const [previewAutoSync, setPreviewAutoSync] = useState<boolean>(true);
-
   // Spacing, Radius & Grids state
   const [srgTab, setSrgTab] = useState<'spacing' | 'radius' | 'grids'>('spacing');
   const [activeSpaceToken, setActiveSpaceToken] = useState<string>('space/md');
@@ -1193,94 +1186,6 @@ export function FoundationsBody({
                 </button>
               );
             })}
-          </div>
-        </motion.section>
-
-        {/* Minimal Live Interface Preview (Bottom Section) */}
-        <motion.section className="fd-card" variants={PAGE_CONTAINER}>
-          <div className="fd-card-head">
-            <div>
-              <span className="fd-eyebrow">Live Preview</span>
-              <h2>Interface Preview</h2>
-            </div>
-            <div className="fd-preview-head-actions">
-              <span className="fd-pill">Previewing: {activeFontName}</span>
-              {activeUploaded && (
-                <ViButton
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setActiveFontId('satoshi')}
-                >
-                  Use Satoshi
-                </ViButton>
-              )}
-            </div>
-          </div>
-
-          <div
-            className="fd-ui-preview-stage"
-            style={{ '--fd-preview-font': activeFontStack } as React.CSSProperties}
-          >
-            <div className="fd-ui-preview-grid is-minimal">
-              <div className="fd-ui-panel is-minimal">
-                <div className="fd-ui-panel-head">
-                  <div className="fd-ui-identity">
-                    <ViAvatar name="Arsham" size="sm" status="online" />
-                    <div className="fd-ui-identity-text">
-                      <strong>{previewWorkspace || 'Vi Design System'}</strong>
-                      <small>Production · v2.4</small>
-                    </div>
-                  </div>
-                  <ViBadge variant="soft" tone="success" size="sm" dot>
-                    Live
-                  </ViBadge>
-                </div>
-
-                <p className="fd-ui-copy">
-                  Consistent foundations and components synced across web and Figma.
-                </p>
-
-                <div className="fd-ui-actions">
-                  <ViButton
-                    variant="primary"
-                    size="sm"
-                    onClick={() => onNotify(`Preview action: Publish ${previewWorkspace || 'Workspace'}`)}
-                  >
-                    Publish
-                  </ViButton>
-                  <ViButton
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => onNotify('Preview action: Changelog')}
-                  >
-                    Changelog
-                  </ViButton>
-                </div>
-              </div>
-
-              <div className="fd-ui-panel is-minimal">
-                <ViInput
-                  label="Workspace"
-                  value={previewWorkspace}
-                  onChange={(e) => setPreviewWorkspace(e.target.value)}
-                  size="sm"
-                />
-
-                <div className="fd-ui-pref-row">
-                  <div>
-                    <strong>Auto-sync tokens</strong>
-                    <small>Update variables on commit</small>
-                  </div>
-                  <ViToggle
-                    variant="minimal"
-                    size="sm"
-                    checked={previewAutoSync}
-                    onChange={setPreviewAutoSync}
-                    aria-label="Auto-sync tokens"
-                  />
-                </div>
-              </div>
-            </div>
           </div>
         </motion.section>
       </motion.main>
