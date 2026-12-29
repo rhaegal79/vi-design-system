@@ -4808,16 +4808,14 @@ body {
   position: relative;
   height: 14px;
   border-radius: 9999px;
-  background: linear-gradient(
-    90deg,
-    #ff0000 0%,
-    #ffff00 17%,
-    #00ff00 33%,
-    #00ffff 50%,
-    #0000ff 67%,
-    #ff00ff 83%,
-    #ff0000 100%
-  );
+  background: linear-gradient(90deg,
+      #ff0000 0%,
+      #ffff00 17%,
+      #00ff00 33%,
+      #00ffff 50%,
+      #0000ff 67%,
+      #ff00ff 83%,
+      #ff0000 100%);
   cursor: ew-resize;
   touch-action: none;
   border: 1px solid rgba(128, 128, 128, 0.22);
@@ -4932,6 +4930,84 @@ body {
 
 .fd-preset-dot.is-mono {
   background: linear-gradient(90deg, #fafafa 50%, #0e0e11 50%);
+}
+
+.fd-pick-own-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+.fd-color-modal {
+  padding: 0;
+  border: none;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--text-strong);
+  max-width: 392px;
+  width: calc(100vw - 32px);
+  overflow: visible;
+}
+
+.fd-color-modal::backdrop {
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+[data-theme='light'] .fd-color-modal::backdrop {
+  background: rgba(10, 10, 15, 0.32);
+}
+
+.fd-color-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-strong);
+}
+
+.fd-color-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fd-color-modal-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.fd-palette-map.is-modal {
+  height: 168px;
+}
+
+.fd-brand-ramp-bar.is-compact {
+  margin-top: 0;
+}
+
+.fd-brand-ramp-bar.is-compact .fd-brand-ramp-stop {
+  height: 22px;
+  border-radius: 6px;
+  cursor: default;
+}
+
+.fd-brand-ramp-bar.is-compact .fd-brand-ramp-stop:hover {
+  transform: none;
+}
+
+.fd-color-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
 }
 
 .fd-spacing-bar-wrap {

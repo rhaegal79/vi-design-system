@@ -598,7 +598,19 @@ export function FoundationsBody({
   const [hsv, setHsv] = useState<HsvColor>(() => hexToHsv(brandHex ?? '#6366f1'));
   const paletteRef = useRef<HTMLDivElement | null>(null);
   const hueRef = useRef<HTMLDivElement | null>(null);
+  const colorDialogRef = useRef<HTMLDialogElement | null>(null);
   const pickingRef = useRef(false);
+
+  const openColorPickerModal = () => {
+    const seed = brandHex ? normalizeHex(brandHex) ?? '#6366f1' : '#6366f1';
+    setHexDraft(seed);
+    setHsv(hexToHsv(seed));
+    colorDialogRef.current?.showModal();
+  };
+
+  const closeColorPickerModal = () => {
+    colorDialogRef.current?.close();
+  };
 
   useEffect(() => {
     if (brandHex && !pickingRef.current) {
@@ -809,9 +821,87 @@ export function FoundationsBody({
             </div>
 
             <div className="fd-brand-shifter-right">
+              <div className="fd-preset-grid is-three">
+                {BRAND_PRESETS.map((preset) => {
+                  const isActive = normalizeHex(brandHex ?? '') === preset.hex;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`fd-preset-btn${isActive ? ' is-active' : ''}`}
+                      onClick={() => {
+                        onBrandHexChange?.(preset.hex);
+                        setHexDraft(preset.hex);
+                        setHsv(hexToHsv(preset.hex));
+                        onNotify(`Updated brand color to ${preset.label}`);
+                      }}
+                    >
+                      <span
+                        className="fd-preset-dot"
+                        style={{ background: preset.hex }}
+                        aria-hidden="true"
+                      />
+                      <span>{preset.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                className="fd-font-upload"
+                onClick={openColorPickerModal}
+              >
+                <span className="fd-font-upload-icon" aria-hidden="true">
+                  {brandHex && !activePreset ? (
+                    <span className="fd-pick-own-swatch" style={{ background: previewHex }} />
+                  ) : (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4.5a4.5 4.5 0 0 0 0-9H12Z" />
+                      <circle cx="8" cy="11" r="1" fill="currentColor" stroke="none" />
+                      <circle cx="11" cy="7.5" r="1" fill="currentColor" stroke="none" />
+                      <circle cx="15.5" cy="7.5" r="1" fill="currentColor" stroke="none" />
+                    </svg>
+                  )}
+                </span>
+                <span className="fd-font-upload-text">
+                  <strong>Pick your own</strong>
+                  <small>
+                    {brandHex && !activePreset
+                      ? `Custom · ${brandHex.toUpperCase()} — click to adjust`
+                      : 'Open color palette map to pick any color'}
+                  </small>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <dialog
+            ref={colorDialogRef}
+            className="fd-color-modal"
+            aria-labelledby="fd-color-modal-title"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeColorPickerModal();
+            }}
+          >
+            <div className="fd-color-modal-body">
+              <div className="fd-color-modal-head">
+                <h3 id="fd-color-modal-title">Pick your own color</h3>
+                <button
+                  type="button"
+                  className="fd-font-remove"
+                  aria-label="Close color picker"
+                  onClick={closeColorPickerModal}
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
               <div
                 ref={paletteRef}
-                className="fd-palette-map"
+                className="fd-palette-map is-modal"
                 style={{ backgroundColor: hueBaseHex }}
                 role="slider"
                 aria-label="Color saturation and brightness map"
@@ -881,6 +971,16 @@ export function FoundationsBody({
                 />
               </div>
 
+              <div className="fd-brand-ramp-bar is-compact" aria-hidden="true">
+                {liveBrandRamp.map((stop) => (
+                  <span
+                    key={stop.step}
+                    className="fd-brand-ramp-stop"
+                    style={{ background: stop.hex }}
+                  />
+                ))}
+              </div>
+
               <div className="fd-color-custom-box">
                 <span
                   className="fd-color-live-dot"
@@ -904,49 +1004,32 @@ export function FoundationsBody({
                     }
                   }}
                 />
-                {brandHex && (
-                  <button
-                    type="button"
-                    className="fd-preset-reset"
-                    onClick={() => {
-                      onBrandHexChange?.(null);
-                      setHexDraft('#6366f1');
-                      setHsv(hexToHsv('#6366f1'));
-                      onNotify('Reset to default Monochrome brand');
-                    }}
-                  >
-                    Monochrome
-                  </button>
-                )}
               </div>
 
-              <div className="fd-preset-grid is-three">
-                {BRAND_PRESETS.map((preset) => {
-                  const isActive = normalizeHex(brandHex ?? '') === preset.hex;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      className={`fd-preset-btn${isActive ? ' is-active' : ''}`}
-                      onClick={() => {
-                        onBrandHexChange?.(preset.hex);
-                        setHexDraft(preset.hex);
-                        setHsv(hexToHsv(preset.hex));
-                        onNotify(`Updated brand color to ${preset.label}`);
-                      }}
-                    >
-                      <span
-                        className="fd-preset-dot"
-                        style={{ background: preset.hex }}
-                        aria-hidden="true"
-                      />
-                      <span>{preset.label}</span>
-                    </button>
-                  );
-                })}
+              <div className="fd-color-modal-foot">
+                <ViButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    onBrandHexChange?.(null);
+                    setHexDraft('#6366f1');
+                    setHsv(hexToHsv('#6366f1'));
+                    onNotify('Reset to default Monochrome brand');
+                    closeColorPickerModal();
+                  }}
+                >
+                  Monochrome
+                </ViButton>
+                <ViButton
+                  variant="primary"
+                  size="sm"
+                  onClick={closeColorPickerModal}
+                >
+                  Done
+                </ViButton>
               </div>
             </div>
-          </div>
+          </dialog>
 
           <div className="fd-section-divider" />
 
