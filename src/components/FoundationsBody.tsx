@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { createViLayerVariants } from '../../packages/motion';
 import { ViAvatar } from '../../packages/avatars';
@@ -9,6 +9,12 @@ import { ViButton } from '../../packages/react/ViButton';
 import { ViToggle } from '../../packages/toggles';
 import { SegmentedControl } from './SegmentedControl';
 import { FigmaLibraryButton, RADIUS_STEPS } from './docShared';
+import {
+  BRAND_PRESETS,
+  computeThemeTokens,
+  generateBrandRamp,
+  normalizeHex
+} from '../lib/brandTheme';
 
 const PAGE_BACKDROP = createViLayerVariants('backdrop', { y: 4 });
 const PAGE_CONTAINER = createViLayerVariants('container', { y: 8 });
@@ -573,14 +579,25 @@ export type FoundationPageId = 'colors' | 'typography' | 'spacing-radius-grids';
 
 export interface FoundationsBodyProps {
   page: FoundationPageId;
+  brandHex?: string | null;
+  onBrandHexChange?: (hex: string | null) => void;
   onNotify: (msg: string) => void;
 }
 
-export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
+export function FoundationsBody({
+  page,
+  brandHex = null,
+  onBrandHexChange,
+  onNotify
+}: FoundationsBodyProps) {
   // Colors state
-  const [colorGroupId, setColorGroupId] = useState<SemanticGroupId>('surfaces');
   const [semanticFilter, setSemanticFilter] = useState<'all' | SemanticGroupId>('surfaces');
   const [primitiveCategory, setPrimitiveCategory] = useState<'all' | PrimitiveCategory>('all');
+  const [hexDraft, setHexDraft] = useState<string>(brandHex ?? '#6366f1');
+
+  useEffect(() => {
+    if (brandHex) setHexDraft(brandHex);
+  }, [brandHex]);
 
   // Typography state (Satoshi + custom font uploader)
   const [uploadedFonts, setUploadedFonts] = useState<UploadedFont[]>([]);
@@ -655,13 +672,61 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
   };
 
   if (page === 'colors') {
-    const activeGroup = SEMANTIC_GROUPS.find((g) => g.id === colorGroupId) ?? SEMANTIC_GROUPS[0];
+    const shifted = computeThemeTokens(brandHex);
+    const liveBrandRamp = generateBrandRamp(brandHex ?? '');
+    const activePreset = BRAND_PRESETS.find(
+      (p) => (p.hex ?? null) === (brandHex ? normalizeHex(brandHex) : null)
+    );
+    const activePresetName = activePreset ? activePreset.label : 'Custom';
+    const pickerHex = brandHex ? normalizeHex(brandHex) ?? '#6366f1' : '#0a0a0a';
+
+    const dynamicSemanticGroups: SemanticGroup[] = SEMANTIC_GROUPS.map((g) => {
+      if (g.id === 'surfaces') {
+        return {
+          ...g,
+          tokens: [
+            { name: 'bg/primary', light: shifted.light.pageBg, dark: shifted.dark.pageBg, note: 'Main canvas background' },
+            { name: 'bg/secondary', light: shifted.light.cardBg, dark: shifted.dark.cardBg, note: 'Panels, cards & elevated bars' },
+            { name: 'bg/tertiary', light: shifted.light.stageBg, dark: shifted.dark.stageBg, note: 'Nested stages & hover fills' },
+            { name: 'bg/quaternary', light: shifted.light.toggleTrackBg, dark: shifted.dark.toggleTrackBg, note: 'Segmented tracks & subtle chips' }
+          ]
+        };
+      }
+      if (g.id === 'borders') {
+        return {
+          ...g,
+          tokens: [
+            { name: 'border/subtle', light: shifted.light.borderSubtle, dark: shifted.dark.borderSubtle, note: 'Dividers & quiet containers' },
+            { name: 'border/default', light: shifted.light.borderStrong, dark: shifted.dark.borderStrong, note: 'Inputs & outlined controls' },
+            { name: 'border/strong', light: shifted.light.brand, dark: shifted.dark.brand, note: 'Focus rings & emphasized edges' }
+          ]
+        };
+      }
+      if (g.id === 'tones') {
+        return {
+          ...g,
+          tokens: g.tokens.map((t) =>
+            t.name === 'bg/brand'
+              ? { ...t, light: shifted.light.brand, dark: shifted.dark.brand }
+              : t
+          )
+        };
+      }
+      return g;
+    });
+
+    const dynamicRamps: PrimitiveRamp[] = COLOR_PRIMITIVE_RAMPS.map((r) =>
+      r.name === 'brand' && brandHex ? { ...r, stops: liveBrandRamp } : r
+    );
+
     const visibleSemanticGroups =
-      semanticFilter === 'all' ? SEMANTIC_GROUPS : SEMANTIC_GROUPS.filter((g) => g.id === semanticFilter);
+      semanticFilter === 'all'
+        ? dynamicSemanticGroups
+        : dynamicSemanticGroups.filter((g) => g.id === semanticFilter);
     const visibleRamps =
       primitiveCategory === 'all'
-        ? COLOR_PRIMITIVE_RAMPS
-        : COLOR_PRIMITIVE_RAMPS.filter((r) => r.category === primitiveCategory);
+        ? dynamicRamps
+        : dynamicRamps.filter((r) => r.category === primitiveCategory);
 
     return (
       <motion.main key="colors" className="shell fd-page" initial="hidden" animate="visible" exit="exit">
@@ -673,65 +738,142 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
           <FigmaLibraryButton href={FIGMA_COLORS_URL} />
         </motion.section>
 
-        {/* Unified Semantic Specimen + Semantic Token Matrix Container */}
+        {/* Unified Live Brand Color Shifter + Semantic Token Matrix Container */}
         <motion.section className="fd-card" variants={PAGE_CONTAINER}>
           <div className="fd-type-specimen">
             <div className="fd-specimen-left">
-              <span className="fd-eyebrow">Semantic Specimen · {activeGroup.title}</span>
-              <div className="fd-specimen-title">{activeGroup.title}</div>
-              <p className="fd-specimen-desc">{activeGroup.summary}</p>
+              <span className="fd-eyebrow">Brand Theme · {activePresetName}</span>
+              <div className="fd-specimen-title">
+                {brandHex ? brandHex.toUpperCase() : 'Monochrome'}
+              </div>
+              <p className="fd-specimen-desc">
+                Choose any brand color to shift surfaces, borders, primary actions, and semantic tokens live across the entire system.
+              </p>
 
-              <div className="fd-color-hero-preview" aria-label={`${activeGroup.title} light and dark swatches`}>
-                {activeGroup.tokens.slice(0, 6).map((t) => (
+              <div className="fd-brand-ramp-bar" aria-label="Live brand color scale">
+                {liveBrandRamp.map((stop) => (
                   <button
-                    key={t.name}
+                    key={stop.step}
                     type="button"
-                    className="fd-color-hero-chip"
-                    onClick={() => copyValue(toCssVar(t.name), t.name)}
-                    title={`Copy ${toCssVar(t.name)}`}
-                  >
-                    <span className="fd-color-hero-split" aria-hidden="true">
-                      <span style={{ background: t.light }} />
-                      <span style={{ background: t.dark }} />
-                    </span>
-                    <span className="fd-color-hero-name">{t.name.split('/')[1]}</span>
-                  </button>
+                    className="fd-brand-ramp-stop"
+                    style={{ background: stop.hex }}
+                    title={`color/brand-${stop.step} · ${stop.hex}`}
+                    onClick={() => copyValue(stop.hex, `color/brand-${stop.step} · ${stop.hex}`)}
+                  />
                 ))}
+              </div>
+
+              <div className="fd-brand-live-row">
+                <ViButton
+                  variant="primary"
+                  size="sm"
+                  onClick={() => onNotify(`Active brand: ${brandHex ? brandHex.toUpperCase() : 'Monochrome'}`)}
+                >
+                  Primary Action
+                </ViButton>
+                <ViBadge variant="soft" tone="brand" size="sm" dot>
+                  Brand Soft
+                </ViBadge>
+                <ViBadge variant="outline" tone="brand" size="sm">
+                  Outline
+                </ViBadge>
+                {brandHex && (
+                  <ViButton
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      onBrandHexChange?.(null);
+                      setHexDraft('#6366f1');
+                      onNotify('Reset to default Monochrome theme');
+                    }}
+                  >
+                    Reset
+                  </ViButton>
+                )}
               </div>
 
               <TokenGrammarBar
                 domain="domain (bg | text | border)"
                 role="role"
                 modifier="modifier"
-                example="bg/success-soft · var(--bg-success-soft)"
+                example="bg/brand · var(--bg-brand)"
               />
             </div>
 
-            <div className="fd-weights-stack">
-              {SEMANTIC_GROUPS.map((g) => {
-                const first = g.tokens[0];
-                const isActive = g.id === colorGroupId;
-                return (
+            <div className="fd-brand-shifter-right">
+              <div className="fd-color-custom-box">
+                <label className="fd-color-swatch-label" aria-label="Pick custom brand color">
+                  <input
+                    type="color"
+                    className="fd-color-swatch-input"
+                    value={pickerHex}
+                    onChange={(e) => {
+                      const next = e.target.value.toLowerCase();
+                      setHexDraft(next);
+                      onBrandHexChange?.(next);
+                    }}
+                  />
+                </label>
+                <div className="fd-color-custom-meta">
+                  <strong>Custom brand color</strong>
+                  <input
+                    type="text"
+                    className="fd-color-hex-input"
+                    value={brandHex ? hexDraft : ''}
+                    placeholder="#6366f1"
+                    aria-label="Custom brand hex code"
+                    spellCheck={false}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setHexDraft(val);
+                      const valid = normalizeHex(val);
+                      if (valid) onBrandHexChange?.(valid);
+                    }}
+                  />
+                </div>
+                {brandHex && (
                   <button
-                    key={g.id}
                     type="button"
-                    className={`fd-weight-row${isActive ? ' is-active' : ''}`}
+                    className="fd-font-remove"
+                    aria-label="Reset brand color to Monochrome"
                     onClick={() => {
-                      setColorGroupId(g.id);
-                      setSemanticFilter(g.id);
+                      onBrandHexChange?.(null);
+                      setHexDraft('#6366f1');
                     }}
                   >
-                    <span className="fd-selector-swatch" aria-hidden="true">
-                      <span style={{ background: first.light }} />
-                      <span style={{ background: first.dark }} />
-                    </span>
-                    <span className="fd-weight-meta">
-                      <strong>{g.title}</strong>
-                      <small>{g.tokens.length} semantic tokens · Light &amp; Dark</small>
-                    </span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                      <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
                   </button>
-                );
-              })}
+                )}
+              </div>
+
+              <div className="fd-preset-grid">
+                {BRAND_PRESETS.map((preset) => {
+                  const isActive =
+                    (preset.hex === null && !brandHex) ||
+                    (preset.hex !== null && normalizeHex(brandHex ?? '') === preset.hex);
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`fd-preset-btn${isActive ? ' is-active' : ''}`}
+                      onClick={() => {
+                        onBrandHexChange?.(preset.hex);
+                        if (preset.hex) setHexDraft(preset.hex);
+                        onNotify(`Shifted system theme to ${preset.label}`);
+                      }}
+                    >
+                      <span
+                        className={`fd-preset-dot${preset.hex === null ? ' is-mono' : ''}`}
+                        style={preset.hex ? { background: preset.hex } : undefined}
+                        aria-hidden="true"
+                      />
+                      <span>{preset.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
@@ -750,10 +892,7 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
                 ...SEMANTIC_GROUPS.map((g) => ({ value: g.id, label: g.shortLabel }))
               ]}
               value={semanticFilter}
-              onChange={(v) => {
-                setSemanticFilter(v);
-                if (v !== 'all') setColorGroupId(v);
-              }}
+              onChange={setSemanticFilter}
             />
           </div>
 

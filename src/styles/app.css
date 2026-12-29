@@ -4262,10 +4262,18 @@ body {
   font-weight: 700;
 }
 
+.fd-page code {
+  font-family: inherit;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
 .fd-anatomy-example {
   margin-left: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
+  font-weight: 500;
   color: var(--text-secondary);
 }
 
@@ -4344,7 +4352,8 @@ body {
 }
 
 .fd-swatch-hex {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--text-secondary);
 }
@@ -4435,8 +4444,9 @@ body {
 }
 
 .fd-ramp-chip span {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9.5px;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
   color: var(--text-muted);
 }
 
@@ -4485,7 +4495,8 @@ body {
 }
 
 .fd-specimen-metric small {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 15px;
   font-weight: 600;
   color: var(--text-muted);
@@ -4612,7 +4623,8 @@ body {
   border-radius: 8px;
   background: var(--card-bg);
   border: 1px solid var(--border);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   font-weight: 700;
   color: var(--text-strong);
@@ -4700,9 +4712,147 @@ body {
 }
 
 .fd-mono-spec {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 11.5px;
   color: var(--text-secondary);
+}
+
+/* Live Brand Color Shifter */
+.fd-brand-ramp-bar {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.fd-brand-ramp-stop {
+  height: 34px;
+  border: 1px solid rgba(128, 128, 128, 0.16);
+  border-radius: 8px;
+  padding: 0;
+  cursor: pointer;
+  transition: transform var(--vi-dur-exit) var(--vi-ease);
+}
+
+.fd-brand-ramp-stop:hover {
+  transform: scale(1.06);
+}
+
+.fd-brand-live-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.fd-brand-shifter-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fd-color-custom-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--stage-bg);
+}
+
+.fd-color-swatch-label {
+  position: relative;
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.fd-color-swatch-input {
+  width: 56px;
+  height: 56px;
+  margin: -9px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.fd-color-custom-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.fd-color-custom-meta strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.fd-color-hex-input {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-strong);
+  outline: none;
+  width: 100%;
+}
+
+.fd-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fd-preset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--stage-bg);
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--vi-dur-exit) var(--vi-ease), background-color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.fd-preset-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.fd-preset-btn.is-active {
+  border-color: var(--text-strong);
+}
+
+.fd-preset-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  flex-shrink: 0;
+}
+
+.fd-preset-dot.is-mono {
+  background: linear-gradient(90deg, #fafafa 50%, #0e0e11 50%);
 }
 
 .fd-spacing-bar-wrap {
@@ -5094,7 +5244,8 @@ body {
 }
 
 .fd-spacing-top span {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--text-muted);
 }

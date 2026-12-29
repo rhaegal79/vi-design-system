@@ -14,14 +14,14 @@
   --vi-tc-bg-surface: #141416;
   --vi-tc-bg-soft: #2c2c35;
   --vi-tc-bg-soft-hover: #363641;
-  --vi-tc-bg-brand: #fafafa;
-  --vi-tc-bg-brand-hover: #e5e5e5;
+  --vi-tc-bg-brand: var(--vi-brand-solid, #fafafa);
+  --vi-tc-bg-brand-hover: var(--vi-brand-hover, #e5e5e5);
   --vi-tc-bg-disabled: #18181b;
 
   --vi-tc-text-primary: #fafafa;
   --vi-tc-text-secondary: #d4d4d8;
   --vi-tc-text-muted: #8a8a93;
-  --vi-tc-text-on-brand: #0a0a0a;
+  --vi-tc-text-on-brand: var(--vi-brand-on-solid, #0a0a0a);
   --vi-tc-text-disabled: #52525b;
 
   --vi-tc-border-default: #2e2e34;
@@ -55,14 +55,14 @@
   --vi-tc-bg-surface: #ffffff;
   --vi-tc-bg-soft: #d8d8e4;
   --vi-tc-bg-soft-hover: #ccccda;
-  --vi-tc-bg-brand: #0e0e11;
-  --vi-tc-bg-brand-hover: #26262a;
+  --vi-tc-bg-brand: var(--vi-brand-solid, #0e0e11);
+  --vi-tc-bg-brand-hover: var(--vi-brand-hover, #26262a);
   --vi-tc-bg-disabled: #efeff3;
 
   --vi-tc-text-primary: #18181b;
   --vi-tc-text-secondary: #3f3f46;
   --vi-tc-text-muted: #71717a;
-  --vi-tc-text-on-brand: #ffffff;
+  --vi-tc-text-on-brand: var(--vi-brand-on-solid, #ffffff);
   --vi-tc-text-disabled: #a1a1aa;
 
   --vi-tc-border-default: #dcdce2;

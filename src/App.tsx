@@ -49,6 +49,7 @@ import {
   CodeScrollView
 } from './components/docShared';
 import { buildFrameworkSnippet, type FrameworkTab } from './lib/snippets';
+import { applyBrandTheme } from './lib/brandTheme';
 
 const FIGMA_BUTTONS_URL =
   'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=159-358';
@@ -153,6 +154,7 @@ export default function App() {
   const [freeAccessOpen, setFreeAccessOpen] = useState(false);
   const [user, setUser] = useState<{ name: string; email: string } | null>(null);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [brandHex, setBrandHex] = useState<string | null>(null);
   const [radius, setRadius] = useState<number>(8);
   const [squircle, setSquircle] = useState(false);
 
@@ -200,9 +202,10 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    applyBrandTheme(brandHex, theme);
     const meta = document.querySelector('meta[name="color-scheme"]');
     if (meta) meta.setAttribute('content', theme);
-  }, [theme]);
+  }, [theme, brandHex]);
 
   const code = useMemo(
     () =>
@@ -344,7 +347,13 @@ export default function App() {
             <div className="ds-main">
               <AnimatePresence mode="wait">
                 {docPage === 'colors' || docPage === 'typography' || docPage === 'spacing-radius-grids' ? (
-                  <FoundationsBody key={docPage} page={docPage} onNotify={notify} />
+                  <FoundationsBody
+                    key={docPage}
+                    page={docPage}
+                    brandHex={brandHex}
+                    onBrandHexChange={setBrandHex}
+                    onNotify={notify}
+                  />
                 ) : docPage === 'foundation-icons' ? (
                   <motion.div
                     key="foundation-icons"

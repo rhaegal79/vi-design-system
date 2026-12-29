@@ -19,13 +19,13 @@
   --b-on-solid: #ffffff;
 }
 .vi-tone--brand {
-  --b-subtle: #26262f;
-  --b-soft: #30303a;
-  --b-border: #e4e4e7;
-  --b-text: #fafafa;
-  --b-icon: #fafafa;
-  --b-solid: #fafafa;
-  --b-on-solid: #0a0a0a;
+  --b-subtle: var(--vi-brand-subtle, #26262f);
+  --b-soft: var(--vi-brand-soft, #30303a);
+  --b-border: var(--vi-brand-border, #e4e4e7);
+  --b-text: var(--vi-brand-text, #fafafa);
+  --b-icon: var(--vi-brand-text, #fafafa);
+  --b-solid: var(--vi-brand-solid, #fafafa);
+  --b-on-solid: var(--vi-brand-on-solid, #0a0a0a);
 }
 .vi-tone--success {
   --b-subtle: #0e2e1f;
@@ -84,13 +84,13 @@
   --b-on-solid: #ffffff;
 }
 [data-theme='light'] .vi-tone--brand {
-  --b-subtle: #dcdce6;
-  --b-soft: #d0d0de;
-  --b-border: #18181b;
-  --b-text: #0e0e11;
-  --b-icon: #0e0e11;
-  --b-solid: #0e0e11;
-  --b-on-solid: #ffffff;
+  --b-subtle: var(--vi-brand-subtle, #dcdce6);
+  --b-soft: var(--vi-brand-soft, #d0d0de);
+  --b-border: var(--vi-brand-border, #18181b);
+  --b-text: var(--vi-brand-text, #0e0e11);
+  --b-icon: var(--vi-brand-text, #0e0e11);
+  --b-solid: var(--vi-brand-solid, #0e0e11);
+  --b-on-solid: var(--vi-brand-on-solid, #ffffff);
 }
 [data-theme='light'] .vi-tone--success {
   --b-subtle: #d1fadf;
