@@ -4247,6 +4247,23 @@ body {
   gap: 6px;
 }
 
+.fd-anatomy-bar.fd-grammar-slot {
+  border-radius: 20px;
+  padding: 12px 18px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  gap: 8px;
+}
+
+.fd-grammar-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
 .fd-token-chip {
   padding: 4px 8px;
   border-radius: 9999px;

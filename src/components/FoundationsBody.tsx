@@ -42,7 +42,8 @@ function TokenGrammarBar({
   example: string;
 }) {
   return (
-    <div className="fd-anatomy-bar is-compact">
+    <motion.section className="fd-anatomy-bar fd-grammar-slot" variants={PAGE_BACKDROP} aria-label="Token naming grammar">
+      <span className="fd-grammar-label">Token Grammar</span>
       <span className="fd-token-chip">{domain}</span>
       <span className="fd-sep">/</span>
       <span className="fd-token-chip">{role}</span>
@@ -53,7 +54,7 @@ function TokenGrammarBar({
         </>
       )}
       <span className="fd-anatomy-example">{example}</span>
-    </div>
+    </motion.section>
   );
 }
 
@@ -731,6 +732,13 @@ export function FoundationsBody({
           <FigmaLibraryButton href={FIGMA_COLORS_URL} />
         </motion.section>
 
+        <TokenGrammarBar
+          domain="domain (bg | text | border)"
+          role="role"
+          modifier="modifier"
+          example="bg/brand · var(--bg-brand)"
+        />
+
         {/* Unified Live Brand Color Shifter + Semantic Token Matrix Container */}
         <motion.section className="fd-card" variants={PAGE_CONTAINER}>
           <div className="fd-type-specimen">
@@ -784,13 +792,6 @@ export function FoundationsBody({
                   </ViButton>
                 )}
               </div>
-
-              <TokenGrammarBar
-                domain="domain (bg | text | border)"
-                role="role"
-                modifier="modifier"
-                example="bg/brand · var(--bg-brand)"
-              />
             </div>
 
             <div className="fd-brand-shifter-right">
@@ -1018,6 +1019,13 @@ export function FoundationsBody({
           <FigmaLibraryButton href={FIGMA_TYPO_URL} />
         </motion.section>
 
+        <TokenGrammarBar
+          domain="type"
+          role="tier"
+          modifier="weight"
+          example={`type/display-md-${activeWeightLabel} · var(--type-display-md)`}
+        />
+
         {/* Unified Typeface Specimen + Font Uploader + Scale Tiers Container */}
         <motion.section className="fd-card" variants={PAGE_CONTAINER}>
           <div className="fd-type-specimen">
@@ -1036,12 +1044,6 @@ export function FoundationsBody({
                 <p>abcdefghijklmnopqrstuvwxyz</p>
                 <p>0123456789 !@#$%^&amp;*()</p>
               </div>
-              <TokenGrammarBar
-                domain="type"
-                role="tier"
-                modifier="weight"
-                example={`type/display-md-${activeWeightLabel} · var(--type-display-md)`}
-              />
             </div>
 
             <div className="fd-weights-stack">
@@ -1216,6 +1218,29 @@ export function FoundationsBody({
         <FigmaLibraryButton href={FIGMA_SRG_URL} />
       </motion.section>
 
+      {srgTab === 'spacing' ? (
+        <TokenGrammarBar
+          domain="space"
+          role="scale"
+          modifier="pad"
+          example={`${activeSpace.token} · ${toCssVar(activeSpace.token)}`}
+        />
+      ) : srgTab === 'radius' ? (
+        <TokenGrammarBar
+          domain="radius"
+          role="scale"
+          modifier="shape"
+          example={`radius/${innerRadius} · var(--radius-${innerRadius})`}
+        />
+      ) : (
+        <TokenGrammarBar
+          domain="grid"
+          role="breakpoint"
+          modifier="prop"
+          example={`grid/${activeGrid.id}-cols · var(--grid-${activeGrid.id}-cols)`}
+        />
+      )}
+
       {/* Single Unified Tabbed Container */}
       <motion.section className="fd-card fd-unified-card" variants={PAGE_CONTAINER}>
         <div className="fd-unified-tabs-head">
@@ -1251,12 +1276,6 @@ export function FoundationsBody({
                   <span className="fd-spacing-block" />
                 </div>
                 <p className="fd-specimen-desc">{activeSpace.usage}</p>
-                <TokenGrammarBar
-                  domain="space"
-                  role="scale"
-                  modifier="pad"
-                  example={`${activeSpace.token} · ${toCssVar(activeSpace.token)}`}
-                />
               </div>
 
               <div className="fd-weights-stack is-compact">
@@ -1432,13 +1451,6 @@ export function FoundationsBody({
                 >
                   {squircle ? 'Squircle smoothing: On' : 'Squircle smoothing: Off'}
                 </button>
-
-                <TokenGrammarBar
-                  domain="radius"
-                  role="scale"
-                  modifier="shape"
-                  example={`radius/${innerRadius} · var(--radius-${innerRadius})`}
-                />
               </div>
 
               <div className="fd-concentric-stage" aria-hidden="true">
@@ -1547,12 +1559,6 @@ export function FoundationsBody({
                   <span>Margin {activeGrid.margin}</span>
                 </div>
                 <p className="fd-grid-note">{activeGrid.notes}</p>
-                <TokenGrammarBar
-                  domain="grid"
-                  role="breakpoint"
-                  modifier="prop"
-                  example={`grid/${activeGrid.id}-cols · var(--grid-${activeGrid.id}-cols)`}
-                />
               </div>
 
               <div className="fd-weights-stack">
