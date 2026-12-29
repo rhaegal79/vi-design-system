@@ -607,11 +607,8 @@ export interface DesignSystemSidebarProps {
 export function DesignSystemSidebar({ page, onPageChange }: DesignSystemSidebarProps) {
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState<Record<string, boolean>>(() => {
-    const initial: Record<string, boolean> = {};
-    for (const g of DS_NAV_TREE) {
-      initial[g.id] = g.defaultExpanded || g.items.some((i) => i.id === page);
-    }
-    return initial;
+    const activeGroupId = getDocPageMeta(page).group.id;
+    return { [activeGroupId]: true };
   });
 
   const drawerRef = useRef<HTMLDialogElement>(null);
@@ -651,13 +648,17 @@ export function DesignSystemSidebar({ page, onPageChange }: DesignSystemSidebarP
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Auto-expand the branch containing the active route
+  // Auto-expand only the branch containing the active route
   useEffect(() => {
-    setExpanded((prev) => (prev[activeMeta.group.id] ? prev : { ...prev, [activeMeta.group.id]: true }));
+    setExpanded((prev) => {
+      const openIds = Object.keys(prev).filter((k) => prev[k]);
+      if (openIds.length === 1 && openIds[0] === activeMeta.group.id) return prev;
+      return { [activeMeta.group.id]: true };
+    });
   }, [activeMeta.group.id]);
 
   const toggleGroup = (groupId: string) => {
-    setExpanded((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+    setExpanded((prev) => (prev[groupId] ? {} : { [groupId]: true }));
   };
 
   // Native <dialog> scroll-snap drawer wiring (Modern Web Guidance navigation-drawer)
