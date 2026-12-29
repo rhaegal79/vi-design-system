@@ -1408,13 +1408,10 @@ export function FoundationsBody({
             <div className="fd-type-matrix">
               {TYPE_SCALE.map((tier) => {
                 const cssVar = toCssVar(tier.token);
-                const cssSnippet = `font-family: ${activeFontStack}; font-size: ${tier.size}px; line-height: ${tier.lineHeight}px; font-weight: ${typeWeight}; letter-spacing: ${tier.tracking};`;
                 return (
-                  <button
+                  <div
                     key={tier.token}
-                    type="button"
                     className="fd-type-row"
-                    onClick={() => copyValue(cssSnippet, `${tier.token} (${activeFontName})`)}
                   >
                     <div className="fd-type-meta">
                       <span className="fd-type-meta-left">
@@ -1440,7 +1437,7 @@ export function FoundationsBody({
                     >
                       The quick brown fox jumps over the lazy dog
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>

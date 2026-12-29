@@ -5108,13 +5108,7 @@ body {
   color: var(--text-strong);
   font-family: inherit;
   text-align: left;
-  cursor: pointer;
   overflow: hidden;
-  transition: background-color var(--vi-dur-exit) var(--vi-ease);
-}
-
-.fd-type-row:hover {
-  background: var(--card-bg);
 }
 
 .fd-type-meta {
