@@ -1,4 +1,4 @@
-/* Vi Toggles: Binary Switch Controls (Filled & Outline) */
+/* Vi Toggles: Binary Switch Controls (Filled & Minimal) */
 /* Synced with Figma TC | Design System: Toggles (260:1184) */
 
 .vi-toggle {
@@ -75,7 +75,7 @@
   --vi-tg-border-disabled: #e4e4e7;
 }
 
-/* Sizes (identical outer box across Filled & Outline) */
+/* Sizes (identical outer box across Filled & Minimal) */
 .vi-toggle--sm { width: 40px; height: 18px; }
 .vi-toggle--md { width: 48px; height: 22px; }
 .vi-toggle--lg { width: 58px; height: 26px; }
@@ -159,106 +159,95 @@
 }
 
 /* ==========================================================================
-   Style: Outline (soft surface + calm 1px hairline border, balanced thumb)
+   Style: Minimal (borderless recessed neutral track, brand-color pill thumb)
    ========================================================================== */
-.vi-toggle--outline {
-  --vi-tg-pad: 3px;
-  padding: var(--space-2, 2px);
-  border: 1px solid #2e2e34;
-  background: #141416;
+.vi-toggle--minimal {
+  --vi-tg-pad: var(--space-2, 2px);
+  padding: var(--vi-tg-pad);
+  border: 0;
+  background: #1f1f25;
   box-shadow: none;
 }
 
-.vi-toggle--outline.vi-toggle--sm .vi-toggle-thumb { width: 20px; height: 12px; }
-.vi-toggle--outline.vi-toggle--md .vi-toggle-thumb { width: 24px; height: 16px; }
-.vi-toggle--outline.vi-toggle--lg .vi-toggle-thumb { width: 30px; height: 20px; }
+.vi-toggle--minimal.vi-toggle--sm .vi-toggle-thumb { width: 22px; height: 14px; }
+.vi-toggle--minimal.vi-toggle--md .vi-toggle-thumb { width: 26px; height: 18px; }
+.vi-toggle--minimal.vi-toggle--lg .vi-toggle-thumb { width: 32px; height: 22px; }
 
-.vi-toggle--outline .vi-toggle-thumb {
-  background: #7c7c86;
-}
-
-.vi-toggle--outline:hover:not(:disabled):not([data-checked='true']) {
-  background: #1f1f24;
-  border-color: #4a4a52;
-  transition-duration: var(--vi-dur-enter);
-}
-
-.vi-toggle--outline:hover:not(:disabled):not([data-checked='true']) .vi-toggle-thumb {
-  background: #a1a1aa;
-}
-
-.vi-toggle--outline[data-checked='true'] {
-  background: #053321;
-  border-color: #47cd89;
-  box-shadow: none;
-  transition-duration: var(--vi-dur-enter);
-}
-
-.vi-toggle--outline[data-checked='true'] .vi-toggle-thumb {
-  background: #47cd89;
-}
-
-.vi-toggle--outline[data-checked='true']:hover:not(:disabled) {
-  background: #08472e;
-  border-color: #75e0a7;
-}
-
-.vi-toggle--outline[data-checked='true']:hover:not(:disabled) .vi-toggle-thumb {
-  background: #75e0a7;
-}
-
-.vi-toggle--outline:disabled {
-  background: #18181b;
-  border-color: #222226;
-  box-shadow: none;
-}
-
-.vi-toggle--outline:disabled .vi-toggle-thumb {
+.vi-toggle--minimal .vi-toggle-thumb {
   background: #52525b;
 }
 
-[data-theme='light'] .vi-toggle--outline {
-  background: #ffffff;
-  border-color: #dcdce2;
+.vi-toggle--minimal:hover:not(:disabled):not([data-checked='true']) {
+  background: #27272f;
+  transition-duration: var(--vi-dur-enter);
 }
 
-[data-theme='light'] .vi-toggle--outline .vi-toggle-thumb {
-  background: #9c9ca6;
-}
-
-[data-theme='light'] .vi-toggle--outline:hover:not(:disabled):not([data-checked='true']) {
-  background: #f4f4f7;
-  border-color: #b4b4bc;
-}
-
-[data-theme='light'] .vi-toggle--outline:hover:not(:disabled):not([data-checked='true']) .vi-toggle-thumb {
+.vi-toggle--minimal:hover:not(:disabled):not([data-checked='true']) .vi-toggle-thumb {
   background: #71717a;
 }
 
-[data-theme='light'] .vi-toggle--outline[data-checked='true'] {
-  background: #ecfdf3;
-  border-color: #17b26a;
+.vi-toggle--minimal[data-checked='true'] {
+  background: #272730;
+  transition-duration: var(--vi-dur-enter);
 }
 
-[data-theme='light'] .vi-toggle--outline[data-checked='true'] .vi-toggle-thumb {
-  background: #079455;
+.vi-toggle--minimal[data-checked='true'] .vi-toggle-thumb {
+  background: #fafafa;
 }
 
-[data-theme='light'] .vi-toggle--outline[data-checked='true']:hover:not(:disabled) {
-  background: #dcfae6;
-  border-color: #079455;
+.vi-toggle--minimal[data-checked='true']:hover:not(:disabled) {
+  background: #30303b;
 }
 
-[data-theme='light'] .vi-toggle--outline[data-checked='true']:hover:not(:disabled) .vi-toggle-thumb {
-  background: #067647;
+.vi-toggle--minimal[data-checked='true']:hover:not(:disabled) .vi-toggle-thumb {
+  background: #ffffff;
 }
 
-[data-theme='light'] .vi-toggle--outline:disabled {
+.vi-toggle--minimal:disabled {
+  background: #18181b;
+}
+
+.vi-toggle--minimal:disabled .vi-toggle-thumb {
+  background: #3f3f46;
+}
+
+[data-theme='light'] .vi-toggle--minimal {
+  background: #ebebf0;
+}
+
+[data-theme='light'] .vi-toggle--minimal .vi-toggle-thumb {
+  background: #a1a1aa;
+}
+
+[data-theme='light'] .vi-toggle--minimal:hover:not(:disabled):not([data-checked='true']) {
+  background: #e1e1ea;
+}
+
+[data-theme='light'] .vi-toggle--minimal:hover:not(:disabled):not([data-checked='true']) .vi-toggle-thumb {
+  background: #71717a;
+}
+
+[data-theme='light'] .vi-toggle--minimal[data-checked='true'] {
+  background: #e4e4ec;
+}
+
+[data-theme='light'] .vi-toggle--minimal[data-checked='true'] .vi-toggle-thumb {
+  background: #0e0e11;
+}
+
+[data-theme='light'] .vi-toggle--minimal[data-checked='true']:hover:not(:disabled) {
+  background: #dadbe6;
+}
+
+[data-theme='light'] .vi-toggle--minimal[data-checked='true']:hover:not(:disabled) .vi-toggle-thumb {
+  background: #26262a;
+}
+
+[data-theme='light'] .vi-toggle--minimal:disabled {
   background: #efeff3;
-  border-color: #e4e4e7;
 }
 
-[data-theme='light'] .vi-toggle--outline:disabled .vi-toggle-thumb {
+[data-theme='light'] .vi-toggle--minimal:disabled .vi-toggle-thumb {
   background: #a1a1aa;
 }
 

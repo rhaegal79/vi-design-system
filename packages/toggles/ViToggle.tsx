@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { VI_DURATION_ENTER, VI_DURATION_EXIT, VI_EASE } from '../motion';
 import './vi-toggle.css';
 
-export type ToggleVariant = 'filled' | 'outline';
+export type ToggleVariant = 'filled' | 'minimal';
 export type ToggleSize = 'sm' | 'md' | 'lg';
 
 export interface ViToggleProps {
@@ -19,9 +19,9 @@ export interface ViToggleProps {
 }
 
 const THUMB_TRAVEL: Record<ToggleSize, number> = {
-  sm: 14, // filled: 40 - 4 - 22 = 14 | outline: 40 - 6 - 20 = 14
-  md: 18, // filled: 48 - 4 - 26 = 18 | outline: 48 - 6 - 24 = 18
-  lg: 22, // filled: 58 - 4 - 32 = 22 | outline: 58 - 6 - 30 = 22
+  sm: 14, // filled & minimal: 40 - 4 - 22 = 14
+  md: 18, // filled & minimal: 48 - 4 - 26 = 18
+  lg: 22, // filled & minimal: 58 - 4 - 32 = 22
 };
 
 export function ViToggle({
@@ -119,7 +119,7 @@ export function ViToggle({
     }
   };
 
-  const safeVariant: ToggleVariant = variant === 'outline' ? 'outline' : 'filled';
+  const safeVariant: ToggleVariant = variant === 'minimal' ? 'minimal' : 'filled';
   const thumbX = dragX !== null ? dragX : isChecked ? maxTravel : 0;
 
   return (

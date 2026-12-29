@@ -26,7 +26,7 @@ const GITHUB_TOGGLES_URL = 'https://github.com/rhaegal79/vi-design-system/tree/m
 
 const TOGGLE_STYLES: { value: ToggleVariant; label: string }[] = [
   { value: 'filled', label: 'Filled' },
-  { value: 'outline', label: 'Outline' }
+  { value: 'minimal', label: 'Minimal' }
 ];
 
 const SIZES: ToggleSize[] = ['sm', 'md', 'lg'];
@@ -367,7 +367,7 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
         </motion.div>
       </section>
 
-      {/* In Real Interfaces (2 Matched Cards: Filled on Desktop, Outline on Mobile) */}
+      {/* In Real Interfaces (2 Matched Cards: Filled on Desktop, Minimal on Mobile) */}
       <section>
         <motion.div className="section-head" variants={PAGE_BACKDROP}>
           <h2>In Real Interfaces</h2>
@@ -430,7 +430,7 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
                   <span style={rowDescStyle}>Cache design tokens for offline editing.</span>
                 </div>
                 <ViToggle
-                  variant="outline"
+                  variant="minimal"
                   size="lg"
                   checked={offlineSync}
                   onChange={setOfflineSync}
@@ -443,7 +443,7 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
                   <span style={rowDescStyle}>Lock sensitive libraries after 15 minutes.</span>
                 </div>
                 <ViToggle
-                  variant="outline"
+                  variant="minimal"
                   size="lg"
                   checked={autoLock}
                   onChange={setAutoLock}
@@ -456,7 +456,7 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
                   <span style={rowDescStyle}>Subtle tap response when toggling controls.</span>
                 </div>
                 <ViToggle
-                  variant="outline"
+                  variant="minimal"
                   size="lg"
                   checked={haptics}
                   onChange={setHaptics}
@@ -466,7 +466,7 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
             </motion.div>
             <div className="real-ui-caption">
               <span>Mobile quick toggles</span>
-              <span>Outline, lg switches</span>
+              <span>Minimal, lg switches</span>
             </div>
           </motion.div>
         </div>
