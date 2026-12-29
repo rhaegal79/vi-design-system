@@ -546,15 +546,20 @@ export function ProgressSlidersBody({ onNotify }: { onNotify: (msg: string) => v
             {isProgress && !indeterminate && (
               <div className="ctrl-row">
                 <span className="ctrl-label">Value</span>
-                <ViSlider
-                  size="sm"
-                  variant="filled"
-                  value={progressValue}
-                  onChange={setProgressValue}
-                  showValue
-                  formatValue={(v) => `${v}%`}
-                  aria-label="Preview progress value"
-                />
+                <div className="radius-ctrl-wrap">
+                  <div className="radius-slider-slot">
+                    <ViSlider
+                      size="md"
+                      variant="filled"
+                      value={progressValue}
+                      onChange={setProgressValue}
+                      showValue={false}
+                      formatValue={(v) => `${v}%`}
+                      aria-label="Preview progress value"
+                    />
+                  </div>
+                  <span className="ctrl-slider-value">{progressValue}%</span>
+                </div>
               </div>
             )}
 

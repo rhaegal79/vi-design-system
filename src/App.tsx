@@ -15,7 +15,14 @@ import {
   createViLayerVariants
 } from '../packages/motion';
 import { SegmentedControl } from './components/SegmentedControl';
-import { ComponentHeader, type DocPage } from './components/ComponentHeader';
+import { type DocPage } from './components/ComponentHeader';
+import { DesignSystemSidebar, getDocPageMeta } from './components/DesignSystemSidebar';
+import { FoundationsBody } from './components/FoundationsBody';
+import { BadgesBody } from './components/BadgesBody';
+import { SiteHeader, type SiteSection } from './components/SiteHeader';
+import { LandingPage } from './components/LandingPage';
+import { FreeAccessModal, SitePageView } from './components/SitePages';
+import { IconsWorkspace } from './icons/components/IconsWorkspace';
 import { ComponentFooter } from './components/ComponentFooter';
 import { ButtonGroupsBody } from './components/ButtonGroupsBody';
 import { InputsBody } from './components/InputsBody';
@@ -26,9 +33,9 @@ import { BreadcrumbsBody } from './components/BreadcrumbsBody';
 import { ProgressSlidersBody } from './components/ProgressSlidersBody';
 import { TagsChipsBody } from './components/TagsChipsBody';
 import { TooltipsBody } from './components/TooltipsBody';
-import { AvatarsBody, FIGMA_AVATARS_URL } from './components/AvatarsBody';
-import { ScrollFieldsBody, FIGMA_SCROLL_FIELDS_URL } from './components/ScrollFieldsBody';
-import { SnackbarsToastsBody, FIGMA_SNACKBARS_TOASTS_URL } from './components/SnackbarsToastsBody';
+import { AvatarsBody } from './components/AvatarsBody';
+import { ScrollFieldsBody } from './components/ScrollFieldsBody';
+import { SnackbarsToastsBody } from './components/SnackbarsToastsBody';
 import {
   HandleCyclePill,
   HandleTogglePill,
@@ -85,23 +92,66 @@ const CircleIcon = ({ size = 16 }: { size?: number }) => (
   </svg>
 );
 
+const DOC_PAGES = new Set<string>([
+  'colors',
+  'typography',
+  'spacing-radius-grids',
+  'foundation-icons',
+  'badges',
+  'buttons',
+  'button-groups',
+  'inputs',
+  'checkboxes',
+  'toggles',
+  'dropdowns',
+  'breadcrumbs',
+  'progress-sliders',
+  'tags-chips',
+  'tooltips',
+  'avatars',
+  'scroll-fields',
+  'snackbars-toasts'
+]);
+
+const SITE_SECTIONS = new Set<string>([
+  'home',
+  'icons',
+  'developers',
+  'vibe-coders',
+  'designers',
+  'features',
+  'docs',
+  'contact'
+]);
+
+const LEGACY_SECTION_MAP: Record<string, SiteSection> = {
+  'design-system': 'components',
+  plans: 'features',
+  guides: 'docs',
+  help: 'docs',
+  connect: 'contact'
+};
+
+function parseRouteHash(): { section: SiteSection; docPage: DocPage } {
+  const hash = window.location.hash.replace(/^#/, '');
+  if (hash in LEGACY_SECTION_MAP) {
+    return { section: LEGACY_SECTION_MAP[hash], docPage: 'buttons' };
+  }
+  if (SITE_SECTIONS.has(hash)) {
+    return { section: hash as SiteSection, docPage: 'buttons' };
+  }
+  if (DOC_PAGES.has(hash)) {
+    return { section: 'components', docPage: hash as DocPage };
+  }
+  return { section: 'home', docPage: 'buttons' };
+}
+
 export default function App() {
-  const parseHash = (): DocPage => {
-    if (window.location.hash === '#button-groups') return 'button-groups';
-    if (window.location.hash === '#inputs') return 'inputs';
-    if (window.location.hash === '#checkboxes') return 'checkboxes';
-    if (window.location.hash === '#toggles') return 'toggles';
-    if (window.location.hash === '#dropdowns') return 'dropdowns';
-    if (window.location.hash === '#breadcrumbs') return 'breadcrumbs';
-    if (window.location.hash === '#progress-sliders') return 'progress-sliders';
-    if (window.location.hash === '#tags-chips') return 'tags-chips';
-    if (window.location.hash === '#tooltips') return 'tooltips';
-    if (window.location.hash === '#avatars') return 'avatars';
-    if (window.location.hash === '#scroll-fields') return 'scroll-fields';
-    if (window.location.hash === '#snackbars-toasts') return 'snackbars-toasts';
-    return 'buttons';
-  };
-  const [docPage, setDocPage] = useState<DocPage>(parseHash);
+  const initialRoute = parseRouteHash();
+  const [section, setSection] = useState<SiteSection>(initialRoute.section);
+  const [docPage, setDocPage] = useState<DocPage>(initialRoute.docPage);
+  const [freeAccessOpen, setFreeAccessOpen] = useState(false);
+  const [user, setUser] = useState<{ name: string; email: string } | null>(null);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [radius, setRadius] = useState<number>(8);
   const [squircle, setSquircle] = useState(false);
@@ -123,17 +173,29 @@ export default function App() {
 
   useEffect(() => {
     const onHash = () => {
-      setDocPage(parseHash());
+      const next = parseRouteHash();
+      setSection(next.section);
+      if (next.section === 'components') {
+        setDocPage(next.docPage);
+      }
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  const handleSelectSection = (next: SiteSection) => {
+    setSection(next);
+    const targetHash =
+      next === 'home' ? '#home' : next === 'components' ? `#${docPage}` : `#${next}`;
+    window.history.replaceState(null, '', targetHash);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
   const handlePageChange = (next: DocPage) => {
-    if (next === docPage) return;
+    if (section === 'components' && next === docPage) return;
+    setSection('components');
     setDocPage(next);
     window.history.replaceState(null, '', `#${next}`);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   useEffect(() => {
@@ -236,45 +298,98 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user" transition={VI_ENTER}>
-      {/* 1. Header */}
-      <ComponentHeader
-        page={docPage}
-        onPageChange={handlePageChange}
+      {/* 1. Unified Floating-Pill Site Header */}
+      <SiteHeader
+        section={section}
+        onSelectSection={handleSelectSection}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onOpenFreeAccess={() => setFreeAccessOpen(true)}
+        user={user}
       />
 
-      {/* 2. Body (Asymmetric 220ms enter / 140ms exit + 40ms Backdrop -> Container -> Content stagger) */}
+      {/* 2. Body */}
       <AnimatePresence mode="wait">
-        {docPage === 'button-groups' ? (
-          <ButtonGroupsBody key="button-groups" onNotify={notify} />
-        ) : docPage === 'inputs' ? (
-          <InputsBody key="inputs" onNotify={notify} />
-        ) : docPage === 'checkboxes' ? (
-          <SelectionBody key="checkboxes" onNotify={notify} />
-        ) : docPage === 'toggles' ? (
-          <TogglesBody key="toggles" onNotify={notify} />
-        ) : docPage === 'dropdowns' ? (
-          <DropdownsBody key="dropdowns" onNotify={notify} />
-        ) : docPage === 'breadcrumbs' ? (
-          <BreadcrumbsBody key="breadcrumbs" onNotify={notify} />
-        ) : docPage === 'progress-sliders' ? (
-          <ProgressSlidersBody key="progress-sliders" onNotify={notify} />
-        ) : docPage === 'tags-chips' ? (
-          <TagsChipsBody key="tags-chips" onNotify={notify} />
-        ) : docPage === 'tooltips' ? (
-          <TooltipsBody key="tooltips" onNotify={notify} />
-        ) : docPage === 'avatars' ? (
-          <AvatarsBody key="avatars" onNotify={notify} />
-        ) : docPage === 'scroll-fields' ? (
-          <ScrollFieldsBody key="scroll-fields" onNotify={notify} />
-        ) : docPage === 'snackbars-toasts' ? (
-          <SnackbarsToastsBody key="snackbars-toasts" onNotify={notify} />
+        {section === 'home' ? (
+          <LandingPage
+            key="home"
+            onNavigate={handleSelectSection}
+            onOpenComponent={handlePageChange}
+            onOpenFreeAccess={() => setFreeAccessOpen(true)}
+          />
+        ) : section === 'icons' ? (
+          <motion.div
+            key="icons-workspace"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0, transition: VI_ENTER }}
+            exit={{ opacity: 0, y: -4, transition: { duration: VI_DURATION_EXIT, ease: VI_EASE } }}
+          >
+            <IconsWorkspace
+              scheme={theme}
+              onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              onNotify={notify}
+            />
+          </motion.div>
+        ) : section !== 'components' ? (
+          <SitePageView
+            key={section}
+            section={section}
+            onNavigate={handleSelectSection}
+            onOpenFreeAccess={() => setFreeAccessOpen(true)}
+            onNotify={notify}
+          />
         ) : (
-          <motion.main
-            key="buttons"
-            className="shell"
-            initial="hidden"
+          <div key="ds-workspace" className="ds-workspace">
+            <DesignSystemSidebar page={docPage} onPageChange={handlePageChange} />
+            <div className="ds-main">
+              <AnimatePresence mode="wait">
+                {docPage === 'colors' || docPage === 'typography' || docPage === 'spacing-radius-grids' ? (
+                  <FoundationsBody key={docPage} page={docPage} onNotify={notify} />
+                ) : docPage === 'foundation-icons' ? (
+                  <motion.div
+                    key="foundation-icons"
+                    className="ds-icons-embed"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0, transition: VI_ENTER }}
+                    exit={{ opacity: 0, y: -4, transition: { duration: VI_DURATION_EXIT, ease: VI_EASE } }}
+                  >
+                    <IconsWorkspace
+                      scheme={theme}
+                      onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+                      onNotify={notify}
+                    />
+                  </motion.div>
+                ) : docPage === 'badges' ? (
+                  <BadgesBody key="badges" onNotify={notify} />
+                ) : docPage === 'button-groups' ? (
+                  <ButtonGroupsBody key="button-groups" onNotify={notify} />
+                ) : docPage === 'inputs' ? (
+                  <InputsBody key="inputs" onNotify={notify} />
+                ) : docPage === 'checkboxes' ? (
+                  <SelectionBody key="checkboxes" onNotify={notify} />
+                ) : docPage === 'toggles' ? (
+                  <TogglesBody key="toggles" onNotify={notify} />
+                ) : docPage === 'dropdowns' ? (
+                  <DropdownsBody key="dropdowns" onNotify={notify} />
+                ) : docPage === 'breadcrumbs' ? (
+                  <BreadcrumbsBody key="breadcrumbs" onNotify={notify} />
+                ) : docPage === 'progress-sliders' ? (
+                  <ProgressSlidersBody key="progress-sliders" onNotify={notify} />
+                ) : docPage === 'tags-chips' ? (
+                  <TagsChipsBody key="tags-chips" onNotify={notify} />
+                ) : docPage === 'tooltips' ? (
+                  <TooltipsBody key="tooltips" onNotify={notify} />
+                ) : docPage === 'avatars' ? (
+                  <AvatarsBody key="avatars" onNotify={notify} />
+                ) : docPage === 'scroll-fields' ? (
+                  <ScrollFieldsBody key="scroll-fields" onNotify={notify} />
+                ) : docPage === 'snackbars-toasts' ? (
+                  <SnackbarsToastsBody key="snackbars-toasts" onNotify={notify} />
+                ) : (
+                  <motion.main
+                    key="buttons"
+                    className="shell"
+                    initial="hidden"
             animate="visible"
             exit="exit"
           >
@@ -811,65 +926,40 @@ export default function App() {
               </div>
             </section>
           </motion.main>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
         )}
       </AnimatePresence>
 
       {/* 3. Footer */}
       <ComponentFooter
         figmaUrl={
-          docPage === 'button-groups'
-            ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=181-358'
-            : docPage === 'inputs'
-              ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=227-2'
-              : docPage === 'checkboxes'
-                ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=253-2'
-                : docPage === 'toggles'
-                  ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=260-1184'
-                  : docPage === 'dropdowns'
-                    ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=264-2'
-                    : docPage === 'breadcrumbs'
-                      ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=267-2'
-                      : docPage === 'progress-sliders'
-                        ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=281-2'
-                        : docPage === 'tags-chips'
-                          ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=287-2'
-                          : docPage === 'tooltips'
-                            ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=293-436'
-                            : docPage === 'avatars'
-                              ? FIGMA_AVATARS_URL
-                              : docPage === 'scroll-fields'
-                                ? FIGMA_SCROLL_FIELDS_URL
-                                : docPage === 'snackbars-toasts'
-                                  ? FIGMA_SNACKBARS_TOASTS_URL
-                                  : FIGMA_BUTTONS_URL
+          section === 'icons'
+            ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=41-9'
+            : getDocPageMeta(docPage).figmaUrl
         }
         githubUrl={
-          docPage === 'button-groups'
-            ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/button-groups'
-            : docPage === 'inputs'
-              ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/inputs'
-              : docPage === 'checkboxes'
-                ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/selection'
-                : docPage === 'toggles'
-                  ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/toggles'
-                  : docPage === 'dropdowns'
-                    ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/dropdowns'
-                    : docPage === 'breadcrumbs'
-                      ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/breadcrumbs'
-                      : docPage === 'progress-sliders'
-                        ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/progress-sliders'
-                        : docPage === 'tags-chips'
-                          ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/tags-chips'
-                          : docPage === 'tooltips'
-                            ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/tooltips'
-                            : docPage === 'avatars'
-                              ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/avatars'
-                              : docPage === 'scroll-fields'
-                                ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/scroll-fields'
-                                : docPage === 'snackbars-toasts'
-                                  ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/snackbars-toasts'
-                                  : GITHUB_URL
+          section === 'icons'
+            ? 'https://github.com/rhaegal79/vi-icons'
+            : getDocPageMeta(docPage).item.githubUrl
         }
+      />
+
+      <FreeAccessModal
+        open={freeAccessOpen}
+        onClose={() => setFreeAccessOpen(false)}
+        onNavigate={handleSelectSection}
+        user={user}
+        onAuthSuccess={(nextUser) => {
+          setUser(nextUser);
+          notify(`Welcome, ${nextUser.name.split(/\s+/)[0]}`);
+        }}
+        onSignOut={() => {
+          setUser(null);
+          notify('Signed out');
+        }}
       />
 
       {/* Staggered Toast Notification: Backdrop (0ms) -> Container (+40ms) -> Content (+80ms) */}

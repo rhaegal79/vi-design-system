@@ -120,9 +120,9 @@ export function SegmentedControl<T extends string | number>({
     const activeEl = btnRefs.current[activeIdx];
     if (!track || !activeEl || !isSingleRow) return;
     if (track.scrollWidth > track.clientWidth + 2) {
-      activeEl.scrollIntoView({
-        inline: 'nearest',
-        block: 'nearest',
+      const targetLeft = activeEl.offsetLeft - track.clientWidth / 2 + activeEl.offsetWidth / 2;
+      track.scrollTo({
+        left: Math.max(0, targetLeft),
         behavior: prefersReduced ? 'auto' : 'smooth'
       });
     }

@@ -1,0 +1,1898 @@
+/* Scoped Vi Icons tokens & layout (synced to [data-theme] of Vi Design System) */
+.vi-icons-scope {
+  --bg-page: #0a0a0a;
+  --bg-surface: #111111;
+  --bg-surface-hover: #161616;
+  --bg-control: #1c1c1f;
+  --bg-control-active: #0d0d0f;
+  --shadow-control-active: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --bg-modal: #0f0f0f;
+  --bg-stage: #141414;
+
+  --bg-cta-primary: #ffffff;
+  --bg-cta-primary-hover: #e8e8e8;
+  --text-cta-primary: #0a0a0a;
+
+  --bg-cta-secondary: #141414;
+  --bg-cta-secondary-hover: #1c1c1c;
+
+  --border-subtle: #1f1f1f;
+  --border-control: #262626;
+  --border-hover: #383838;
+
+  --text-primary: #f5f5f5;
+  --text-strong: #ffffff;
+  --text-secondary: #8a8a8a;
+  --text-muted: #6b6b6b;
+
+  --pill-active-bg: #ffffff;
+  --pill-active-text: #0a0a0a;
+
+  --grid-line: rgba(255, 255, 255, 0.06);
+  --backdrop: rgba(0, 0, 0, 0.72);
+  --shadow-modal: 0 28px 80px rgba(0, 0, 0, 0.75);
+
+  --font-sans: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-modal: 20px;
+  --radius-full: 9999px;
+
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+[data-theme='light'] .vi-icons-scope {
+  --bg-page: #f5f5f7;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f2f2f5;
+  --bg-control: #ececef;
+  --bg-control-active: #ffffff;
+  --shadow-control-active: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --bg-modal: #ffffff;
+  --bg-stage: #f5f5f5;
+
+  --bg-cta-primary: #0a0a0a;
+  --bg-cta-primary-hover: #262626;
+  --text-cta-primary: #ffffff;
+
+  --bg-cta-secondary: #ffffff;
+  --bg-cta-secondary-hover: #f4f4f4;
+
+  --border-subtle: #e5e5e5;
+  --border-control: #dddddd;
+  --border-hover: #c4c4c4;
+
+  --text-primary: #0a0a0a;
+  --text-strong: #0a0a0a;
+  --text-secondary: #666666;
+  --text-muted: #888888;
+
+  --pill-active-bg: #0a0a0a;
+  --pill-active-text: #ffffff;
+
+  --grid-line: rgba(10, 10, 10, 0.07);
+  --backdrop: rgba(0, 0, 0, 0.36);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.16);
+}
+
+.vi-icons-scope .command-dock-wrap {
+  top: 78px;
+}
+
+.vi-icons-scope .hero-centered {
+  padding-top: 28px;
+}
+
+.vi-icons-scope .page-shell {
+max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px 96px;
+}
+
+.vi-icons-scope .hero-centered {
+display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 40px 0 32px;
+}
+
+.vi-icons-scope .hero-anchor-line {
+width: 2px;
+  height: 42px;
+  border-radius: 9999px;
+  background: linear-gradient(to bottom, transparent, var(--border-hover));
+  margin-bottom: 24px;
+}
+
+.vi-icons-scope .hero-eyebrow {
+display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 26px;
+}
+
+.vi-icons-scope .hero-eyebrow-dot {
+width: 3px;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: var(--text-muted);
+}
+
+.vi-icons-scope .hero-centered-title {
+margin: 0 0 20px;
+  max-width: 820px;
+  font-size: clamp(36px, 4.8vw, 58px);
+  line-height: 1.08;
+  letter-spacing: -0.036em;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.vi-icons-scope .hero-centered-title strong {
+font-weight: 700;
+  color: var(--text-strong);
+}
+
+.vi-icons-scope .hero-centered-desc {
+margin: 0 0 32px;
+  max-width: 560px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.vi-icons-scope .hero-centered-actions {
+display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 42px;
+}
+
+@keyframes hero-ribbon-marquee {
+
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+
+}
+
+.vi-icons-scope .hero-ribbon-shell {
+width: 100%;
+  max-width: 980px;
+  overflow: hidden;
+  padding: 8px 0;
+  mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+}
+
+.vi-icons-scope .hero-ribbon-track {
+display: flex;
+  align-items: center;
+  width: max-content;
+  animation: hero-ribbon-marquee 48s linear infinite;
+}
+
+.vi-icons-scope .hero-ribbon-shell:hover .hero-ribbon-track,
+.vi-icons-scope .hero-ribbon-shell:focus-within .hero-ribbon-track {
+animation-play-state: paused;
+}
+
+.vi-icons-scope .hero-ribbon-group {
+display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 10px;
+  flex-shrink: 0;
+}
+
+.vi-icons-scope .ribbon-tile {
+position: relative;
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  border-radius: 22px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition:
+    background var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .ribbon-tile:hover {
+background: var(--bg-cta-primary);
+  border-color: var(--bg-cta-primary);
+  color: var(--text-cta-primary);
+  transform: translateY(-3px) scale(1.04);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .ribbon-tile:hover .ribbon-tile-name {
+opacity: 0.9;
+  font-weight: 600;
+}
+
+.vi-icons-scope .ribbon-tile-name {
+font-size: 10px;
+  font-weight: 500;
+  opacity: 0.72;
+  max-width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vi-icons-scope .hero-spec-rail {
+margin-top: 24px;
+  padding-top: 16px;
+  width: 100%;
+  max-width: 820px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text-muted);
+}
+
+@media (max-width: 720px) {
+.vi-icons-scope .hero-centered {
+padding: 24px 0 20px;
+}
+
+.vi-icons-scope .hero-spec-rail {
+gap: 12px 18px;
+    font-size: 11.5px;
+}
+
+}
+
+.vi-icons-scope .btn {
+display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    background var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .btn:hover,
+.vi-icons-scope .btn:focus-visible {
+transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .btn:active {
+transform: scale(0.98);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .btn-primary {
+background: var(--bg-cta-primary);
+  color: var(--text-cta-primary);
+}
+
+.vi-icons-scope .btn-primary:hover {
+background: var(--bg-cta-primary-hover);
+}
+
+.vi-icons-scope .btn-secondary {
+background: var(--bg-cta-secondary);
+  color: var(--text-strong);
+  border-color: var(--border-control);
+}
+
+.vi-icons-scope .btn-secondary:hover {
+background: var(--bg-cta-secondary-hover);
+  border-color: var(--border-hover);
+}
+
+.vi-icons-scope .btn-with-arrow {
+position: relative;
+  overflow: hidden;
+  padding: 4px 4px 4px 20px;
+  gap: 14px;
+  border: 1px solid var(--bg-cta-primary);
+  isolation: isolate;
+}
+
+.vi-icons-scope .btn-with-arrow:hover {
+background: var(--bg-cta-primary);
+  border-color: var(--bg-cta-primary);
+}
+
+.vi-icons-scope .btn-arrow-fill {
+position: absolute;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  width: 34px;
+  border-radius: var(--radius-full);
+  background: var(--text-cta-primary);
+  z-index: 0;
+  transition:
+    width var(--vi-dur-exit) var(--vi-ease) 0ms,
+    top var(--vi-dur-exit) var(--vi-ease) 0ms,
+    right var(--vi-dur-exit) var(--vi-ease) 0ms,
+    bottom var(--vi-dur-exit) var(--vi-ease) 0ms;
+}
+
+.vi-icons-scope .btn-with-arrow:hover .btn-arrow-fill {
+top: -1px;
+  right: -1px;
+  bottom: -1px;
+  width: calc(100% + 2px);
+  transition-duration: var(--vi-dur-enter);
+  transition-delay: var(--vi-stagger-backdrop);
+}
+
+.vi-icons-scope .btn-arrow-label {
+position: relative;
+  z-index: 1;
+  transition: color var(--vi-dur-exit) var(--vi-ease) 0ms;
+}
+
+.vi-icons-scope .btn-with-arrow:hover .btn-arrow-label {
+color: var(--bg-cta-primary);
+  transition-duration: var(--vi-dur-enter);
+  transition-delay: var(--vi-stagger-content);
+}
+
+.vi-icons-scope .btn-arrow-circle {
+position: relative;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--bg-cta-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform var(--vi-dur-exit) var(--vi-ease) 0ms;
+}
+
+.vi-icons-scope .btn-with-arrow:hover .btn-arrow-circle {
+transform: translateX(2px);
+  transition-duration: var(--vi-dur-enter);
+  transition-delay: var(--vi-stagger-container);
+}
+
+.vi-icons-scope .hero-license {
+margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.vi-icons-scope .hero-mosaic-wrap {
+display: flex;
+  justify-content: flex-end;
+}
+
+.vi-icons-scope .hero-mosaic {
+display: grid;
+  grid-template-columns: repeat(5, 68px);
+  gap: 10px;
+  mask-image: radial-gradient(circle at 50% 50%, black 34%, transparent 76%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, black 34%, transparent 76%);
+}
+
+.vi-icons-scope .mosaic-tile {
+width: 68px;
+  height: 68px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .mosaic-tile:hover {
+background: var(--bg-surface-hover);
+  border-color: var(--border-hover);
+  color: var(--text-strong);
+  transform: translateY(-2px);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .mosaic-tile.featured {
+background: var(--bg-cta-primary);
+  color: var(--text-cta-primary);
+  border-color: var(--bg-cta-primary);
+}
+
+.vi-icons-scope .command-dock-wrap {
+position: sticky;
+  top: 76px;
+  z-index: 25;
+  margin: 12px 0 40px;
+}
+
+.vi-icons-scope .command-dock {
+border-radius: 24px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  overflow: hidden;
+  transition: border-color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .command-dock:focus-within {
+border-color: var(--border-hover);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .command-top {
+display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.vi-icons-scope .command-search {
+position: relative;
+  flex: 1 1 280px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.vi-icons-scope .command-search-icon {
+color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.vi-icons-scope .command-input {
+width: 100%;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--text-strong);
+  font-size: 14.5px;
+  font-weight: 500;
+  outline: none;
+}
+
+.vi-icons-scope .command-input::placeholder {
+color: var(--text-muted);
+  font-weight: 400;
+}
+
+.vi-icons-scope .command-input::-webkit-search-cancel-button {
+-webkit-appearance: none;
+  appearance: none;
+}
+
+.vi-icons-scope .command-shortcut {
+display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.vi-icons-scope .command-clear {
+border: none;
+  background: var(--bg-control);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    color var(--vi-dur-exit) var(--vi-ease),
+    background var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .command-clear:hover {
+color: var(--text-strong);
+  background: var(--bg-surface-hover);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .command-divider {
+width: 1px;
+  height: 24px;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+.vi-icons-scope .command-divider {
+display: none;
+}
+
+}
+
+.vi-icons-scope .command-morphs {
+display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.vi-icons-scope .command-bottom {
+display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 18px 0 10px;
+  background: color-mix(in srgb, var(--bg-page) 45%, transparent);
+}
+
+.vi-icons-scope .cat-rail-mask {
+flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, black 0%, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, black 92%, transparent 100%);
+}
+
+.vi-icons-scope .cat-rail {
+display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 24px 0 4px;
+}
+
+.vi-icons-scope .cat-rail::-webkit-scrollbar {
+display: none;
+}
+
+.vi-icons-scope .cat-tab {
+position: relative;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 12px 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .cat-tab:hover {
+color: var(--text-strong);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .cat-tab.active {
+color: var(--text-strong);
+  font-weight: 600;
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .cat-tab:disabled {
+opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.vi-icons-scope .cat-tab-indicator {
+position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--text-strong);
+}
+
+.vi-icons-scope .command-count {
+font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.vi-icons-scope .toolbar-controls {
+display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.vi-icons-scope .toolbar-count {
+font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.vi-icons-scope .seg-group {
+display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.vi-icons-scope .segmented {
+position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: var(--bg-control);
+  gap: 2px;
+}
+
+.vi-icons-scope .segmented-draggable {
+touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.vi-icons-scope .segmented-draggable.is-dragging {
+cursor: grabbing;
+}
+
+.vi-icons-scope .seg-thumb {
+position: absolute;
+  left: 0;
+  top: 3px;
+  bottom: 3px;
+  border-radius: var(--radius-full);
+  background: var(--bg-control-active);
+  box-shadow: var(--shadow-control-active);
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform, width;
+}
+
+.vi-icons-scope .seg-thumb.dragging {
+background: var(--bg-control-active);
+}
+
+.vi-icons-scope .seg-btn {
+position: relative;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 5px 11px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  z-index: 1;
+  transition: color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .seg-btn:hover {
+color: var(--text-strong);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .seg-btn.active {
+color: var(--text-strong);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .seg-pill-bg {
+position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  background: var(--bg-control-active);
+  box-shadow: var(--shadow-control-active);
+  z-index: -1;
+}
+
+.vi-icons-scope .category-pills {
+display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vi-icons-scope .cat-pill {
+position: relative;
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  z-index: 1;
+  transition:
+    color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .cat-pill:hover {
+color: var(--text-strong);
+  border-color: var(--border-hover);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .cat-pill.active {
+color: var(--pill-active-text);
+  border-color: transparent;
+  font-weight: 600;
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .cat-pill-bg {
+position: absolute;
+  inset: -1px;
+  border-radius: var(--radius-full);
+  background: var(--pill-active-bg);
+  z-index: -1;
+}
+
+.vi-icons-scope .cat-section {
+margin-bottom: 48px;
+}
+
+.vi-icons-scope .cat-section-head {
+display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.vi-icons-scope .cat-title {
+margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-strong);
+}
+
+.vi-icons-scope .cat-count {
+font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.vi-icons-scope .icon-grid {
+display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 12px;
+}
+
+.vi-icons-scope .icon-card {
+position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 112px;
+  padding: 18px 12px 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-strong);
+  cursor: pointer;
+  transition:
+    background var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .icon-card:hover {
+background: var(--bg-surface-hover);
+  border-color: var(--border-hover);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .icon-stage-box {
+width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vi-icons-scope .icon-card:hover .icon-stage-box svg {
+opacity: 1;
+}
+
+.vi-icons-scope .icon-card-label {
+font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .icon-card:hover .icon-card-label {
+color: var(--text-strong);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .card-copy-btn {
+position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-control);
+  background: var(--bg-control);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    background var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .icon-card:hover .card-copy-btn,
+.vi-icons-scope .card-copy-btn:focus-visible,
+.vi-icons-scope .card-copy-btn.copied {
+opacity: 1;
+  transform: scale(1);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .card-copy-btn:hover {
+color: var(--text-strong);
+  border-color: var(--border-hover);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .card-copy-btn.copied {
+background: var(--bg-cta-primary);
+  color: var(--text-cta-primary);
+  border-color: var(--bg-cta-primary);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .vi-icon-svg {
+display: block;
+  flex-shrink: 0;
+  transition:
+    width var(--vi-dur-enter) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
+    stroke-width var(--vi-dur-enter) var(--vi-ease),
+    fill var(--vi-dur-enter) var(--vi-ease),
+    stroke var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-icons-scope .vi-icon-svg path,
+.vi-icons-scope .vi-icon-svg circle,
+.vi-icons-scope .vi-icon-svg rect,
+.vi-icons-scope .vi-icon-svg line,
+.vi-icons-scope .vi-icon-svg polyline,
+.vi-icons-scope .vi-icon-svg polygon,
+.vi-icons-scope .vi-icon-svg ellipse {
+transition:
+    stroke-width var(--vi-dur-enter) var(--vi-ease),
+    fill var(--vi-dur-enter) var(--vi-ease),
+    stroke var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-icons-scope .empty-state {
+text-align: center;
+  padding: 64px 24px;
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.vi-icons-scope dialog.icon-modal.studio-modal {
+margin: 0;
+  padding: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.vi-icons-scope dialog.icon-modal:modal {
+overscroll-behavior: contain;
+}
+
+.vi-icons-scope dialog.icon-modal::backdrop {
+background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.vi-icons-scope .studio-modal-viewport {
+position: fixed;
+  inset: 0;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vi-icons-scope .studio-modal-backdrop {
+position: fixed;
+  inset: 0;
+  background: var(--backdrop);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 0;
+}
+
+.vi-icons-scope .studio-modal-container {
+position: relative;
+  z-index: 1;
+  width: min(860px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  border-radius: 26px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-modal);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-modal);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.vi-icons-scope .studio-shell {
+display: flex;
+  flex-direction: column;
+}
+
+.vi-icons-scope .studio-topbar {
+display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.vi-icons-scope .studio-title-group {
+display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.vi-icons-scope .studio-title {
+margin: 0;
+  font-size: 20px;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.vi-icons-scope .studio-token-path {
+font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.vi-icons-scope .studio-nav-actions {
+display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.vi-icons-scope .studio-stepper {
+display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.vi-icons-scope .studio-icon-btn {
+width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .studio-icon-btn:hover {
+background: var(--bg-surface-hover);
+  color: var(--text-strong);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .studio-stage {
+display: flex;
+  flex-direction: column;
+  background: var(--bg-stage);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 16px 22px 24px;
+  transition:
+    background var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .studio-stage.inverted {
+background: var(--bg-cta-primary);
+  color: var(--text-cta-primary);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .studio-stage-bar {
+display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.vi-icons-scope .studio-stage-controls {
+display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.vi-icons-scope .studio-invert-btn {
+display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    background var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .studio-invert-btn:hover,
+.vi-icons-scope .studio-invert-btn.active {
+border-color: var(--border-hover);
+  color: var(--text-strong);
+  background: var(--bg-surface-hover);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .studio-stage-canvas {
+min-height: 236px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vi-icons-scope .studio-blueprint {
+display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.vi-icons-scope .blueprint-frame {
+position: relative;
+  width: 192px;
+  height: 192px;
+  border-radius: 16px;
+  border: 1px solid var(--grid-line);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 8px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vi-icons-scope .blueprint-guides {
+position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.vi-icons-scope .blueprint-meta {
+display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.65;
+}
+
+.vi-icons-scope .studio-scale-ramp {
+display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.vi-icons-scope .scale-card {
+display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 96px;
+  padding: 16px 14px 12px;
+  border-radius: 18px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-strong);
+}
+
+.vi-icons-scope .scale-glyph {
+height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vi-icons-scope .scale-size {
+font-size: 12px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.vi-icons-scope .scale-stroke {
+font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.vi-icons-scope .studio-in-ui {
+width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.vi-icons-scope .studio-dock {
+display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 24px;
+  padding: 20px 22px 24px;
+}
+
+@media (max-width: 740px) {
+.vi-icons-scope .studio-dock {
+grid-template-columns: 1fr;
+    gap: 18px;
+}
+
+}
+
+.vi-icons-scope .studio-dock-info {
+display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vi-icons-scope .studio-dock-export {
+display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.vi-icons-scope .studio-code-head {
+display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vi-icons-scope .studio-export-btns {
+display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vi-icons-scope .studio-btn-sm {
+height: 34px;
+  padding: 0 14px;
+  font-size: 12.5px;
+}
+
+.vi-icons-scope .studio-code-box {
+margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  max-height: 104px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.vi-icons-scope .modal-cat-pill {
+align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-control);
+  background: var(--bg-control);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.vi-icons-scope .modal-title {
+margin: 0;
+  font-size: 32px;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.vi-icons-scope .modal-desc {
+margin: -8px 0 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.vi-icons-scope .modal-field-label {
+font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.vi-icons-scope .modal-usage-text {
+margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.vi-icons-scope .tag-list {
+display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vi-icons-scope .tag-chip {
+padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-control);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .tag-chip:hover {
+background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+  border-color: var(--pill-active-bg);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .modal-controls-row {
+display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.vi-icons-scope .modal-actions {
+display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.vi-icons-scope .modal-left-col {
+display: flex;
+  flex-direction: column;
+}
+
+.vi-icons-scope .modal-preview-box {
+position: relative;
+  flex-direction: column;
+  padding: 52px 18px 18px;
+}
+
+.vi-icons-scope .modal-preview-tabs {
+position: absolute;
+  top: 12px;
+  left: 12px;
+}
+
+.vi-icons-scope .modal-in-ui {
+width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.vi-icons-scope .in-ui-btn-row {
+display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.vi-icons-scope .in-ui-btn {
+display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.vi-icons-scope .in-ui-btn-primary {
+background: var(--bg-cta-primary);
+  color: var(--text-cta-primary);
+}
+
+.vi-icons-scope .in-ui-btn-secondary {
+background: var(--bg-surface);
+  color: var(--text-strong);
+  border-color: var(--border-control);
+}
+
+.vi-icons-scope .in-ui-nav-item {
+display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-control);
+  background: var(--bg-surface);
+  color: var(--text-strong);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.vi-icons-scope .in-ui-nav-left {
+display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vi-icons-scope .in-ui-kbd {
+font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--bg-control);
+  border: 1px solid var(--border-subtle);
+}
+
+.vi-icons-scope .in-ui-badge-row {
+display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vi-icons-scope .in-ui-badge {
+display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-control);
+  background: var(--bg-surface);
+  color: var(--text-strong);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.vi-icons-scope .in-ui-badge-muted {
+border-color: transparent;
+  background: var(--bg-control);
+  color: var(--text-secondary);
+}
+
+.vi-icons-scope .in-ui-input {
+display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-control);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.vi-icons-scope .vi-icon-layer {
+  transform-origin: center;
+  transition:
+    opacity var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .vi-icon-layer--active {
+  transform: scale(1);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .vi-icon-layer--inactive {
+  transform: scale(0.95);
+  transition-duration: var(--vi-dur-exit);
+}
+
+.vi-icons-scope .command-tabs-row {
+  display: flex;
+  padding: 10px 10px 0;
+  border-bottom: none;
+  background: transparent;
+}
+
+.vi-icons-scope .command-dock-wrap {
+  scroll-margin-top: 78px;
+}
+
+.vi-icons-scope .library-tabs {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: var(--bg-control);
+  overflow-x: auto;
+  scrollbar-width: none;
+  user-select: none;
+  touch-action: pan-x;
+  cursor: grab;
+}
+
+.vi-icons-scope .library-tabs.is-dragging {
+  cursor: grabbing;
+  touch-action: none;
+}
+
+.vi-icons-scope .library-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.vi-icons-scope .library-tab {
+  position: relative;
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  z-index: 1;
+  transition: color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .library-tab:hover {
+color: var(--text-strong);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .library-tab.active {
+color: var(--pill-active-text);
+  font-weight: 600;
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-icons-scope .library-tab-pill {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  border-radius: var(--radius-full);
+  background: var(--pill-active-bg);
+  pointer-events: none;
+  will-change: transform, width;
+  z-index: 0;
+}
+
+.vi-icons-scope .other-icon-morph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Zero-lag cached tab panels (content-visibility: hidden preserves DOM state) */
+.vi-icons-scope .collection-panels {
+  position: relative;
+  min-height: calc(100dvh - 160px);
+}
+
+.vi-icons-scope .collection-panel.is-inactive {
+  display: none;
+}
+
+@supports (content-visibility: hidden) {
+  .vi-icons-scope .collection-panel.is-inactive {
+    display: block;
+    content-visibility: hidden;
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+}
+
+.vi-icons-scope .collection-panel.is-active {
+  animation: vi-panel-reveal 180ms var(--vi-ease);
+}
+
+.vi-icons-scope .command-dock-panel {
+  animation: vi-dock-fade 160ms var(--vi-ease);
+}
+
+.vi-icons-scope .other-grid-morph {
+  animation: vi-grid-morph 180ms var(--vi-ease);
+}
+
+/* Defer layout/paint for strictly below-the-fold UI icon categories */
+.vi-icons-scope .cat-section--deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 380px;
+}
+
+@keyframes vi-panel-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vi-dock-fade {
+  from {
+    opacity: 0.4;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vi-grid-morph {
+  from {
+    opacity: 0.3;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vi-icons-scope .collection-panel.is-active,
+  .vi-icons-scope .command-dock-panel,
+  .vi-icons-scope .other-grid-morph {
+    animation: none;
+  }
+}
+
+.vi-icons-scope .library-tab-label,
+.vi-icons-scope .library-tab-count {
+position: relative;
+  z-index: 1;
+}
+
+.vi-icons-scope .library-tab-count {
+font-size: 11px;
+  font-weight: 600;
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}
+
+.vi-icons-scope .other-command-bottom {
+padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.vi-icons-scope .other-collection-desc {
+margin: 0;
+  padding-left: 8px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vi-icons-scope .other-zip-btn {
+height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.vi-icons-scope .other-grid-wide {
+grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+}
+
+.vi-icons-scope .other-asset-card {
+min-height: 118px;
+}
+
+.vi-icons-scope .other-icon-stage {
+width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  transition: background var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-icons-scope .other-icon-stage svg {
+display: block;
+  width: 36px;
+  height: 36px;
+}
+
+.vi-icons-scope .other-icon-stage.is-file-type svg {
+width: 40px;
+  height: 40px;
+}
+
+.vi-icons-scope .other-icon-stage.is-wide {
+width: 64px;
+  height: 42px;
+}
+
+.vi-icons-scope .other-icon-stage.is-wide svg {
+width: 56px;
+  height: 38px;
+}
+
+[data-theme='dark'] .vi-icons-scope .other-icon-stage.is-mono svg,
+[data-theme='dark'] .vi-icons-scope .other-modal-svg.is-mono svg {
+filter: invert(1) brightness(0.96);
+}
+
+[data-theme='dark'] .vi-icons-scope .other-icon-stage.is-tiktok-brand path[fill="#18181B" i],
+[data-theme='dark'] .vi-icons-scope .other-modal-svg.is-tiktok-brand path[fill="#18181B" i],
+[data-theme='light'] .vi-icons-scope .studio-stage.inverted .other-modal-svg.is-tiktok-brand path[fill="#18181B" i] {
+fill: #ffffff;
+}
+
+[data-theme='dark'] .vi-icons-scope .studio-stage.inverted .other-modal-svg.is-tiktok-brand path[fill="#18181B" i] {
+fill: #18181B;
+}
+
+[data-theme='dark'] .vi-icons-scope .other-icon-stage.has-light-tile {
+background: #ffffff;
+  border-radius: 12px;
+}
+
+[data-theme='dark'] .vi-icons-scope .other-icon-stage.has-light-tile svg {
+width: 30px;
+  height: 30px;
+}
+
+[data-theme='dark'] .vi-icons-scope .other-modal-svg.has-light-tile {
+background: #ffffff;
+  border-radius: 24px;
+  padding: 16px;
+}
+
+[data-theme='light'] .vi-icons-scope .studio-stage.inverted .other-modal-svg.is-mono svg {
+filter: invert(1) brightness(0.96);
+}
+
+[data-theme='dark'] .vi-icons-scope .studio-stage.inverted .other-modal-svg.is-mono svg {
+filter: none;
+}
+
+[data-theme='light'] .vi-icons-scope .studio-stage.inverted .other-modal-svg.has-light-tile {
+background: #ffffff;
+  border-radius: 24px;
+  padding: 16px;
+}
+
+[data-theme='dark'] .vi-icons-scope .studio-stage.inverted .other-modal-svg.has-light-tile {
+background: transparent;
+  padding: 0;
+}
+
+.vi-icons-scope .other-modal-frame.is-wide {
+width: 240px;
+  height: 176px;
+}
+
+.vi-icons-scope .other-modal-svg {
+display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vi-icons-scope .other-modal-svg svg {
+display: block;
+  width: 96px;
+  height: 96px;
+}
+
+.vi-icons-scope .other-modal-svg.is-wide svg {
+width: 144px;
+  height: 96px;
+}
+
+.vi-icons-scope .tag-chip.is-selected {
+background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+  border-color: var(--pill-active-bg);
+}
+
+.vi-icons-scope .other-loading-grid {
+display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 12px;
+}
+
+.vi-icons-scope .other-skeleton-card {
+min-height: 118px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  opacity: 0.55;
+  animation: other-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes other-pulse {
+
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.65; }
+
+}
+
+@media (max-width: 720px) {
+.vi-icons-scope .command-tabs-row {
+  justify-content: flex-start;
+}
+.vi-icons-scope .library-tab {
+  flex: 0 0 auto;
+}
+
+.vi-icons-scope .other-command-bottom {
+flex-wrap: wrap;
+    gap: 6px;
+}
+
+.vi-icons-scope .other-collection-desc {
+white-space: normal;
+}
+
+}
+
