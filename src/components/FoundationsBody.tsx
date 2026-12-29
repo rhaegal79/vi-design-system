@@ -1,7 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { createViLayerVariants } from '../../packages/motion';
+import { ViAvatar } from '../../packages/avatars';
+import { ViBadge } from '../../packages/badges';
+import { ViInput } from '../../packages/inputs';
 import { ViSlider } from '../../packages/progress-sliders';
+import { ViButton } from '../../packages/react/ViButton';
+import { ViToggle } from '../../packages/toggles';
 import { SegmentedControl } from './SegmentedControl';
 import { FigmaLibraryButton, RADIUS_STEPS } from './docShared';
 
@@ -14,6 +19,40 @@ const FIGMA_TYPO_URL =
   'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=392-2';
 const FIGMA_SRG_URL =
   'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=342-2';
+
+const SATOSHI_STACK = "'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif";
+const ACCEPTED_FONT_EXTS = ['woff2', 'woff', 'ttf', 'otf'];
+
+function toCssVar(token: string): string {
+  return `var(--${token.replace(/\//g, '-')})`;
+}
+
+function TokenGrammarBar({
+  domain,
+  role,
+  modifier,
+  example
+}: {
+  domain: string;
+  role: string;
+  modifier?: string;
+  example: string;
+}) {
+  return (
+    <div className="fd-anatomy-bar is-compact">
+      <span className="fd-token-chip">{domain}</span>
+      <span className="fd-sep">/</span>
+      <span className="fd-token-chip">{role}</span>
+      {modifier && (
+        <>
+          <span className="fd-sep">-</span>
+          <span className="fd-token-chip">{modifier}</span>
+        </>
+      )}
+      <span className="fd-anatomy-example">{example}</span>
+    </div>
+  );
+}
 
 type SemanticGroupId = 'surfaces' | 'text' | 'borders' | 'tones';
 type PrimitiveCategory = 'core' | 'semantic' | 'spectrum';
@@ -432,58 +471,14 @@ const COLOR_PRIMITIVE_RAMPS: PrimitiveRamp[] = [
   }
 ];
 
-interface FontFamilySpec {
+interface UploadedFont {
   id: string;
   name: string;
-  role: string;
-  source: string;
+  family: string;
   stack: string;
+  format: string;
+  sizeLabel: string;
 }
-
-const FONT_FAMILIES: FontFamilySpec[] = [
-  {
-    id: 'satoshi',
-    name: 'Satoshi',
-    role: 'Primary Sans',
-    source: 'Fontshare · Free',
-    stack: "'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif"
-  },
-  {
-    id: 'geist',
-    name: 'Geist',
-    role: 'Interface Sans',
-    source: 'Vercel · OFL',
-    stack: "'Geist', -apple-system, BlinkMacSystemFont, sans-serif"
-  },
-  {
-    id: 'plus-jakarta',
-    name: 'Plus Jakarta Sans',
-    role: 'Geometric Sans',
-    source: 'Google Fonts · OFL',
-    stack: "'Plus Jakarta Sans', -apple-system, sans-serif"
-  },
-  {
-    id: 'dm-sans',
-    name: 'DM Sans',
-    role: 'Product Sans',
-    source: 'Google Fonts · OFL',
-    stack: "'DM Sans', -apple-system, sans-serif"
-  },
-  {
-    id: 'space-grotesk',
-    name: 'Space Grotesk',
-    role: 'Display Sans',
-    source: 'Google Fonts · OFL',
-    stack: "'Space Grotesk', -apple-system, sans-serif"
-  },
-  {
-    id: 'jetbrains-mono',
-    name: 'JetBrains Mono',
-    role: 'Code Mono',
-    source: 'JetBrains · OFL',
-    stack: "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace"
-  }
-];
 
 const TYPE_WEIGHTS = [
   { label: 'Regular', value: 400 },
@@ -493,14 +488,14 @@ const TYPE_WEIGHTS = [
 ] as const;
 
 const TYPE_SCALE = [
-  { name: 'Display md', size: 48, rem: '3rem', lineHeight: 56, lhRem: '3.5rem', tracking: '-0.02em', trackingLabel: '-2%' },
-  { name: 'Display sm', size: 32, rem: '2rem', lineHeight: 40, lhRem: '2.5rem', tracking: '-0.02em', trackingLabel: '-2%' },
-  { name: 'Display xs', size: 24, rem: '1.5rem', lineHeight: 32, lhRem: '2rem', tracking: '-0.02em', trackingLabel: '-2%' },
-  { name: 'Text xl', size: 20, rem: '1.25rem', lineHeight: 30, lhRem: '1.875rem', tracking: '0em', trackingLabel: '0%' },
-  { name: 'Text lg', size: 18, rem: '1.125rem', lineHeight: 28, lhRem: '1.75rem', tracking: '0em', trackingLabel: '0%' },
-  { name: 'Text md', size: 16, rem: '1rem', lineHeight: 24, lhRem: '1.5rem', tracking: '0em', trackingLabel: '0%' },
-  { name: 'Text sm', size: 14, rem: '0.875rem', lineHeight: 20, lhRem: '1.25rem', tracking: '0em', trackingLabel: '0%' },
-  { name: 'Text xs', size: 12, rem: '0.75rem', lineHeight: 18, lhRem: '1.125rem', tracking: '0em', trackingLabel: '0%' }
+  { token: 'type/display-md', name: 'Display md', size: 48, rem: '3rem', lineHeight: 56, lhRem: '3.5rem', tracking: '-0.02em', trackingLabel: '-2%' },
+  { token: 'type/display-sm', name: 'Display sm', size: 32, rem: '2rem', lineHeight: 40, lhRem: '2.5rem', tracking: '-0.02em', trackingLabel: '-2%' },
+  { token: 'type/display-xs', name: 'Display xs', size: 24, rem: '1.5rem', lineHeight: 32, lhRem: '2rem', tracking: '-0.02em', trackingLabel: '-2%' },
+  { token: 'type/text-xl', name: 'Text xl', size: 20, rem: '1.25rem', lineHeight: 30, lhRem: '1.875rem', tracking: '0em', trackingLabel: '0%' },
+  { token: 'type/text-lg', name: 'Text lg', size: 18, rem: '1.125rem', lineHeight: 28, lhRem: '1.75rem', tracking: '0em', trackingLabel: '0%' },
+  { token: 'type/text-md', name: 'Text md', size: 16, rem: '1rem', lineHeight: 24, lhRem: '1.5rem', tracking: '0em', trackingLabel: '0%' },
+  { token: 'type/text-sm', name: 'Text sm', size: 14, rem: '0.875rem', lineHeight: 20, lhRem: '1.25rem', tracking: '0em', trackingLabel: '0%' },
+  { token: 'type/text-xs', name: 'Text xs', size: 12, rem: '0.75rem', lineHeight: 18, lhRem: '1.125rem', tracking: '0em', trackingLabel: '0%' }
 ];
 
 const SPACING_TOKENS = [
@@ -514,16 +509,31 @@ const SPACING_TOKENS = [
 ];
 
 const PADDING_RATIO_PAIRS = [
-  { label: '4px / 8px', token: 'space/xs × 2', py: 4, px: 8, usage: 'Badges & tight chips (minimum 4px floor).' },
-  { label: '6px / 12px', token: 'unit/6 × 2', py: 6, px: 12, usage: 'Compact pills, tags & inline status chips.' },
-  { label: '8px / 16px', token: 'space/sm × 2', py: 8, px: 16, usage: 'Standard buttons, inputs & segmented tabs.' },
-  { label: '10px / 20px', token: 'unit/10 × 2', py: 10, px: 20, usage: 'Medium interactive surfaces & triggers.' },
-  { label: '12px / 24px', token: 'unit/12 × 2', py: 12, px: 24, usage: 'Large buttons & spacious toolbar pills.' },
-  { label: '16px / 32px', token: 'space/md × 2', py: 16, px: 32, usage: 'Hero CTAs & wide floating pill docks.' }
+  { token: 'space/pad-xs', label: '4px / 8px', py: 4, px: 8, usage: 'Badges & tight chips (minimum 4px floor).' },
+  { token: 'space/pad-sm', label: '6px / 12px', py: 6, px: 12, usage: 'Compact pills, tags & inline status chips.' },
+  { token: 'space/pad-md', label: '8px / 16px', py: 8, px: 16, usage: 'Standard buttons, inputs & segmented tabs.' },
+  { token: 'space/pad-lg', label: '10px / 20px', py: 10, px: 20, usage: 'Medium interactive surfaces & triggers.' },
+  { token: 'space/pad-xl', label: '12px / 24px', py: 12, px: 24, usage: 'Large buttons & spacious toolbar pills.' },
+  { token: 'space/pad-2xl', label: '16px / 32px', py: 16, px: 32, usage: 'Hero CTAs & wide floating pill docks.' }
 ];
 
-const GRID_SPECS = [
+type GridBreakpointId = 'desktop' | 'tablet' | 'mobile';
+
+interface GridSpec {
+  id: GridBreakpointId;
+  token: string;
+  name: string;
+  viewport: string;
+  columns: number;
+  gutter: string;
+  margin: string;
+  notes: string;
+}
+
+const GRID_SPECS: GridSpec[] = [
   {
+    id: 'desktop',
+    token: 'grid/desktop',
     name: 'Desktop',
     viewport: '1440px reference · 1180px max shell',
     columns: 12,
@@ -532,6 +542,8 @@ const GRID_SPECS = [
     notes: '12-column responsive grid for bento studios, multi-column documentation, and wide dashboards.'
   },
   {
+    id: 'tablet',
+    token: 'grid/tablet',
     name: 'Tablet',
     viewport: '768px – 1024px',
     columns: 8,
@@ -540,6 +552,8 @@ const GRID_SPECS = [
     notes: 'Collapsible sidebar transitions to a swipeable drawer while 2-up cards stack comfortably.'
   },
   {
+    id: 'mobile',
+    token: 'grid/mobile',
     name: 'Mobile (iOS)',
     viewport: '390px reference · Safe-area aware',
     columns: 4,
@@ -548,6 +562,12 @@ const GRID_SPECS = [
     notes: 'iOS guide columns with thumb-reach comfort zones on bottom action bars and controls.'
   }
 ];
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  return kb < 1024 ? `${kb.toFixed(0)} KB` : `${(kb / 1024).toFixed(1)} MB`;
+}
 
 export type FoundationPageId = 'colors' | 'typography' | 'spacing-radius-grids';
 
@@ -562,9 +582,19 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
   const [semanticFilter, setSemanticFilter] = useState<'all' | SemanticGroupId>('surfaces');
   const [primitiveCategory, setPrimitiveCategory] = useState<'all' | PrimitiveCategory>('all');
 
-  // Typography state
-  const [fontId, setFontId] = useState<string>('satoshi');
+  // Typography state (Satoshi + custom font uploader)
+  const [uploadedFonts, setUploadedFonts] = useState<UploadedFont[]>([]);
+  const [activeFontId, setActiveFontId] = useState<string>('satoshi');
+  const [isDraggingFont, setIsDraggingFont] = useState<boolean>(false);
   const [typeWeight, setTypeWeight] = useState<number>(600);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Realistic UI preview interactive state
+  const [previewWorkspace, setPreviewWorkspace] = useState<string>('Vi Design System');
+  const [previewReleaseTag, setPreviewReleaseTag] = useState<string>('v2.4.0');
+  const [previewRollout, setPreviewRollout] = useState<number>(75);
+  const [previewAutoSync, setPreviewAutoSync] = useState<boolean>(true);
+  const [previewMono, setPreviewMono] = useState<boolean>(true);
 
   // Spacing, Radius & Grids state
   const [srgTab, setSrgTab] = useState<'spacing' | 'radius' | 'grids'>('spacing');
@@ -574,10 +604,57 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
   const [padSize, setPadSize] = useState<number>(16);
   const [squircle, setSquircle] = useState<boolean>(false);
   const [activeGridIdx, setActiveGridIdx] = useState<number>(0);
+  const [gridFilter, setGridFilter] = useState<'all' | GridBreakpointId>('all');
 
   const copyValue = async (val: string, label?: string) => {
     await navigator.clipboard.writeText(val);
     onNotify(`Copied ${label ?? val}`);
+  };
+
+  const handleFontFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const file = files[0];
+    const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+    if (!ACCEPTED_FONT_EXTS.includes(ext)) {
+      onNotify('Unsupported font file — upload .woff2, .woff, .ttf, or .otf');
+      return;
+    }
+
+    try {
+      const buffer = await file.arrayBuffer();
+      const rawName = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+      const displayName = rawName || 'Custom Font';
+      const uniqueId = `custom-${Date.now()}`;
+      const family = `ViCustomFont_${Date.now()}`;
+      const face = new FontFace(family, buffer);
+      await face.load();
+      document.fonts.add(face);
+
+      const entry: UploadedFont = {
+        id: uniqueId,
+        name: displayName,
+        family,
+        stack: `'${family}', 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif`,
+        format: ext.toUpperCase(),
+        sizeLabel: formatBytes(file.size)
+      };
+
+      setUploadedFonts((prev) => [...prev, entry]);
+      setActiveFontId(uniqueId);
+      onNotify(`Loaded ${displayName} — previewing live across UI & scale`);
+    } catch {
+      onNotify('Unsupported font file — upload .woff2, .woff, .ttf, or .otf');
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const removeUploadedFont = (id: string) => {
+    setUploadedFonts((prev) => prev.filter((f) => f.id !== id));
+    if (activeFontId === id) {
+      setActiveFontId('satoshi');
+    }
+    onNotify('Removed custom font — reverted to Satoshi');
   };
 
   if (page === 'colors') {
@@ -599,7 +676,7 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
           <FigmaLibraryButton href={FIGMA_COLORS_URL} />
         </motion.section>
 
-        {/* SC1 Hero Specimen + Stacked Selector Cards */}
+        {/* Hero Specimen + Stacked Selector Cards */}
         <motion.section className="fd-card fd-type-specimen" variants={PAGE_CONTAINER}>
           <div className="fd-specimen-left">
             <span className="fd-eyebrow">01 · Semantic Specimen · {activeGroup.title}</span>
@@ -612,8 +689,8 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
                   key={t.name}
                   type="button"
                   className="fd-color-hero-chip"
-                  onClick={() => copyValue(`var(--${t.name.replace('/', '-')})`, t.name)}
-                  title={`Copy var(--${t.name.replace('/', '-')})`}
+                  onClick={() => copyValue(toCssVar(t.name), t.name)}
+                  title={`Copy ${toCssVar(t.name)}`}
                 >
                   <span className="fd-color-hero-split" aria-hidden="true">
                     <span style={{ background: t.light }} />
@@ -624,14 +701,12 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
               ))}
             </div>
 
-            <div className="fd-anatomy-bar is-compact">
-              <span className="fd-token-chip">Role</span>
-              <span className="fd-sep">/</span>
-              <span className="fd-token-chip">Prominence or Tone</span>
-              <span className="fd-sep">-</span>
-              <span className="fd-token-chip">Modifier</span>
-              <span className="fd-anatomy-example">bg/brand-subtle-hover</span>
-            </div>
+            <TokenGrammarBar
+              domain="domain (bg | text | border)"
+              role="role"
+              modifier="modifier"
+              example="bg/success-soft · var(--bg-success-soft)"
+            />
           </div>
 
           <div className="fd-weights-stack">
@@ -662,7 +737,7 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
           </div>
         </motion.section>
 
-        {/* SC1 Matrix Card: Semantic Tokens */}
+        {/* Semantic Token Matrix */}
         <motion.section className="fd-card" variants={PAGE_CONTAINER}>
           <div className="fd-card-head">
             <div>
@@ -687,7 +762,7 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
           <div className="fd-type-matrix">
             {visibleSemanticGroups.flatMap((group) =>
               group.tokens.map((t) => {
-                const cssVar = `var(--${t.name.replace('/', '-')})`;
+                const cssVar = toCssVar(t.name);
                 return (
                   <button
                     key={t.name}
@@ -742,7 +817,7 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
               <div key={ramp.name} className="fd-ramp-group">
                 <div className="fd-ramp-group-head">
                   <div className="fd-ramp-group-title">
-                    <strong>{ramp.label}</strong>
+                    <strong>color/{ramp.name}</strong>
                     <span className="fd-pill">{ramp.category}</span>
                   </div>
                   <span className="fd-muted">{ramp.stops.length} steps · 50–950</span>
@@ -753,7 +828,7 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
                       key={`${ramp.name}-${stop.step}`}
                       type="button"
                       className="fd-ramp-chip"
-                      onClick={() => copyValue(stop.hex, `${ramp.name}/${stop.step} · ${stop.hex}`)}
+                      onClick={() => copyValue(stop.hex, `color/${ramp.name}-${stop.step} · ${stop.hex}`)}
                     >
                       <span className="fd-ramp-color" style={{ background: stop.hex }} aria-hidden="true" />
                       <strong>{stop.step}</strong>
@@ -779,12 +854,12 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
             <div className="fd-pipe-step">
               <span className="fd-eyebrow">01 · _Primitives</span>
               <h3>18 Hue Ramps (50–950)</h3>
-              <p>Core, Semantic, and Spectrum scales. Hidden from component binding so UI never consumes raw hex directly.</p>
+              <p>Core, Semantic, and Spectrum scales (<code>color/*</code>). Hidden from component binding so UI never consumes raw hex directly.</p>
             </div>
             <div className="fd-pipe-step">
               <span className="fd-eyebrow">02 · Theme</span>
               <h3>Mode-Aware Aliases</h3>
-              <p>Light and Dark semantic tokens (<code>bg/*</code>, <code>text/*</code>, <code>icon/*</code>, <code>border/*</code>) remap the whole system in one edit.</p>
+              <p>Light and Dark semantic tokens (<code>bg/*</code>, <code>text/*</code>, <code>border/*</code>) remap the whole system in one edit.</p>
             </div>
             <div className="fd-pipe-step">
               <span className="fd-eyebrow">03 · Components</span>
@@ -798,7 +873,9 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
   }
 
   if (page === 'typography') {
-    const activeFont = FONT_FAMILIES.find((f) => f.id === fontId) ?? FONT_FAMILIES[0];
+    const activeUploaded = uploadedFonts.find((f) => f.id === activeFontId) ?? null;
+    const activeFontName = activeUploaded ? activeUploaded.name : 'Satoshi';
+    const activeFontStack = activeUploaded ? activeUploaded.stack : SATOSHI_STACK;
     const activeWeightLabel = TYPE_WEIGHTS.find((w) => w.value === typeWeight)?.label.toLowerCase() ?? 'semibold';
 
     return (
@@ -811,63 +888,301 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
           <FigmaLibraryButton href={FIGMA_TYPO_URL} />
         </motion.section>
 
-        {/* SC1 Hero Specimen + Live Famous Free Font Family Switcher */}
+        {/* 01 · Typeface Specimen + Satoshi & Custom Font Uploader */}
         <motion.section className="fd-card fd-type-specimen" variants={PAGE_CONTAINER}>
           <div className="fd-specimen-left">
             <span className="fd-eyebrow">
-              {activeFont.name} · {activeFont.role}
+              {activeFontName} · {activeUploaded ? 'Uploaded Font' : 'Primary Sans'}
             </span>
             <div
               className="fd-specimen-hero"
-              style={{ fontFamily: activeFont.stack, fontWeight: typeWeight }}
+              style={{ fontFamily: activeFontStack, fontWeight: typeWeight }}
             >
               Ag
             </div>
-            <div className="fd-specimen-chars" style={{ fontFamily: activeFont.stack }}>
+            <div className="fd-specimen-chars" style={{ fontFamily: activeFontStack }}>
               <p>ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
               <p>abcdefghijklmnopqrstuvwxyz</p>
               <p>0123456789 !@#$%^&amp;*()</p>
             </div>
-            <div className="fd-anatomy-bar is-compact">
-              <span className="fd-token-chip">Collection</span>
-              <span className="fd-sep">/</span>
-              <span className="fd-token-chip">Tier</span>
-              <span className="fd-sep">-</span>
-              <span className="fd-token-chip">Weight</span>
-              <span className="fd-anatomy-example">type/display-md-{activeWeightLabel}</span>
-            </div>
+            <TokenGrammarBar
+              domain="type"
+              role="tier"
+              modifier="weight"
+              example={`type/display-md-${activeWeightLabel} · var(--type-display-md)`}
+            />
           </div>
 
-          <div className="fd-weights-stack is-compact">
-            {FONT_FAMILIES.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                className={`fd-weight-row is-compact${fontId === f.id ? ' is-active' : ''}`}
-                onClick={() => setFontId(f.id)}
+          <div className="fd-weights-stack">
+            <button
+              type="button"
+              className={`fd-weight-row${activeFontId === 'satoshi' ? ' is-active' : ''}`}
+              onClick={() => setActiveFontId('satoshi')}
+            >
+              <span
+                className="fd-weight-aa"
+                style={{ fontFamily: SATOSHI_STACK, fontWeight: typeWeight }}
               >
-                <span
-                  className="fd-weight-aa"
-                  style={{ fontFamily: f.stack, fontWeight: typeWeight }}
+                Aa
+              </span>
+              <span className="fd-weight-meta">
+                <strong>Satoshi</strong>
+                <small>Primary Sans · Built-in</small>
+              </span>
+            </button>
+
+            {uploadedFonts.map((f) => (
+              <div
+                key={f.id}
+                className={`fd-weight-row is-upload-item${activeFontId === f.id ? ' is-active' : ''}`}
+              >
+                <button
+                  type="button"
+                  className="fd-font-select"
+                  onClick={() => setActiveFontId(f.id)}
                 >
-                  Aa
-                </span>
-                <span className="fd-weight-meta">
-                  <strong>{f.name}</strong>
-                  <small>
-                    {f.role} · {f.source}
-                  </small>
-                </span>
-              </button>
+                  <span
+                    className="fd-weight-aa"
+                    style={{ fontFamily: f.stack, fontWeight: typeWeight }}
+                  >
+                    Aa
+                  </span>
+                  <span className="fd-weight-meta">
+                    <strong>{f.name}</strong>
+                    <small>{f.format} · {f.sizeLabel}</small>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="fd-font-remove"
+                  aria-label={`Remove ${f.name}`}
+                  onClick={() => removeUploadedFont(f.id)}
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
             ))}
+
+            <button
+              type="button"
+              className={`fd-font-upload${isDraggingFont ? ' is-dragging' : ''}`}
+              onClick={() => fileInputRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                if (!isDraggingFont) setIsDraggingFont(true);
+              }}
+              onDragLeave={() => setIsDraggingFont(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDraggingFont(false);
+                void handleFontFiles(e.dataTransfer.files);
+              }}
+            >
+              <span className="fd-font-upload-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 16V4m0 0-4 4m4-4 4 4" />
+                  <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                </svg>
+              </span>
+              <span className="fd-font-upload-text">
+                <strong>Upload your own font</strong>
+                <small>Drop .woff2, .woff, .ttf or .otf — or click to test live</small>
+              </span>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".woff2,.woff,.ttf,.otf"
+              hidden
+              onChange={(e) => void handleFontFiles(e.target.files)}
+            />
           </div>
         </motion.section>
 
-        {/* SC1 Type Scale Matrix */}
+        {/* 02 · Realistic Live Interface Preview with Real Vi Components */}
         <motion.section className="fd-card" variants={PAGE_CONTAINER}>
           <div className="fd-card-head">
             <div>
-              <span className="fd-eyebrow">02 · Type Scale Matrix · {activeFont.name}</span>
+              <span className="fd-eyebrow">02 · Live Interface Preview</span>
+              <h2>See It in a Real UI</h2>
+            </div>
+            <div className="fd-preview-head-actions">
+              <span className="fd-pill">Previewing: {activeFontName}</span>
+              {activeUploaded && (
+                <ViButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setActiveFontId('satoshi')}
+                >
+                  Use Satoshi
+                </ViButton>
+              )}
+            </div>
+          </div>
+
+          <div
+            className="fd-ui-preview-stage"
+            style={{ '--fd-preview-font': activeFontStack } as React.CSSProperties}
+          >
+            <div className="fd-ui-preview-grid">
+              {/* Left panel: Release Overview */}
+              <div className="fd-ui-panel">
+                <div className="fd-ui-panel-head">
+                  <div className="fd-ui-identity">
+                    <ViAvatar name="Arsham" size="md" status="online" />
+                    <div className="fd-ui-identity-text">
+                      <strong>{previewWorkspace || 'Vi Design System'}</strong>
+                      <small>Design &amp; Engineering · Production</small>
+                    </div>
+                  </div>
+                  <ViBadge variant="soft" tone="success" size="sm" dot>
+                    Live
+                  </ViBadge>
+                </div>
+
+                <p className="fd-ui-copy">
+                  Ship consistent foundations across web and Figma. Every surface, type tier, and control adapts to your active typeface automatically.
+                </p>
+
+                <div className="fd-ui-metrics">
+                  <div className="fd-ui-metric-item">
+                    <strong>198</strong>
+                    <span>Tokens</span>
+                  </div>
+                  <div className="fd-ui-metric-item">
+                    <strong>14</strong>
+                    <span>Packages</span>
+                  </div>
+                  <div className="fd-ui-metric-item">
+                    <strong>100%</strong>
+                    <span>Synced</span>
+                  </div>
+                </div>
+
+                <div className="fd-ui-slider-wrap">
+                  <ViSlider
+                    variant="filled"
+                    size="md"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={previewRollout}
+                    onChange={setPreviewRollout}
+                    label="Canary rollout"
+                    formatValue={(v) => `${v}%`}
+                  />
+                </div>
+
+                <div className="fd-ui-actions">
+                  <ViButton
+                    variant="primary"
+                    size="md"
+                    onClick={() => onNotify(`Preview action: Publish ${previewReleaseTag || 'Release'}`)}
+                  >
+                    Publish Release
+                  </ViButton>
+                  <ViButton
+                    variant="secondary"
+                    size="md"
+                    onClick={() => onNotify('Preview action: View Changelog')}
+                  >
+                    View Changelog
+                  </ViButton>
+                </div>
+              </div>
+
+              {/* Right panel: Workspace Settings */}
+              <div className="fd-ui-panel">
+                <div className="fd-ui-panel-head">
+                  <div className="fd-ui-identity-text">
+                    <strong>Workspace Settings</strong>
+                    <small>Update identity and publishing preferences</small>
+                  </div>
+                  <ViBadge variant="outline" tone="neutral" size="sm">
+                    Synced
+                  </ViBadge>
+                </div>
+
+                <ViInput
+                  label="Workspace name"
+                  value={previewWorkspace}
+                  onChange={(e) => setPreviewWorkspace(e.target.value)}
+                  helperText="Shown on shared component docs and release notes."
+                  size="md"
+                />
+
+                <ViInput
+                  label="Release version"
+                  value={previewReleaseTag}
+                  onChange={(e) => setPreviewReleaseTag(e.target.value)}
+                  status="success"
+                  successText="Valid semantic version."
+                  size="md"
+                />
+
+                <div className="fd-ui-pref-list">
+                  <div className="fd-ui-pref-row">
+                    <div>
+                      <strong>Auto-sync variables</strong>
+                      <small>Push token updates on every commit</small>
+                    </div>
+                    <ViToggle
+                      variant="filled"
+                      size="md"
+                      checked={previewAutoSync}
+                      onChange={setPreviewAutoSync}
+                      aria-label="Auto-sync variables"
+                    />
+                  </div>
+                  <div className="fd-ui-pref-row">
+                    <div>
+                      <strong>Strict monochrome brand</strong>
+                      <small>Reserve solid brand fill for primary actions</small>
+                    </div>
+                    <ViToggle
+                      variant="minimal"
+                      size="md"
+                      checked={previewMono}
+                      onChange={setPreviewMono}
+                      aria-label="Strict monochrome brand"
+                    />
+                  </div>
+                </div>
+
+                <div className="fd-ui-actions is-end">
+                  <ViButton
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setPreviewWorkspace('Vi Design System');
+                      setPreviewReleaseTag('v2.4.0');
+                      setPreviewRollout(75);
+                      setPreviewAutoSync(true);
+                      setPreviewMono(true);
+                    }}
+                  >
+                    Reset
+                  </ViButton>
+                  <ViButton
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onNotify('Saved workspace preview')}
+                  >
+                    Save Changes
+                  </ViButton>
+                </div>
+              </div>
+            </div>
+          </div>
+        </motion.section>
+
+        {/* 03 · Type Scale Matrix */}
+        <motion.section className="fd-card" variants={PAGE_CONTAINER}>
+          <div className="fd-card-head">
+            <div>
+              <span className="fd-eyebrow">03 · Type Scale Matrix · {activeFontName}</span>
               <h2>Scale Tiers</h2>
             </div>
             <SegmentedControl
@@ -881,24 +1196,31 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
 
           <div className="fd-type-matrix">
             {TYPE_SCALE.map((tier) => {
-              const cssSnippet = `font-family: ${activeFont.stack}; font-size: ${tier.size}px; line-height: ${tier.lineHeight}px; font-weight: ${typeWeight}; letter-spacing: ${tier.tracking};`;
+              const cssVar = toCssVar(tier.token);
+              const cssSnippet = `font-family: ${activeFontStack}; font-size: ${tier.size}px; line-height: ${tier.lineHeight}px; font-weight: ${typeWeight}; letter-spacing: ${tier.tracking};`;
               return (
                 <button
-                  key={tier.name}
+                  key={tier.token}
                   type="button"
                   className="fd-type-row"
-                  onClick={() => copyValue(cssSnippet, `${tier.name} (${activeFont.name})`)}
+                  onClick={() => copyValue(cssSnippet, `${tier.token} (${activeFontName})`)}
                 >
                   <div className="fd-type-meta">
-                    <strong>{tier.name}</strong>
-                    <span>
-                      {tier.size}px / {tier.rem} · LH {tier.lineHeight}px / {tier.lhRem} · LS {tier.trackingLabel}
+                    <span className="fd-type-meta-left">
+                      <strong>{tier.token}</strong>
+                      <small>{tier.name}</small>
+                    </span>
+                    <span className="fd-type-meta-right">
+                      <span className="fd-mono-spec">
+                        {tier.size}px / {tier.rem} · LH {tier.lineHeight}px / {tier.lhRem} · LS {tier.trackingLabel}
+                      </span>
+                      <span className="fd-pill">{cssVar}</span>
                     </span>
                   </div>
                   <div
                     className="fd-type-sample"
                     style={{
-                      fontFamily: activeFont.stack,
+                      fontFamily: activeFontStack,
                       fontSize: `${tier.size}px`,
                       lineHeight: `${tier.lineHeight}px`,
                       letterSpacing: tier.tracking,
@@ -921,6 +1243,14 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
   const outerRadius = innerRadius + padSize;
   const cornerStyle = squircle ? 'squircle' : 'round';
   const activeGrid = GRID_SPECS[activeGridIdx] ?? GRID_SPECS[0];
+
+  const allGridTokenRows = GRID_SPECS.flatMap((g) => [
+    { id: g.id, token: `${g.token}-cols`, label: `${g.name} columns`, value: `${g.columns} cols` },
+    { id: g.id, token: `${g.token}-gutter`, label: `${g.name} gutter`, value: g.gutter },
+    { id: g.id, token: `${g.token}-margin`, label: `${g.name} margin`, value: g.margin }
+  ]);
+  const visibleGridTokenRows =
+    gridFilter === 'all' ? allGridTokenRows : allGridTokenRows.filter((row) => row.id === gridFilter);
 
   return (
     <motion.main key="spacing-radius-grids" className="shell fd-page" initial="hidden" animate="visible" exit="exit">
@@ -948,7 +1278,7 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
 
       {srgTab === 'spacing' && (
         <motion.div className="fd-stack" variants={PAGE_CONTAINER}>
-          {/* SC1 Hero Specimen + Stacked Selector Cards */}
+          {/* Hero Specimen + Stacked Selector Cards */}
           <section className="fd-card fd-type-specimen">
             <div className="fd-specimen-left">
               <span className="fd-eyebrow">01 · Spacing Specimen · {activeSpace.token}</span>
@@ -964,12 +1294,12 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
                 <span className="fd-spacing-block" />
               </div>
               <p className="fd-specimen-desc">{activeSpace.usage}</p>
-              <div className="fd-anatomy-bar is-compact">
-                <span className="fd-token-chip">space</span>
-                <span className="fd-sep">/</span>
-                <span className="fd-token-chip">scale</span>
-                <span className="fd-anatomy-example">2:1 Padding Ratio · min 4px</span>
-              </div>
+              <TokenGrammarBar
+                domain="space"
+                role="scale"
+                modifier="pad"
+                example={`${activeSpace.token} · ${toCssVar(activeSpace.token)}`}
+              />
             </div>
 
             <div className="fd-weights-stack is-compact">
@@ -990,7 +1320,7 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
             </div>
           </section>
 
-          {/* SC1 Matrix Card: Spacing Tokens / 2:1 Padding Pairs */}
+          {/* Spacing Token Matrix */}
           <section className="fd-card">
             <div className="fd-card-head">
               <div>
@@ -1011,54 +1341,61 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
 
             <div className="fd-type-matrix">
               {spacingMatrixView === 'scale'
-                ? SPACING_TOKENS.map((s) => (
-                    <button
-                      key={s.token}
-                      type="button"
-                      className="fd-token-row"
-                      onClick={() => copyValue(`${s.px}px`, s.token)}
-                    >
-                      <div className="fd-token-row-left">
-                        <span className="fd-selector-num is-row">{s.px}</span>
-                        <span className="fd-token-row-text">
-                          <strong>{s.token}</strong>
-                          <small>{s.usage}</small>
-                        </span>
-                      </div>
-                      <div className="fd-token-row-right">
-                        <span className="fd-spacing-bar-wrap" aria-hidden="true">
-                          <span className="fd-spacing-bar" style={{ width: `${Math.max(8, s.px * 2)}px` }} />
-                        </span>
-                        <span className="fd-mono-spec">{s.px}px · {s.rem}</span>
-                      </div>
-                    </button>
-                  ))
-                : PADDING_RATIO_PAIRS.map((p) => (
-                    <button
-                      key={p.label}
-                      type="button"
-                      className="fd-token-row"
-                      onClick={() => copyValue(`padding: ${p.py}px ${p.px}px;`, p.label)}
-                    >
-                      <div className="fd-token-row-left">
-                        <span
-                          className="fd-ratio-demo-pill"
-                          style={{ padding: `${Math.max(4, Math.min(8, p.py))}px ${Math.max(8, Math.min(16, p.px))}px` }}
-                          aria-hidden="true"
-                        >
-                          2:1
-                        </span>
-                        <span className="fd-token-row-text">
-                          <strong>{p.label}</strong>
-                          <small>{p.usage}</small>
-                        </span>
-                      </div>
-                      <div className="fd-token-row-right">
-                        <span className="fd-mono-spec">py {p.py} · px {p.px}</span>
-                        <span className="fd-pill">{p.token}</span>
-                      </div>
-                    </button>
-                  ))}
+                ? SPACING_TOKENS.map((s) => {
+                    const cssVar = toCssVar(s.token);
+                    return (
+                      <button
+                        key={s.token}
+                        type="button"
+                        className="fd-token-row"
+                        onClick={() => copyValue(cssVar, s.token)}
+                      >
+                        <div className="fd-token-row-left">
+                          <span className="fd-selector-num is-row">{s.px}</span>
+                          <span className="fd-token-row-text">
+                            <strong>{s.token}</strong>
+                            <small>{s.usage}</small>
+                          </span>
+                        </div>
+                        <div className="fd-token-row-right">
+                          <span className="fd-spacing-bar-wrap" aria-hidden="true">
+                            <span className="fd-spacing-bar" style={{ width: `${Math.max(8, s.px * 2)}px` }} />
+                          </span>
+                          <span className="fd-mono-spec">{s.px}px · {s.rem}</span>
+                          <span className="fd-pill">{cssVar}</span>
+                        </div>
+                      </button>
+                    );
+                  })
+                : PADDING_RATIO_PAIRS.map((p) => {
+                    const cssVar = toCssVar(p.token);
+                    return (
+                      <button
+                        key={p.token}
+                        type="button"
+                        className="fd-token-row"
+                        onClick={() => copyValue(`padding: ${p.py}px ${p.px}px;`, p.token)}
+                      >
+                        <div className="fd-token-row-left">
+                          <span
+                            className="fd-ratio-demo-pill"
+                            style={{ padding: `${Math.max(4, Math.min(8, p.py))}px ${Math.max(8, Math.min(16, p.px))}px` }}
+                            aria-hidden="true"
+                          >
+                            2:1
+                          </span>
+                          <span className="fd-token-row-text">
+                            <strong>{p.token}</strong>
+                            <small>{p.label} · {p.usage}</small>
+                          </span>
+                        </div>
+                        <div className="fd-token-row-right">
+                          <span className="fd-mono-spec">py {p.py} · px {p.px}</span>
+                          <span className="fd-pill">{cssVar}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
             </div>
           </section>
 
@@ -1137,6 +1474,13 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
               >
                 {squircle ? 'Squircle smoothing: On' : 'Squircle smoothing: Off'}
               </button>
+
+              <TokenGrammarBar
+                domain="radius"
+                role="scale"
+                modifier="shape"
+                example={`radius/${innerRadius} · var(--radius-${innerRadius})`}
+              />
             </div>
 
             <div className="fd-concentric-stage" aria-hidden="true">
@@ -1165,7 +1509,7 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
             </div>
           </section>
 
-          {/* SC1 Matrix Card: Radius Tokens */}
+          {/* Radius Token Matrix */}
           <section className="fd-card">
             <div className="fd-card-head">
               <div>
@@ -1187,12 +1531,13 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
             <div className="fd-type-matrix">
               {RADIUS_STEPS.map((step) => {
                 const cssVal = step.value >= 9999 ? '9999px' : `${step.value}px`;
+                const cssVar = toCssVar(step.token);
                 return (
                   <button
                     key={step.token}
                     type="button"
                     className="fd-token-row"
-                    onClick={() => copyValue(`border-radius: ${cssVal};`, step.token)}
+                    onClick={() => copyValue(cssVar, step.token)}
                   >
                     <div className="fd-token-row-left">
                       <span
@@ -1212,7 +1557,7 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
                     </div>
                     <div className="fd-token-row-right">
                       <span className="fd-mono-spec">{step.value >= 9999 ? 'Full (Pill)' : cssVal}</span>
-                      <span className="fd-pill">border-radius: {cssVal}</span>
+                      <span className="fd-pill">{cssVar}</span>
                     </div>
                   </button>
                 );
@@ -1224,7 +1569,7 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
 
       {srgTab === 'grids' && (
         <motion.div className="fd-stack" variants={PAGE_CONTAINER}>
-          {/* SC1 Hero Specimen + Stacked Breakpoint Selector Cards */}
+          {/* Hero Specimen + Stacked Breakpoint Selector Cards */}
           <section className="fd-card fd-type-specimen">
             <div className="fd-specimen-left">
               <span className="fd-eyebrow">{activeGrid.viewport}</span>
@@ -1246,23 +1591,85 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
                 <span>Margin {activeGrid.margin}</span>
               </div>
               <p className="fd-grid-note">{activeGrid.notes}</p>
+              <TokenGrammarBar
+                domain="grid"
+                role="breakpoint"
+                modifier="prop"
+                example={`grid/${activeGrid.id}-cols · var(--grid-${activeGrid.id}-cols)`}
+              />
             </div>
 
             <div className="fd-weights-stack">
               {GRID_SPECS.map((g, idx) => (
                 <button
-                  key={g.name}
+                  key={g.id}
                   type="button"
                   className={`fd-weight-row${activeGridIdx === idx ? ' is-active' : ''}`}
-                  onClick={() => setActiveGridIdx(idx)}
+                  onClick={() => {
+                    setActiveGridIdx(idx);
+                    setGridFilter(g.id);
+                  }}
                 >
                   <span className="fd-selector-num">{g.columns}</span>
                   <span className="fd-weight-meta">
-                    <strong>{g.name}</strong>
-                    <small>{g.columns} cols · Gutter {g.gutter} · Margin {g.margin}</small>
+                    <strong>{g.token}</strong>
+                    <small>{g.name} · {g.columns} cols · Gutter {g.gutter}</small>
                   </span>
                 </button>
               ))}
+            </div>
+          </section>
+
+          {/* 02 · Grid Token Matrix */}
+          <section className="fd-card">
+            <div className="fd-card-head">
+              <div>
+                <span className="fd-eyebrow">02 · Grid Token Matrix</span>
+                <h2>Breakpoint Tokens</h2>
+              </div>
+              <SegmentedControl
+                id="fd-grid-filter"
+                ariaLabel="Filter grid breakpoint tokens"
+                options={[
+                  { value: 'all', label: 'All' },
+                  { value: 'desktop', label: 'Desktop' },
+                  { value: 'tablet', label: 'Tablet' },
+                  { value: 'mobile', label: 'Mobile' }
+                ]}
+                value={gridFilter}
+                onChange={(v) => {
+                  setGridFilter(v);
+                  if (v !== 'all') {
+                    const idx = GRID_SPECS.findIndex((g) => g.id === v);
+                    if (idx >= 0) setActiveGridIdx(idx);
+                  }
+                }}
+              />
+            </div>
+
+            <div className="fd-type-matrix">
+              {visibleGridTokenRows.map((row) => {
+                const cssVar = toCssVar(row.token);
+                return (
+                  <button
+                    key={row.token}
+                    type="button"
+                    className="fd-token-row"
+                    onClick={() => copyValue(cssVar, row.token)}
+                  >
+                    <div className="fd-token-row-left">
+                      <span className="fd-token-row-text">
+                        <strong>{row.token}</strong>
+                        <small>{row.label}</small>
+                      </span>
+                    </div>
+                    <div className="fd-token-row-right">
+                      <span className="fd-mono-spec">{row.value}</span>
+                      <span className="fd-pill">{cssVar}</span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </section>
         </motion.div>
