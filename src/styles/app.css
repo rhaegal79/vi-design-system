@@ -4178,6 +4178,20 @@ body {
   gap: 18px;
 }
 
+.fd-section-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+
+.fd-unified-tabs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .fd-card-head {
   display: flex;
   flex-wrap: wrap;
@@ -4890,6 +4904,10 @@ body {
   gap: 16px;
 }
 
+.fd-ui-preview-grid.is-minimal {
+  align-items: stretch;
+}
+
 .fd-ui-panel {
   display: flex;
   flex-direction: column;
@@ -4899,6 +4917,13 @@ body {
   background: var(--stage-bg);
   border: 1px solid var(--border);
   min-width: 0;
+}
+
+.fd-ui-panel.is-minimal {
+  padding: 18px;
+  gap: 14px;
+  border-radius: 18px;
+  justify-content: space-between;
 }
 
 .fd-ui-panel-head {
