@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { createViLayerVariants } from '../../packages/motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { VI_DURATION_EXIT, VI_EASE, VI_ENTER, createViLayerVariants } from '../../packages/motion';
 import { ViSlider } from '../../packages/progress-sliders';
 import { ViButton } from '../../packages/react/ViButton';
 import { ViCheckbox } from '../../packages/selection';
@@ -18,6 +18,42 @@ import {
 
 const PAGE_BACKDROP = createViLayerVariants('backdrop', { y: 4 });
 const PAGE_CONTAINER = createViLayerVariants('container', { y: 8 });
+const TAB_PANEL_MOTION = {
+  initial: { opacity: 0, y: 6 },
+  animate: { opacity: 1, y: 0, transition: VI_ENTER },
+  exit: { opacity: 0, y: -4, transition: { duration: VI_DURATION_EXIT, ease: VI_EASE } }
+} as const;
+
+const COLOR_TAB_OPTIONS: { value: 'brand' | 'semantic' | 'primitives'; label: string }[] = [
+  { value: 'brand', label: 'Brand' },
+  { value: 'semantic', label: 'Semantic' },
+  { value: 'primitives', label: 'Primitives' }
+];
+const PRIMITIVE_CAT_OPTIONS: { value: 'all' | PrimitiveCategory; label: string }[] = [
+  { value: 'all', label: 'All (18)' },
+  { value: 'core', label: 'Core' },
+  { value: 'semantic', label: 'Semantic' },
+  { value: 'spectrum', label: 'Spectrum' }
+];
+const SRG_TAB_OPTIONS: { value: 'spacing' | 'radius' | 'grids'; label: string }[] = [
+  { value: 'spacing', label: 'Spacing' },
+  { value: 'radius', label: 'Radius' },
+  { value: 'grids', label: 'Grid Layouts' }
+];
+const SPACING_VIEW_OPTIONS: { value: 'scale' | 'ratio'; label: string }[] = [
+  { value: 'scale', label: 'Scale Tokens' },
+  { value: 'ratio', label: '2:1 Padding Pairs' }
+];
+const RADIUS_STYLE_OPTIONS: { value: 'round' | 'squircle'; label: string }[] = [
+  { value: 'round', label: 'Round' },
+  { value: 'squircle', label: 'Squircle' }
+];
+const GRID_FILTER_OPTIONS: { value: 'all' | GridBreakpointId; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'desktop', label: 'Desktop' },
+  { value: 'tablet', label: 'Tablet' },
+  { value: 'mobile', label: 'Mobile' }
+];
 
 const FIGMA_COLORS_URL =
   'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=375-2';
@@ -513,6 +549,11 @@ const TYPE_WEIGHTS = [
   { label: 'Bold', value: 700 }
 ] as const;
 
+const TYPE_WEIGHT_OPTIONS = TYPE_WEIGHTS.map((w) => ({
+  value: String(w.value),
+  label: w.label
+}));
+
 const TYPE_SCALE = [
   { token: 'type/display-md', name: 'Display md', size: 48, rem: '3rem', lineHeight: 56, lhRem: '3.5rem', tracking: '-0.02em', trackingLabel: '-2%' },
   { token: 'type/display-sm', name: 'Display sm', size: 32, rem: '2rem', lineHeight: 40, lhRem: '2.5rem', tracking: '-0.02em', trackingLabel: '-2%' },
@@ -778,6 +819,11 @@ export function FoundationsBody({
       onNotify('Reset color adjustments');
     };
 
+    const semanticFilterOptions: { value: 'all' | SemanticGroupId; label: string }[] = [
+      { value: 'all', label: 'All' },
+      ...SEMANTIC_GROUPS.map((g) => ({ value: g.id, label: g.shortLabel }))
+    ];
+
     return (
       <motion.main key="colors" className="shell fd-page" initial="hidden" animate="visible" exit="exit">
         <motion.section className="comp-header" variants={PAGE_BACKDROP}>
@@ -816,11 +862,7 @@ export function FoundationsBody({
             <SegmentedControl
               id="fd-color-tabs"
               ariaLabel="Colors sections"
-              options={[
-                { value: 'brand', label: 'Brand' },
-                { value: 'semantic', label: 'Semantic' },
-                { value: 'primitives', label: 'Primitives' }
-              ]}
+              options={COLOR_TAB_OPTIONS}
               value={colorTab}
               onChange={setColorTab}
             />
@@ -835,214 +877,216 @@ export function FoundationsBody({
             </ViButton>
           </div>
 
-          <div className="fd-section-divider" />
-
-          {colorTab === 'brand' && (
-            <>
-              <div className="fd-type-specimen">
-                <div className="fd-specimen-left">
-                  <span className="fd-eyebrow">Brand Color · {activePresetName}</span>
-                  <div className="fd-specimen-title">
-                    {brandHex ? brandHex.toUpperCase() : 'Monochrome'}
-                  </div>
-                  <p className="fd-specimen-desc">
-                    Updates brand actions and brand-bound components only. Neutral surfaces stay untouched.
-                  </p>
-
-                  <div className="fd-brand-ramp-bar" aria-label="Live brand color scale">
-                    {liveBrandRamp.map((stop) => (
-                      <button
-                        key={stop.step}
-                        type="button"
-                        className="fd-brand-ramp-stop"
-                        style={{ background: stop.hex }}
-                        title={`color/brand-${stop.step} · ${stop.hex}`}
-                        onClick={() => copyValue(stop.hex, `color/brand-${stop.step} · ${stop.hex}`)}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                <div className="fd-brand-shifter-right">
-                  <div className="fd-preset-grid is-three">
-                    {BRAND_PRESETS.map((preset) => {
-                      const isActive = normalizeHex(brandHex ?? '') === preset.hex;
-                      return (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          className={`fd-preset-btn${isActive ? ' is-active' : ''}`}
-                          onClick={() => {
-                            onBrandHexChange?.(preset.hex);
-                            setHexDraft(preset.hex);
-                            setHsv(hexToHsv(preset.hex));
-                            onNotify(`Updated brand color to ${preset.label}`);
-                          }}
-                        >
-                          <span
-                            className="fd-preset-dot"
-                            style={{ background: preset.hex }}
-                            aria-hidden="true"
-                          />
-                          <span>{preset.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <button
-                    type="button"
-                    className="fd-font-upload"
-                    onClick={openColorPickerModal}
-                  >
-                    <span className="fd-font-upload-icon" aria-hidden="true">
-                      {brandHex && !activePreset ? (
-                        <span className="fd-pick-own-swatch" style={{ background: previewHex }} />
-                      ) : (
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4.5a4.5 4.5 0 0 0 0-9H12Z" />
-                          <circle cx="8" cy="11" r="1" fill="currentColor" stroke="none" />
-                          <circle cx="11" cy="7.5" r="1" fill="currentColor" stroke="none" />
-                          <circle cx="15.5" cy="7.5" r="1" fill="currentColor" stroke="none" />
-                        </svg>
-                      )}
-                    </span>
-                    <span className="fd-font-upload-text">
-                      <strong>Pick your own</strong>
-                      <small>
-                        {brandHex && !activePreset
-                          ? `Custom · ${brandHex.toUpperCase()} — click to adjust`
-                          : 'Open color palette map to pick any color'}
-                      </small>
-                    </span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="fd-section-divider" />
-
-              <div className="fd-pipeline">
-                <div className="fd-pipe-step">
-                  <span className="fd-eyebrow">_Primitives</span>
-                  <h3>18 Hue Ramps (50–950)</h3>
-                  <p>Core, Semantic, and Spectrum scales (<code>color/*</code>). Hidden from component binding.</p>
-                </div>
-                <div className="fd-pipe-step">
-                  <span className="fd-eyebrow">Theme</span>
-                  <h3>Mode-Aware Aliases</h3>
-                  <p>Light and Dark semantic tokens (<code>bg/*</code>, <code>text/*</code>, <code>border/*</code>).</p>
-                </div>
-                <div className="fd-pipe-step">
-                  <span className="fd-eyebrow">Components</span>
-                  <h3>Exclusive Consumption</h3>
-                  <p>Buttons, Inputs, Badges, and docs consume Theme tokens with zero overrides.</p>
-                </div>
-              </div>
-            </>
-          )}
-
-          {colorTab === 'semantic' && (
-            <>
-              <div className="fd-card-head">
-                <div>
-                  <span className="fd-eyebrow">Semantic Token Matrix</span>
-                  <h2>Semantic Tokens</h2>
-                </div>
-                <SegmentedControl
-                  id="fd-color-semantic-filter"
-                  ariaLabel="Filter semantic color group"
-                  options={[
-                    { value: 'all', label: 'All' },
-                    ...SEMANTIC_GROUPS.map((g) => ({ value: g.id, label: g.shortLabel }))
-                  ]}
-                  value={semanticFilter}
-                  onChange={setSemanticFilter}
-                />
-              </div>
-
-              <div className="fd-type-matrix">
-                {visibleSemanticGroups.flatMap((group) =>
-                  group.tokens.map((t) => {
-                    const cssVar = toCssVar(t.name);
-                    return (
-                      <button
-                        key={t.name}
-                        type="button"
-                        className="fd-token-row"
-                        onClick={() => copyValue(cssVar, t.name)}
-                      >
-                        <div className="fd-token-row-left">
-                          <span className="fd-selector-swatch" aria-hidden="true">
-                            <span style={{ background: t.light }} />
-                            <span style={{ background: t.dark }} />
-                          </span>
-                          <span className="fd-token-row-text">
-                            <strong>{t.name}</strong>
-                            <small>{t.note}</small>
-                          </span>
-                        </div>
-                        <div className="fd-token-row-right">
-                          <span className="fd-mono-spec">L {t.light} · D {t.dark}</span>
-                          <span className="fd-pill">{cssVar}</span>
-                        </div>
-                      </button>
-                    );
-                  })
-                )}
-              </div>
-            </>
-          )}
-
-          {colorTab === 'primitives' && (
-            <>
-              <div className="fd-card-head">
-                <div>
-                  <span className="fd-eyebrow">Color Primitives · Figma _Primitives</span>
-                  <h2>All 18 Color Scales</h2>
-                </div>
-                <SegmentedControl
-                  id="fd-color-primitive-filter"
-                  ariaLabel="Filter color primitive category"
-                  options={[
-                    { value: 'all', label: 'All (18)' },
-                    { value: 'core', label: 'Core' },
-                    { value: 'semantic', label: 'Semantic' },
-                    { value: 'spectrum', label: 'Spectrum' }
-                  ]}
-                  value={primitiveCategory}
-                  onChange={setPrimitiveCategory}
-                />
-              </div>
-
-              <div className="fd-ramps-list">
-                {visibleRamps.map((ramp) => (
-                  <div key={ramp.name} className="fd-ramp-group">
-                    <div className="fd-ramp-group-head">
-                      <div className="fd-ramp-group-title">
-                        <strong>color/{ramp.name}</strong>
-                        <span className="fd-pill">{ramp.category}</span>
+          <AnimatePresence mode="wait" initial={false}>
+            {colorTab === 'brand' && (
+              <motion.div key="color-brand" className="fd-tab-panel" {...TAB_PANEL_MOTION}>
+                <div className="fd-subcard">
+                  <div className="fd-type-specimen">
+                    <div className="fd-specimen-left">
+                      <span className="fd-eyebrow">Brand Color · {activePresetName}</span>
+                      <div className="fd-specimen-title">
+                        {brandHex ? brandHex.toUpperCase() : 'Monochrome'}
                       </div>
-                      <span className="fd-muted">{ramp.stops.length} steps · 50–950</span>
+                      <p className="fd-specimen-desc">
+                        Updates brand actions and brand-bound components only. Neutral surfaces stay untouched.
+                      </p>
+
+                      <div className="fd-brand-ramp-bar" aria-label="Live brand color scale">
+                        {liveBrandRamp.map((stop) => (
+                          <button
+                            key={stop.step}
+                            type="button"
+                            className="fd-brand-ramp-stop"
+                            style={{ background: stop.hex }}
+                            title={`color/brand-${stop.step} · ${stop.hex}`}
+                            onClick={() => copyValue(stop.hex, `color/brand-${stop.step} · ${stop.hex}`)}
+                          />
+                        ))}
+                      </div>
                     </div>
-                    <div className="fd-ramp-strip">
-                      {ramp.stops.map((stop) => (
-                        <button
-                          key={`${ramp.name}-${stop.step}`}
-                          type="button"
-                          className="fd-ramp-chip"
-                          onClick={() => copyValue(stop.hex, `color/${ramp.name}-${stop.step} · ${stop.hex}`)}
-                        >
-                          <span className="fd-ramp-color" style={{ background: stop.hex }} aria-hidden="true" />
-                          <strong>{stop.step}</strong>
-                          <span>{stop.hex}</span>
-                        </button>
-                      ))}
+
+                    <div className="fd-brand-shifter-right">
+                      <div className="fd-preset-grid is-three">
+                        {BRAND_PRESETS.map((preset) => {
+                          const isActive = normalizeHex(brandHex ?? '') === preset.hex;
+                          return (
+                            <button
+                              key={preset.id}
+                              type="button"
+                              className={`fd-preset-btn${isActive ? ' is-active' : ''}`}
+                              onClick={() => {
+                                onBrandHexChange?.(preset.hex);
+                                setHexDraft(preset.hex);
+                                setHsv(hexToHsv(preset.hex));
+                                onNotify(`Updated brand color to ${preset.label}`);
+                              }}
+                            >
+                              <span
+                                className="fd-preset-dot"
+                                style={{ background: preset.hex }}
+                                aria-hidden="true"
+                              />
+                              <span>{preset.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <button
+                        type="button"
+                        className="fd-font-upload"
+                        onClick={openColorPickerModal}
+                      >
+                        <span className="fd-font-upload-icon" aria-hidden="true">
+                          {brandHex && !activePreset ? (
+                            <span className="fd-pick-own-swatch" style={{ background: previewHex }} />
+                          ) : (
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4.5a4.5 4.5 0 0 0 0-9H12Z" />
+                              <circle cx="8" cy="11" r="1" fill="currentColor" stroke="none" />
+                              <circle cx="11" cy="7.5" r="1" fill="currentColor" stroke="none" />
+                              <circle cx="15.5" cy="7.5" r="1" fill="currentColor" stroke="none" />
+                            </svg>
+                          )}
+                        </span>
+                        <span className="fd-font-upload-text">
+                          <strong>Pick your own</strong>
+                          <small>
+                            {brandHex && !activePreset
+                              ? `Custom · ${brandHex.toUpperCase()} — click to adjust`
+                              : 'Open color palette map to pick any color'}
+                          </small>
+                        </span>
+                      </button>
                     </div>
                   </div>
-                ))}
-              </div>
-            </>
-          )}
+                </div>
+
+                <div className="fd-subcard">
+                  <div className="fd-pipeline">
+                    <div className="fd-pipe-step">
+                      <span className="fd-eyebrow">_Primitives</span>
+                      <h3>18 Hue Ramps (50–950)</h3>
+                      <p>Core, Semantic, and Spectrum scales (<code>color/*</code>). Hidden from component binding.</p>
+                    </div>
+                    <div className="fd-pipe-step">
+                      <span className="fd-eyebrow">Theme</span>
+                      <h3>Mode-Aware Aliases</h3>
+                      <p>Light and Dark semantic tokens (<code>bg/*</code>, <code>text/*</code>, <code>border/*</code>).</p>
+                    </div>
+                    <div className="fd-pipe-step">
+                      <span className="fd-eyebrow">Components</span>
+                      <h3>Exclusive Consumption</h3>
+                      <p>Buttons, Inputs, Badges, and docs consume Theme tokens with zero overrides.</p>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {colorTab === 'semantic' && (
+              <motion.div key="color-semantic" className="fd-tab-panel" {...TAB_PANEL_MOTION}>
+                <div className="fd-subcard">
+                  <div className="fd-card-head">
+                    <div>
+                      <span className="fd-eyebrow">Semantic Token Matrix</span>
+                      <h2>Semantic Tokens</h2>
+                    </div>
+                    <SegmentedControl
+                      id="fd-color-semantic-filter"
+                      ariaLabel="Filter semantic color group"
+                      options={semanticFilterOptions}
+                      value={semanticFilter}
+                      onChange={setSemanticFilter}
+                    />
+                  </div>
+
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div key={semanticFilter} className="fd-type-matrix" {...TAB_PANEL_MOTION}>
+                      {visibleSemanticGroups.flatMap((group) =>
+                        group.tokens.map((t) => {
+                          const cssVar = toCssVar(t.name);
+                          return (
+                            <button
+                              key={t.name}
+                              type="button"
+                              className="fd-token-row"
+                              onClick={() => copyValue(cssVar, t.name)}
+                            >
+                              <div className="fd-token-row-left">
+                                <span className="fd-selector-swatch" aria-hidden="true">
+                                  <span style={{ background: t.light }} />
+                                  <span style={{ background: t.dark }} />
+                                </span>
+                                <span className="fd-token-row-text">
+                                  <strong>{t.name}</strong>
+                                  <small>{t.note}</small>
+                                </span>
+                              </div>
+                              <div className="fd-token-row-right">
+                                <span className="fd-mono-spec">L {t.light} · D {t.dark}</span>
+                                <span className="fd-pill">{cssVar}</span>
+                              </div>
+                            </button>
+                          );
+                        })
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              </motion.div>
+            )}
+
+            {colorTab === 'primitives' && (
+              <motion.div key="color-primitives" className="fd-tab-panel" {...TAB_PANEL_MOTION}>
+                <div className="fd-subcard">
+                  <div className="fd-card-head">
+                    <div>
+                      <span className="fd-eyebrow">Color Primitives · Figma _Primitives</span>
+                      <h2>All 18 Color Scales</h2>
+                    </div>
+                    <SegmentedControl
+                      id="fd-color-primitive-filter"
+                      ariaLabel="Filter color primitive category"
+                      options={PRIMITIVE_CAT_OPTIONS}
+                      value={primitiveCategory}
+                      onChange={setPrimitiveCategory}
+                    />
+                  </div>
+
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div key={primitiveCategory} className="fd-ramps-list" {...TAB_PANEL_MOTION}>
+                      {visibleRamps.map((ramp) => (
+                        <div key={ramp.name} className="fd-ramp-group">
+                          <div className="fd-ramp-group-head">
+                            <div className="fd-ramp-group-title">
+                              <strong>color/{ramp.name}</strong>
+                              <span className="fd-pill">{ramp.category}</span>
+                            </div>
+                            <span className="fd-muted">{ramp.stops.length} steps · 50–950</span>
+                          </div>
+                          <div className="fd-ramp-strip">
+                            {ramp.stops.map((stop) => (
+                              <button
+                                key={`${ramp.name}-${stop.step}`}
+                                type="button"
+                                className="fd-ramp-chip"
+                                onClick={() => copyValue(stop.hex, `color/${ramp.name}-${stop.step} · ${stop.hex}`)}
+                              >
+                                <span className="fd-ramp-color" style={{ background: stop.hex }} aria-hidden="true" />
+                                <strong>{stop.step}</strong>
+                                <span>{stop.hex}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <dialog
             ref={colorDialogRef}
@@ -1232,7 +1276,7 @@ export function FoundationsBody({
             <SegmentedControl
               id="fd-type-weight"
               ariaLabel="Preview font weight"
-              options={TYPE_WEIGHTS.map((w) => ({ value: String(w.value), label: w.label }))}
+              options={TYPE_WEIGHT_OPTIONS}
               value={String(typeWeight)}
               onChange={(v) => setTypeWeight(Number(v))}
             />
@@ -1253,9 +1297,8 @@ export function FoundationsBody({
             </ViButton>
           </div>
 
-          <div className="fd-section-divider" />
-
-          <div className="fd-type-specimen">
+          <div className="fd-subcard">
+            <div className="fd-type-specimen">
             <div className="fd-specimen-left">
               <span className="fd-eyebrow">
                 {activeFontName} · {activeUploaded ? 'Uploaded Font' : 'Primary Sans'}
@@ -1360,55 +1403,56 @@ export function FoundationsBody({
               />
             </div>
           </div>
-
-          <div className="fd-section-divider" />
-
-          <div className="fd-card-head">
-            <div>
-              <span className="fd-eyebrow">Type Scale Matrix · {activeFontName}</span>
-              <h2>Scale Tiers</h2>
-            </div>
-            <span className="fd-pill">{activeFontName}</span>
           </div>
 
-          <div className="fd-type-matrix">
-            {TYPE_SCALE.map((tier) => {
-              const cssVar = toCssVar(tier.token);
-              const cssSnippet = `font-family: ${activeFontStack}; font-size: ${tier.size}px; line-height: ${tier.lineHeight}px; font-weight: ${typeWeight}; letter-spacing: ${tier.tracking};`;
-              return (
-                <button
-                  key={tier.token}
-                  type="button"
-                  className="fd-type-row"
-                  onClick={() => copyValue(cssSnippet, `${tier.token} (${activeFontName})`)}
-                >
-                  <div className="fd-type-meta">
-                    <span className="fd-type-meta-left">
-                      <strong>{tier.token}</strong>
-                      <small>{tier.name}</small>
-                    </span>
-                    <span className="fd-type-meta-right">
-                      <span className="fd-mono-spec">
-                        {tier.size}px / {tier.rem} · LH {tier.lineHeight}px / {tier.lhRem} · LS {tier.trackingLabel}
-                      </span>
-                      <span className="fd-pill">{cssVar}</span>
-                    </span>
-                  </div>
-                  <div
-                    className="fd-type-sample"
-                    style={{
-                      fontFamily: activeFontStack,
-                      fontSize: `${tier.size}px`,
-                      lineHeight: `${tier.lineHeight}px`,
-                      letterSpacing: tier.tracking,
-                      fontWeight: typeWeight
-                    }}
+          <div className="fd-subcard">
+            <div className="fd-card-head">
+              <div>
+                <span className="fd-eyebrow">Type Scale Matrix · {activeFontName}</span>
+                <h2>Scale Tiers</h2>
+              </div>
+              <span className="fd-pill">{activeFontName}</span>
+            </div>
+
+            <div className="fd-type-matrix">
+              {TYPE_SCALE.map((tier) => {
+                const cssVar = toCssVar(tier.token);
+                const cssSnippet = `font-family: ${activeFontStack}; font-size: ${tier.size}px; line-height: ${tier.lineHeight}px; font-weight: ${typeWeight}; letter-spacing: ${tier.tracking};`;
+                return (
+                  <button
+                    key={tier.token}
+                    type="button"
+                    className="fd-type-row"
+                    onClick={() => copyValue(cssSnippet, `${tier.token} (${activeFontName})`)}
                   >
-                    The quick brown fox jumps over the lazy dog
-                  </div>
-                </button>
-              );
-            })}
+                    <div className="fd-type-meta">
+                      <span className="fd-type-meta-left">
+                        <strong>{tier.token}</strong>
+                        <small>{tier.name}</small>
+                      </span>
+                      <span className="fd-type-meta-right">
+                        <span className="fd-mono-spec">
+                          {tier.size}px / {tier.rem} · LH {tier.lineHeight}px / {tier.lhRem} · LS {tier.trackingLabel}
+                        </span>
+                        <span className="fd-pill">{cssVar}</span>
+                      </span>
+                    </div>
+                    <div
+                      className="fd-type-sample"
+                      style={{
+                        fontFamily: activeFontStack,
+                        fontSize: `${tier.size}px`,
+                        lineHeight: `${tier.lineHeight}px`,
+                        letterSpacing: tier.tracking,
+                        fontWeight: typeWeight
+                      }}
+                    >
+                      The quick brown fox jumps over the lazy dog
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </motion.section>
       </motion.main>
@@ -1486,11 +1530,7 @@ export function FoundationsBody({
           <SegmentedControl
             id="fd-srg-tabs"
             ariaLabel="Spacing, Radius & Grids sections"
-            options={[
-              { value: 'spacing', label: 'Spacing' },
-              { value: 'radius', label: 'Radius' },
-              { value: 'grids', label: 'Grid Layouts' }
-            ]}
+            options={SRG_TAB_OPTIONS}
             value={srgTab}
             onChange={setSrgTab}
           />
@@ -1505,383 +1545,382 @@ export function FoundationsBody({
           </ViButton>
         </div>
 
-        <div className="fd-section-divider" />
+        <AnimatePresence mode="wait" initial={false}>
+          {srgTab === 'spacing' && (
+            <motion.div key="srg-spacing" className="fd-tab-panel" {...TAB_PANEL_MOTION}>
+              <div className="fd-subcard">
+                <div className="fd-type-specimen">
+                  <div className="fd-specimen-left">
+                    <span className="fd-eyebrow">Spacing Specimen · {activeSpace.token}</span>
+                    <div className="fd-specimen-metric">
+                      <span>{activeSpace.px}px</span>
+                      <small>{activeSpace.rem}</small>
+                    </div>
+                    <div className="fd-spacing-stage is-hero" aria-hidden="true">
+                      <span className="fd-spacing-block" />
+                      <span className="fd-spacing-gap" style={{ width: `${activeSpace.px}px` }}>
+                        <span className="fd-spacing-measure">{activeSpace.px}</span>
+                      </span>
+                      <span className="fd-spacing-block" />
+                    </div>
+                    <p className="fd-specimen-desc">{activeSpace.usage}</p>
+                  </div>
 
-        {srgTab === 'spacing' && (
-          <>
-            <div className="fd-type-specimen">
-              <div className="fd-specimen-left">
-                <span className="fd-eyebrow">Spacing Specimen · {activeSpace.token}</span>
-                <div className="fd-specimen-metric">
-                  <span>{activeSpace.px}px</span>
-                  <small>{activeSpace.rem}</small>
-                </div>
-                <div className="fd-spacing-stage is-hero" aria-hidden="true">
-                  <span className="fd-spacing-block" />
-                  <span className="fd-spacing-gap" style={{ width: `${activeSpace.px}px` }}>
-                    <span className="fd-spacing-measure">{activeSpace.px}</span>
-                  </span>
-                  <span className="fd-spacing-block" />
-                </div>
-                <p className="fd-specimen-desc">{activeSpace.usage}</p>
-              </div>
-
-              <div className="fd-weights-stack is-compact">
-                {SPACING_TOKENS.map((s) => (
-                  <button
-                    key={s.token}
-                    type="button"
-                    className={`fd-weight-row is-compact${activeSpaceToken === s.token ? ' is-active' : ''}`}
-                    onClick={() => setActiveSpaceToken(s.token)}
-                  >
-                    <span className="fd-selector-num">{s.px}</span>
-                    <span className="fd-weight-meta">
-                      <strong>{s.token}</strong>
-                      <small>{s.rem} · {s.px}px</small>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="fd-section-divider" />
-
-            <div className="fd-card-head">
-              <div>
-                <span className="fd-eyebrow">Spacing Token Matrix</span>
-                <h2>Scale &amp; Padding Law</h2>
-              </div>
-              <SegmentedControl
-                id="fd-spacing-matrix-view"
-                ariaLabel="Spacing matrix view"
-                options={[
-                  { value: 'scale', label: 'Scale Tokens' },
-                  { value: 'ratio', label: '2:1 Padding Pairs' }
-                ]}
-                value={spacingMatrixView}
-                onChange={setSpacingMatrixView}
-              />
-            </div>
-
-            <div className="fd-type-matrix">
-              {spacingMatrixView === 'scale'
-                ? SPACING_TOKENS.map((s) => {
-                    const cssVar = toCssVar(s.token);
-                    return (
+                  <div className="fd-weights-stack is-compact">
+                    {SPACING_TOKENS.map((s) => (
                       <button
                         key={s.token}
                         type="button"
-                        className="fd-token-row"
-                        onClick={() => copyValue(cssVar, s.token)}
+                        className={`fd-weight-row is-compact${activeSpaceToken === s.token ? ' is-active' : ''}`}
+                        onClick={() => setActiveSpaceToken(s.token)}
                       >
-                        <div className="fd-token-row-left">
-                          <span className="fd-selector-num is-row">{s.px}</span>
-                          <span className="fd-token-row-text">
-                            <strong>{s.token}</strong>
-                            <small>{s.usage}</small>
-                          </span>
-                        </div>
-                        <div className="fd-token-row-right">
-                          <span className="fd-spacing-bar-wrap" aria-hidden="true">
-                            <span className="fd-spacing-bar" style={{ width: `${Math.max(8, s.px * 2)}px` }} />
-                          </span>
-                          <span className="fd-mono-spec">{s.px}px · {s.rem}</span>
-                          <span className="fd-pill">{cssVar}</span>
-                        </div>
+                        <span className="fd-selector-num">{s.px}</span>
+                        <span className="fd-weight-meta">
+                          <strong>{s.token}</strong>
+                          <small>{s.rem} · {s.px}px</small>
+                        </span>
                       </button>
-                    );
-                  })
-                : PADDING_RATIO_PAIRS.map((p) => {
-                    const cssVar = toCssVar(p.token);
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="fd-subcard">
+                <div className="fd-card-head">
+                  <div>
+                    <span className="fd-eyebrow">Spacing Token Matrix</span>
+                    <h2>Scale &amp; Padding Law</h2>
+                  </div>
+                  <SegmentedControl
+                    id="fd-spacing-matrix-view"
+                    ariaLabel="Spacing matrix view"
+                    options={SPACING_VIEW_OPTIONS}
+                    value={spacingMatrixView}
+                    onChange={setSpacingMatrixView}
+                  />
+                </div>
+
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div key={spacingMatrixView} className="fd-type-matrix" {...TAB_PANEL_MOTION}>
+                    {spacingMatrixView === 'scale'
+                      ? SPACING_TOKENS.map((s) => {
+                          const cssVar = toCssVar(s.token);
+                          return (
+                            <button
+                              key={s.token}
+                              type="button"
+                              className="fd-token-row"
+                              onClick={() => copyValue(cssVar, s.token)}
+                            >
+                              <div className="fd-token-row-left">
+                                <span className="fd-selector-num is-row">{s.px}</span>
+                                <span className="fd-token-row-text">
+                                  <strong>{s.token}</strong>
+                                  <small>{s.usage}</small>
+                                </span>
+                              </div>
+                              <div className="fd-token-row-right">
+                                <span className="fd-spacing-bar-wrap" aria-hidden="true">
+                                  <span className="fd-spacing-bar" style={{ width: `${Math.max(8, s.px * 2)}px` }} />
+                                </span>
+                                <span className="fd-mono-spec">{s.px}px · {s.rem}</span>
+                                <span className="fd-pill">{cssVar}</span>
+                              </div>
+                            </button>
+                          );
+                        })
+                      : PADDING_RATIO_PAIRS.map((p) => {
+                          const cssVar = toCssVar(p.token);
+                          return (
+                            <button
+                              key={p.token}
+                              type="button"
+                              className="fd-token-row"
+                              onClick={() => copyValue(`padding: ${p.py}px ${p.px}px;`, p.token)}
+                            >
+                              <div className="fd-token-row-left">
+                                <span
+                                  className="fd-ratio-demo-pill"
+                                  style={{ padding: `${Math.max(4, Math.min(8, p.py))}px ${Math.max(8, Math.min(16, p.px))}px` }}
+                                  aria-hidden="true"
+                                >
+                                  2:1
+                                </span>
+                                <span className="fd-token-row-text">
+                                  <strong>{p.token}</strong>
+                                  <small>{p.label} · {p.usage}</small>
+                                </span>
+                              </div>
+                              <div className="fd-token-row-right">
+                                <span className="fd-mono-spec">py {p.py} · px {p.px}</span>
+                                <span className="fd-pill">{cssVar}</span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              <div className="fd-subcard">
+                <div className="fd-pipeline">
+                  <div className="fd-pipe-step">
+                    <span className="fd-eyebrow">Base Unit</span>
+                    <h3>4px Geometric Rhythm</h3>
+                    <p>0.25rem core step with 2px, 6px, and 10px optical micro-steps for dense badges, toggles, and controls.</p>
+                  </div>
+                  <div className="fd-pipe-step">
+                    <span className="fd-eyebrow">Live Tokens</span>
+                    <h3>42 Structured Variables</h3>
+                    <p>19 raw primitives (<code>unit/*</code>), 7 semantic roles (<code>space/xs–3xl</code>), 14 utilities, and 2 containers.</p>
+                  </div>
+                  <div className="fd-pipe-step">
+                    <span className="fd-eyebrow">Strict Rule</span>
+                    <h3>2:1 Padding Ratio (min 4px)</h3>
+                    <p>Horizontal padding is strictly 2× vertical padding on all buttons, pills, tabs, inputs, and badges (4/8, 6/12, 8/16, 10/20, 12/24, 16/32), with a 4px vertical floor.</p>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {srgTab === 'radius' && (
+            <motion.div key="srg-radius" className="fd-tab-panel" {...TAB_PANEL_MOTION}>
+              <div className="fd-subcard">
+                <div className="fd-concentric-card">
+                  <div className="fd-concentric-controls">
+                    <span className="fd-eyebrow">Concentric Math</span>
+                    <h2>Outer = Inner + Padding</h2>
+                    <p>
+                      Match nested border radii mathematically so cards, docks, modals, and buttons never look pinched.
+                    </p>
+
+                    <div className="fd-formula-pill">
+                      <span>{outerRadius}px Outer</span>
+                      <span className="fd-sep">=</span>
+                      <span>{innerRadius}px Inner</span>
+                      <span className="fd-sep">+</span>
+                      <span>{padSize}px Padding</span>
+                    </div>
+
+                    <div className="fd-control-group">
+                      <ViSlider
+                        variant="filled"
+                        size="md"
+                        min={0}
+                        max={32}
+                        step={2}
+                        value={innerRadius}
+                        onChange={setInnerRadius}
+                        label="Inner radius"
+                        formatValue={(v) => `${v}px`}
+                      />
+                    </div>
+
+                    <div className="fd-control-group">
+                      <ViSlider
+                        variant="filled"
+                        size="md"
+                        min={4}
+                        max={32}
+                        step={4}
+                        value={padSize}
+                        onChange={setPadSize}
+                        label="Container padding"
+                        formatValue={(v) => `${v}px`}
+                      />
+                    </div>
+
+                    <div className="fd-squircle-check">
+                      <ViCheckbox
+                        size="md"
+                        checked={squircle}
+                        onChange={setSquircle}
+                        label="Squircle smoothing"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="fd-concentric-stage" aria-hidden="true">
+                    <div
+                      className="fd-outer-box"
+                      style={
+                        {
+                          padding: `${padSize}px`,
+                          borderRadius: `${outerRadius}px`,
+                          cornerShape: cornerStyle
+                        } as React.CSSProperties
+                      }
+                    >
+                      <div
+                        className="fd-inner-box"
+                        style={
+                          {
+                            borderRadius: `${innerRadius}px`,
+                            cornerShape: cornerStyle
+                          } as React.CSSProperties
+                        }
+                      >
+                        <span>R{innerRadius}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="fd-subcard">
+                <div className="fd-card-head">
+                  <div>
+                    <span className="fd-eyebrow">Radius Token Matrix</span>
+                    <h2>Corner Scale</h2>
+                  </div>
+                  <SegmentedControl
+                    id="fd-radius-corner-style"
+                    ariaLabel="Corner geometry style"
+                    options={RADIUS_STYLE_OPTIONS}
+                    value={squircle ? 'squircle' : 'round'}
+                    onChange={(v) => setSquircle(v === 'squircle')}
+                  />
+                </div>
+
+                <div className="fd-type-matrix">
+                  {RADIUS_STEPS.map((step) => {
+                    const cssVal = step.value >= 9999 ? '9999px' : `${step.value}px`;
+                    const cssVar = toCssVar(step.token);
                     return (
                       <button
-                        key={p.token}
+                        key={step.token}
                         type="button"
                         className="fd-token-row"
-                        onClick={() => copyValue(`padding: ${p.py}px ${p.px}px;`, p.token)}
+                        onClick={() => copyValue(cssVar, step.token)}
                       >
                         <div className="fd-token-row-left">
                           <span
-                            className="fd-ratio-demo-pill"
-                            style={{ padding: `${Math.max(4, Math.min(8, p.py))}px ${Math.max(8, Math.min(16, p.px))}px` }}
+                            className="fd-radius-row-swatch"
+                            style={
+                              {
+                                borderRadius: step.value >= 9999 ? '9999px' : `${Math.min(step.value, 16)}px`,
+                                cornerShape: cornerStyle
+                              } as React.CSSProperties
+                            }
                             aria-hidden="true"
-                          >
-                            2:1
-                          </span>
+                          />
                           <span className="fd-token-row-text">
-                            <strong>{p.token}</strong>
-                            <small>{p.label} · {p.usage}</small>
+                            <strong>{step.token}</strong>
+                            <small>{step.value >= 9999 ? 'Full / Pill contour' : `${step.value}px corner radius`}</small>
                           </span>
                         </div>
                         <div className="fd-token-row-right">
-                          <span className="fd-mono-spec">py {p.py} · px {p.px}</span>
+                          <span className="fd-mono-spec">{step.value >= 9999 ? 'Full (Pill)' : cssVal}</span>
                           <span className="fd-pill">{cssVar}</span>
                         </div>
                       </button>
                     );
                   })}
-            </div>
-
-            <div className="fd-section-divider" />
-
-            <div className="fd-pipeline">
-              <div className="fd-pipe-step">
-                <span className="fd-eyebrow">Base Unit</span>
-                <h3>4px Geometric Rhythm</h3>
-                <p>0.25rem core step with 2px, 6px, and 10px optical micro-steps for dense badges, toggles, and controls.</p>
-              </div>
-              <div className="fd-pipe-step">
-                <span className="fd-eyebrow">Live Tokens</span>
-                <h3>42 Structured Variables</h3>
-                <p>19 raw primitives (<code>unit/*</code>), 7 semantic roles (<code>space/xs–3xl</code>), 14 utilities, and 2 containers.</p>
-              </div>
-              <div className="fd-pipe-step">
-                <span className="fd-eyebrow">Strict Rule</span>
-                <h3>2:1 Padding Ratio (min 4px)</h3>
-                <p>Horizontal padding is strictly 2× vertical padding on all buttons, pills, tabs, inputs, and badges (4/8, 6/12, 8/16, 10/20, 12/24, 16/32), with a 4px vertical floor.</p>
-              </div>
-            </div>
-          </>
-        )}
-
-        {srgTab === 'radius' && (
-          <>
-            <div className="fd-concentric-card">
-              <div className="fd-concentric-controls">
-                <span className="fd-eyebrow">Concentric Math</span>
-                <h2>Outer = Inner + Padding</h2>
-                <p>
-                  Match nested border radii mathematically so cards, docks, modals, and buttons never look pinched.
-                </p>
-
-                <div className="fd-formula-pill">
-                  <span>{outerRadius}px Outer</span>
-                  <span className="fd-sep">=</span>
-                  <span>{innerRadius}px Inner</span>
-                  <span className="fd-sep">+</span>
-                  <span>{padSize}px Padding</span>
-                </div>
-
-                <div className="fd-control-group">
-                  <ViSlider
-                    variant="filled"
-                    size="md"
-                    min={0}
-                    max={32}
-                    step={2}
-                    value={innerRadius}
-                    onChange={setInnerRadius}
-                    label="Inner radius"
-                    formatValue={(v) => `${v}px`}
-                  />
-                </div>
-
-                <div className="fd-control-group">
-                  <ViSlider
-                    variant="filled"
-                    size="md"
-                    min={4}
-                    max={32}
-                    step={4}
-                    value={padSize}
-                    onChange={setPadSize}
-                    label="Container padding"
-                    formatValue={(v) => `${v}px`}
-                  />
-                </div>
-
-                <div className="fd-squircle-check">
-                  <ViCheckbox
-                    size="md"
-                    checked={squircle}
-                    onChange={setSquircle}
-                    label="Squircle smoothing"
-                  />
                 </div>
               </div>
+            </motion.div>
+          )}
 
-              <div className="fd-concentric-stage" aria-hidden="true">
-                <div
-                  className="fd-outer-box"
-                  style={
-                    {
-                      padding: `${padSize}px`,
-                      borderRadius: `${outerRadius}px`,
-                      cornerShape: cornerStyle
-                    } as React.CSSProperties
-                  }
-                >
-                  <div
-                    className="fd-inner-box"
-                    style={
-                      {
-                        borderRadius: `${innerRadius}px`,
-                        cornerShape: cornerStyle
-                      } as React.CSSProperties
-                    }
-                  >
-                    <span>R{innerRadius}</span>
+          {srgTab === 'grids' && (
+            <motion.div key="srg-grids" className="fd-tab-panel" {...TAB_PANEL_MOTION}>
+              <div className="fd-subcard">
+                <div className="fd-type-specimen">
+                  <div className="fd-specimen-left">
+                    <span className="fd-eyebrow">{activeGrid.viewport}</span>
+                    <div className="fd-specimen-title">{activeGrid.name}</div>
+
+                    <div
+                      className="fd-grid-blueprint is-hero"
+                      style={{ gridTemplateColumns: `repeat(${activeGrid.columns}, minmax(0, 1fr))` }}
+                      aria-hidden="true"
+                    >
+                      {Array.from({ length: activeGrid.columns }).map((_, idx) => (
+                        <span key={idx} className="fd-grid-col" />
+                      ))}
+                    </div>
+
+                    <div className="fd-grid-meta">
+                      <span>{activeGrid.columns} cols</span>
+                      <span>Gutter {activeGrid.gutter}</span>
+                      <span>Margin {activeGrid.margin}</span>
+                    </div>
+                    <p className="fd-grid-note">{activeGrid.notes}</p>
+                  </div>
+
+                  <div className="fd-weights-stack">
+                    {GRID_SPECS.map((g, idx) => (
+                      <button
+                        key={g.id}
+                        type="button"
+                        className={`fd-weight-row${activeGridIdx === idx ? ' is-active' : ''}`}
+                        onClick={() => {
+                          setActiveGridIdx(idx);
+                          setGridFilter(g.id);
+                        }}
+                      >
+                        <span className="fd-selector-num">{g.columns}</span>
+                        <span className="fd-weight-meta">
+                          <strong>{g.token}</strong>
+                          <small>{g.name} · {g.columns} cols · Gutter {g.gutter}</small>
+                        </span>
+                      </button>
+                    ))}
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div className="fd-section-divider" />
-
-            <div className="fd-card-head">
-              <div>
-                <span className="fd-eyebrow">Radius Token Matrix</span>
-                <h2>Corner Scale</h2>
-              </div>
-              <SegmentedControl
-                id="fd-radius-corner-style"
-                ariaLabel="Corner geometry style"
-                options={[
-                  { value: 'round', label: 'Round' },
-                  { value: 'squircle', label: 'Squircle' }
-                ]}
-                value={squircle ? 'squircle' : 'round'}
-                onChange={(v) => setSquircle(v === 'squircle')}
-              />
-            </div>
-
-            <div className="fd-type-matrix">
-              {RADIUS_STEPS.map((step) => {
-                const cssVal = step.value >= 9999 ? '9999px' : `${step.value}px`;
-                const cssVar = toCssVar(step.token);
-                return (
-                  <button
-                    key={step.token}
-                    type="button"
-                    className="fd-token-row"
-                    onClick={() => copyValue(cssVar, step.token)}
-                  >
-                    <div className="fd-token-row-left">
-                      <span
-                        className="fd-radius-row-swatch"
-                        style={
-                          {
-                            borderRadius: step.value >= 9999 ? '9999px' : `${Math.min(step.value, 16)}px`,
-                            cornerShape: cornerStyle
-                          } as React.CSSProperties
-                        }
-                        aria-hidden="true"
-                      />
-                      <span className="fd-token-row-text">
-                        <strong>{step.token}</strong>
-                        <small>{step.value >= 9999 ? 'Full / Pill contour' : `${step.value}px corner radius`}</small>
-                      </span>
-                    </div>
-                    <div className="fd-token-row-right">
-                      <span className="fd-mono-spec">{step.value >= 9999 ? 'Full (Pill)' : cssVal}</span>
-                      <span className="fd-pill">{cssVar}</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
-
-        {srgTab === 'grids' && (
-          <>
-            <div className="fd-type-specimen">
-              <div className="fd-specimen-left">
-                <span className="fd-eyebrow">{activeGrid.viewport}</span>
-                <div className="fd-specimen-title">{activeGrid.name}</div>
-
-                <div
-                  className="fd-grid-blueprint is-hero"
-                  style={{ gridTemplateColumns: `repeat(${activeGrid.columns}, minmax(0, 1fr))` }}
-                  aria-hidden="true"
-                >
-                  {Array.from({ length: activeGrid.columns }).map((_, idx) => (
-                    <span key={idx} className="fd-grid-col" />
-                  ))}
-                </div>
-
-                <div className="fd-grid-meta">
-                  <span>{activeGrid.columns} cols</span>
-                  <span>Gutter {activeGrid.gutter}</span>
-                  <span>Margin {activeGrid.margin}</span>
-                </div>
-                <p className="fd-grid-note">{activeGrid.notes}</p>
-              </div>
-
-              <div className="fd-weights-stack">
-                {GRID_SPECS.map((g, idx) => (
-                  <button
-                    key={g.id}
-                    type="button"
-                    className={`fd-weight-row${activeGridIdx === idx ? ' is-active' : ''}`}
-                    onClick={() => {
-                      setActiveGridIdx(idx);
-                      setGridFilter(g.id);
+              <div className="fd-subcard">
+                <div className="fd-card-head">
+                  <div>
+                    <span className="fd-eyebrow">Grid Token Matrix</span>
+                    <h2>Breakpoint Tokens</h2>
+                  </div>
+                  <SegmentedControl
+                    id="fd-grid-filter"
+                    ariaLabel="Filter grid breakpoint tokens"
+                    options={GRID_FILTER_OPTIONS}
+                    value={gridFilter}
+                    onChange={(v) => {
+                      setGridFilter(v);
+                      if (v !== 'all') {
+                        const idx = GRID_SPECS.findIndex((g) => g.id === v);
+                        if (idx >= 0) setActiveGridIdx(idx);
+                      }
                     }}
-                  >
-                    <span className="fd-selector-num">{g.columns}</span>
-                    <span className="fd-weight-meta">
-                      <strong>{g.token}</strong>
-                      <small>{g.name} · {g.columns} cols · Gutter {g.gutter}</small>
-                    </span>
-                  </button>
-                ))}
+                  />
+                </div>
+
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div key={gridFilter} className="fd-type-matrix" {...TAB_PANEL_MOTION}>
+                    {visibleGridTokenRows.map((row) => {
+                      const cssVar = toCssVar(row.token);
+                      return (
+                        <button
+                          key={row.token}
+                          type="button"
+                          className="fd-token-row"
+                          onClick={() => copyValue(cssVar, row.token)}
+                        >
+                          <div className="fd-token-row-left">
+                            <span className="fd-token-row-text">
+                              <strong>{row.token}</strong>
+                              <small>{row.label}</small>
+                            </span>
+                          </div>
+                          <div className="fd-token-row-right">
+                            <span className="fd-mono-spec">{row.value}</span>
+                            <span className="fd-pill">{cssVar}</span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                </AnimatePresence>
               </div>
-            </div>
-
-            <div className="fd-section-divider" />
-
-            <div className="fd-card-head">
-              <div>
-                <span className="fd-eyebrow">Grid Token Matrix</span>
-                <h2>Breakpoint Tokens</h2>
-              </div>
-              <SegmentedControl
-                id="fd-grid-filter"
-                ariaLabel="Filter grid breakpoint tokens"
-                options={[
-                  { value: 'all', label: 'All' },
-                  { value: 'desktop', label: 'Desktop' },
-                  { value: 'tablet', label: 'Tablet' },
-                  { value: 'mobile', label: 'Mobile' }
-                ]}
-                value={gridFilter}
-                onChange={(v) => {
-                  setGridFilter(v);
-                  if (v !== 'all') {
-                    const idx = GRID_SPECS.findIndex((g) => g.id === v);
-                    if (idx >= 0) setActiveGridIdx(idx);
-                  }
-                }}
-              />
-            </div>
-
-            <div className="fd-type-matrix">
-              {visibleGridTokenRows.map((row) => {
-                const cssVar = toCssVar(row.token);
-                return (
-                  <button
-                    key={row.token}
-                    type="button"
-                    className="fd-token-row"
-                    onClick={() => copyValue(cssVar, row.token)}
-                  >
-                    <div className="fd-token-row-left">
-                      <span className="fd-token-row-text">
-                        <strong>{row.token}</strong>
-                        <small>{row.label}</small>
-                      </span>
-                    </div>
-                    <div className="fd-token-row-right">
-                      <span className="fd-mono-spec">{row.value}</span>
-                      <span className="fd-pill">{cssVar}</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.section>
     </motion.main>
   );

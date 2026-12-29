@@ -4185,13 +4185,59 @@ body {
   padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
-.fd-section-divider {
-  height: 1px;
-  background: var(--border);
-  margin: 4px 0;
+.fd-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fd-subcard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--stage-bg);
+  border: 1px solid var(--border);
+}
+
+.fd-subcard .fd-weight-row,
+.fd-subcard .fd-preset-btn,
+.fd-subcard .fd-font-upload,
+.fd-subcard .fd-pipe-step,
+.fd-subcard .fd-ramp-chip,
+.fd-subcard .fd-spacing-stage,
+.fd-subcard .fd-concentric-stage,
+.fd-subcard .fd-grid-blueprint,
+.fd-subcard .fd-formula-pill,
+.fd-subcard .fd-grid-meta span,
+.fd-subcard .fd-pill,
+.fd-subcard .fd-ratio-demo-pill,
+.fd-subcard .fd-radius-row-swatch {
+  background: var(--card-bg);
+}
+
+.fd-subcard .fd-outer-box {
+  background: var(--stage-bg);
+}
+
+.fd-subcard .fd-selector-num {
+  background: var(--stage-bg);
+}
+
+.fd-subcard .fd-weight-row:hover,
+.fd-subcard .fd-preset-btn:hover,
+.fd-subcard .fd-font-upload:hover,
+.fd-subcard .fd-ramp-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.fd-subcard .fd-weight-row.is-active,
+.fd-subcard .fd-preset-btn.is-active {
+  border-color: var(--text-strong);
 }
 
 .fd-unified-tabs-head {
@@ -4684,6 +4730,7 @@ body {
 .fd-type-matrix {
   display: flex;
   flex-direction: column;
+  gap: 8px;
 }
 
 .fd-token-row {
@@ -4692,19 +4739,19 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 10px;
-  border: none;
-  border-top: 1px solid var(--border);
-  background: transparent;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
   color: var(--text-strong);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--vi-dur-exit) var(--vi-ease);
+  transition: border-color var(--vi-dur-exit) var(--vi-ease);
 }
 
 .fd-token-row:hover {
-  background: var(--stage-bg);
+  border-color: var(--border-strong);
 }
 
 .fd-token-row-left {
@@ -5054,20 +5101,20 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 16px 8px;
-  border: none;
-  border-top: 1px solid var(--border);
-  background: transparent;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
   color: var(--text-strong);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  transition: background-color var(--vi-dur-exit) var(--vi-ease);
+  transition: border-color var(--vi-dur-exit) var(--vi-ease);
 }
 
 .fd-type-row:hover {
-  background: var(--stage-bg);
+  border-color: var(--border-strong);
 }
 
 .fd-type-meta {
