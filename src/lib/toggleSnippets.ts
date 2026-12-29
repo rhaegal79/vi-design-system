@@ -106,22 +106,32 @@ export class ToggleExampleComponent {
   }
 
   if (tab === 'tailwind') {
-    const trackSize = o.size === 'sm' ? 'w-8 h-[18px]' : o.size === 'lg' ? 'w-12 h-[26px]' : 'w-10 h-[22px]';
-    const thumbSize = o.size === 'sm' ? 'w-3.5 h-3.5' : o.size === 'lg' ? 'w-[22px] h-[22px]' : 'w-[18px] h-[18px]';
+    const trackSize = o.size === 'sm' ? 'w-10 h-[18px]' : o.size === 'lg' ? 'w-[58px] h-[26px]' : 'w-12 h-[22px]';
+    const thumbSize = isOutline
+      ? o.size === 'sm'
+        ? 'w-5 h-3'
+        : o.size === 'lg'
+          ? 'w-[30px] h-5'
+          : 'w-6 h-4'
+      : o.size === 'sm'
+        ? 'w-[22px] h-3.5'
+        : o.size === 'lg'
+          ? 'w-8 h-[22px]'
+          : 'w-[26px] h-[18px]';
     const radiusCls = o.radius === 9999 ? 'rounded-full' : o.radius === 0 ? 'rounded-none' : o.radius === 12 ? 'rounded-[12px]' : 'rounded-[8px]';
     const trackCls = isOutline
       ? o.checked
-        ? 'border border-zinc-800 bg-zinc-200 dark:border-zinc-500 dark:bg-zinc-800'
+        ? 'border border-[#17b26a] bg-[#ecfdf3] dark:border-[#47cd89] dark:bg-[#053321]'
         : 'border border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-950'
       : o.checked
-        ? 'bg-zinc-950 dark:bg-zinc-50'
+        ? 'bg-[#17b26a]'
         : 'bg-zinc-200 dark:bg-zinc-800';
     const thumbCls = isOutline
       ? o.checked
-        ? `translate-x-[${shift}px] bg-zinc-950 dark:bg-zinc-50`
+        ? `translate-x-[${shift}px] bg-[#079455] dark:bg-[#47cd89]`
         : 'translate-x-0 bg-zinc-400 dark:bg-zinc-500'
       : o.checked
-        ? `translate-x-[${shift}px] bg-white dark:bg-zinc-950`
+        ? `translate-x-[${shift}px] bg-white`
         : 'translate-x-0 bg-white';
 
     return `<button

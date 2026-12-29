@@ -12,11 +12,11 @@
   --vi-tg-bg-surface-hover: #2c2c31;
   --vi-tg-bg-tertiary: #27272a;
   --vi-tg-bg-disabled: #18181b;
-  --vi-tg-bg-brand: #fafafa;
-  --vi-tg-bg-brand-hover: #e5e5e5;
+  --vi-tg-bg-brand: #17b26a;
+  --vi-tg-bg-brand-hover: #22c55e;
 
   --vi-tg-thumb-off: #ffffff;
-  --vi-tg-thumb-on: #09090b;
+  --vi-tg-thumb-on: #ffffff;
   --vi-tg-thumb-muted: #a1a1aa;
   --vi-tg-thumb-muted-hover: #fafafa;
   --vi-tg-thumb-disabled: #52525b;
@@ -60,8 +60,8 @@
   --vi-tg-bg-surface-hover: #d4d4dc;
   --vi-tg-bg-tertiary: #e4e4ea;
   --vi-tg-bg-disabled: #efeff3;
-  --vi-tg-bg-brand: #0e0e11;
-  --vi-tg-bg-brand-hover: #26262a;
+  --vi-tg-bg-brand: #17b26a;
+  --vi-tg-bg-brand-hover: #079455;
 
   --vi-tg-thumb-off: #ffffff;
   --vi-tg-thumb-on: #ffffff;
@@ -76,14 +76,14 @@
 }
 
 /* Sizes (identical outer box across Filled & Outline) */
-.vi-toggle--sm { width: 32px; height: 18px; }
-.vi-toggle--md { width: 40px; height: 22px; }
-.vi-toggle--lg { width: 48px; height: 26px; }
+.vi-toggle--sm { width: 40px; height: 18px; }
+.vi-toggle--md { width: 48px; height: 22px; }
+.vi-toggle--lg { width: 58px; height: 26px; }
 
-/* Safe base thumb defaults so the thumb never collapses under stale props */
-.vi-toggle--sm .vi-toggle-thumb { width: 14px; height: 14px; }
-.vi-toggle--md .vi-toggle-thumb { width: 18px; height: 18px; }
-.vi-toggle--lg .vi-toggle-thumb { width: 22px; height: 22px; }
+/* Safe base elongated pill-thumb defaults */
+.vi-toggle--sm .vi-toggle-thumb { width: 22px; height: 14px; }
+.vi-toggle--md .vi-toggle-thumb { width: 26px; height: 18px; }
+.vi-toggle--lg .vi-toggle-thumb { width: 32px; height: 22px; }
 
 /* Focus ring */
 .vi-toggle:focus-visible {
@@ -124,9 +124,9 @@
   background: var(--vi-tg-bg-tertiary);
 }
 
-.vi-toggle--filled.vi-toggle--sm .vi-toggle-thumb { width: 14px; height: 14px; }
-.vi-toggle--filled.vi-toggle--md .vi-toggle-thumb { width: 18px; height: 18px; }
-.vi-toggle--filled.vi-toggle--lg .vi-toggle-thumb { width: 22px; height: 22px; }
+.vi-toggle--filled.vi-toggle--sm .vi-toggle-thumb { width: 22px; height: 14px; }
+.vi-toggle--filled.vi-toggle--md .vi-toggle-thumb { width: 26px; height: 18px; }
+.vi-toggle--filled.vi-toggle--lg .vi-toggle-thumb { width: 32px; height: 22px; }
 
 .vi-toggle--filled .vi-toggle-thumb {
   background: var(--vi-tg-thumb-off);
@@ -169,9 +169,9 @@
   box-shadow: none;
 }
 
-.vi-toggle--outline.vi-toggle--sm .vi-toggle-thumb { width: 12px; height: 12px; }
-.vi-toggle--outline.vi-toggle--md .vi-toggle-thumb { width: 16px; height: 16px; }
-.vi-toggle--outline.vi-toggle--lg .vi-toggle-thumb { width: 20px; height: 20px; }
+.vi-toggle--outline.vi-toggle--sm .vi-toggle-thumb { width: 20px; height: 12px; }
+.vi-toggle--outline.vi-toggle--md .vi-toggle-thumb { width: 24px; height: 16px; }
+.vi-toggle--outline.vi-toggle--lg .vi-toggle-thumb { width: 30px; height: 20px; }
 
 .vi-toggle--outline .vi-toggle-thumb {
   background: #7c7c86;
@@ -188,23 +188,23 @@
 }
 
 .vi-toggle--outline[data-checked='true'] {
-  background: #23232a;
-  border-color: #63636e;
+  background: #053321;
+  border-color: #47cd89;
   box-shadow: none;
   transition-duration: var(--vi-dur-enter);
 }
 
 .vi-toggle--outline[data-checked='true'] .vi-toggle-thumb {
-  background: #fafafa;
+  background: #47cd89;
 }
 
 .vi-toggle--outline[data-checked='true']:hover:not(:disabled) {
-  background: #2b2b34;
-  border-color: #8a8a96;
+  background: #08472e;
+  border-color: #75e0a7;
 }
 
 .vi-toggle--outline[data-checked='true']:hover:not(:disabled) .vi-toggle-thumb {
-  background: #ffffff;
+  background: #75e0a7;
 }
 
 .vi-toggle--outline:disabled {
@@ -236,21 +236,21 @@
 }
 
 [data-theme='light'] .vi-toggle--outline[data-checked='true'] {
-  background: #ededf2;
-  border-color: #27272a;
+  background: #ecfdf3;
+  border-color: #17b26a;
 }
 
 [data-theme='light'] .vi-toggle--outline[data-checked='true'] .vi-toggle-thumb {
-  background: #18181b;
+  background: #079455;
 }
 
 [data-theme='light'] .vi-toggle--outline[data-checked='true']:hover:not(:disabled) {
-  background: #e4e4ec;
-  border-color: #0e0e11;
+  background: #dcfae6;
+  border-color: #079455;
 }
 
 [data-theme='light'] .vi-toggle--outline[data-checked='true']:hover:not(:disabled) .vi-toggle-thumb {
-  background: #0e0e11;
+  background: #067647;
 }
 
 [data-theme='light'] .vi-toggle--outline:disabled {
