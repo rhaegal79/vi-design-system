@@ -69,6 +69,27 @@
   --vi-ps-tick-active: #ffffff;
 }
 
+/* Elevated Stroke-Free Slider Tokens (Dark & Light) */
+.vi-slider-field {
+  --vi-ps-track: #1f1f25;
+  --vi-ps-track-hover: #26262e;
+  --vi-ps-track-disabled: #17171c;
+  --vi-ps-fill-default: #34343d;
+  --vi-ps-thumb-bg: #34343d;
+  --vi-ps-thumb-core: #ffffff;
+  --vi-ps-tick-active: #a1a1aa;
+}
+
+[data-theme='light'] .vi-slider-field {
+  --vi-ps-track: #d4d4de;
+  --vi-ps-track-hover: #cacad6;
+  --vi-ps-track-disabled: #e6e6ee;
+  --vi-ps-fill-default: #ffffff;
+  --vi-ps-thumb-bg: #ffffff;
+  --vi-ps-thumb-core: #18181b;
+  --vi-ps-tick-active: #52525b;
+}
+
 /* Shared Label / Value Meta Row */
 .vi-ps-meta {
   display: flex;
@@ -303,9 +324,9 @@
 }
 
 .vi-slider-field--filled {
-  --vi-sl-pad: 0px;
-  --vi-sl-inner-h: var(--vi-sl-track-h);
-  --vi-sl-inner-r: var(--vi-sl-bar-r);
+  --vi-sl-pad: 3px;
+  --vi-sl-inner-h: calc(var(--vi-sl-track-h) - 6px);
+  --vi-sl-inner-r: max(0px, calc(var(--vi-sl-bar-r) - 3px));
 }
 
 .vi-slider-field--outline {
@@ -357,13 +378,13 @@
 }
 
 .vi-slider-field--outline .vi-slider-track {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--vi-ps-border-strong);
+  background: color-mix(in srgb, var(--vi-ps-track) 55%, transparent);
+  box-shadow: inset 0 0 0 1px var(--vi-ps-border-default);
 }
 
 .vi-slider-field--outline .vi-slider-root:hover:not([data-disabled='true']) .vi-slider-track {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--vi-ps-border-focus);
+  background: color-mix(in srgb, var(--vi-ps-track-hover) 65%, transparent);
+  box-shadow: inset 0 0 0 1px var(--vi-ps-border-strong);
 }
 
 .vi-slider-root.is-dragging .vi-slider-track {
@@ -376,8 +397,8 @@
 }
 
 .vi-slider-field--outline .vi-slider-root[data-disabled='true'] .vi-slider-track {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--vi-ps-border-disabled);
+  background: color-mix(in srgb, var(--vi-ps-track-disabled) 55%, transparent);
+  box-shadow: inset 0 0 0 1px var(--vi-ps-border-disabled);
 }
 
 /* Concentric Inner Track Stage (0px inset on Filled, 3px concentric inset on Outline) */
@@ -397,9 +418,11 @@
   position: absolute;
   top: 0;
   bottom: 0;
+  border: none;
   border-radius: var(--vi-sl-inner-r);
   corner-shape: var(--vi-corner-shape, round);
   background: var(--vi-ps-fill-default);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   display: flex;
   align-items: center;
   min-width: var(--vi-sl-inner-h);
@@ -410,6 +433,10 @@
     border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
+[data-theme='light'] .vi-slider-range {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
 .vi-slider-root.is-dragging .vi-slider-range {
   transition:
     background-color var(--vi-dur-enter) var(--vi-ease),
@@ -418,6 +445,7 @@
 
 .vi-slider-root[data-disabled='true'] .vi-slider-range {
   background: var(--vi-ps-fill-disabled);
+  box-shadow: none;
 }
 
 /* Mathematically Centered Endcap Grip Pip (Zero Collision With Curved Edge at ANY Size or Radius) */
