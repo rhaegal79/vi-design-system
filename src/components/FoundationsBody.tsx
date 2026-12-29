@@ -15,9 +15,30 @@ const FIGMA_TYPO_URL =
 const FIGMA_SRG_URL =
   'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=342-2';
 
-const SEMANTIC_GROUPS = [
+type SemanticGroupId = 'surfaces' | 'text' | 'borders' | 'tones';
+type PrimitiveCategory = 'core' | 'semantic' | 'spectrum';
+
+interface SemanticToken {
+  name: string;
+  light: string;
+  dark: string;
+  note: string;
+}
+
+interface SemanticGroup {
+  id: SemanticGroupId;
+  title: string;
+  shortLabel: string;
+  summary: string;
+  tokens: SemanticToken[];
+}
+
+const SEMANTIC_GROUPS: SemanticGroup[] = [
   {
+    id: 'surfaces',
     title: 'Surfaces',
+    shortLabel: 'Surfaces',
+    summary: 'Layered canvases, panels, nested stages, and segmented tracks.',
     tokens: [
       { name: 'bg/primary', light: '#ffffff', dark: '#0a0a0a', note: 'Main canvas background' },
       { name: 'bg/secondary', light: '#f5f5f7', dark: '#111111', note: 'Panels, cards & elevated bars' },
@@ -26,7 +47,10 @@ const SEMANTIC_GROUPS = [
     ]
   },
   {
+    id: 'text',
     title: 'Text & Ink',
+    shortLabel: 'Text',
+    summary: 'High-contrast typography hierarchy mapped cleanly across both themes.',
     tokens: [
       { name: 'text/primary', light: '#0a0a0a', dark: '#ffffff', note: 'Headings & primary labels' },
       { name: 'text/secondary', light: '#52525b', dark: '#8a8a8a', note: 'Body copy & descriptions' },
@@ -35,7 +59,10 @@ const SEMANTIC_GROUPS = [
     ]
   },
   {
+    id: 'borders',
     title: 'Borders & Hairlines',
+    shortLabel: 'Borders',
+    summary: 'Subtle dividers, control outlines, and emphasized focus boundaries.',
     tokens: [
       { name: 'border/subtle', light: '#e6e6ea', dark: '#1f1f1f', note: 'Dividers & quiet containers' },
       { name: 'border/default', light: '#d4d4d8', dark: '#2a2a2e', note: 'Inputs & outlined controls' },
@@ -43,9 +70,16 @@ const SEMANTIC_GROUPS = [
     ]
   },
   {
+    id: 'tones',
     title: 'Semantic Tones',
+    shortLabel: 'Tones',
+    summary: 'Brand monochrome action fill plus high-contrast soft & border status roles.',
     tokens: [
       { name: 'bg/brand', light: '#0a0a0a', dark: '#ffffff', note: 'Primary brand action surface' },
+      { name: 'bg/success-soft', light: '#abefc6', dark: '#074d31', note: 'Soft success badge & status fill' },
+      { name: 'bg/warning-soft', light: '#fedf89', dark: '#7a2e0e', note: 'Soft warning badge & status fill' },
+      { name: 'bg/danger-soft', light: '#fecdca', dark: '#7a271a', note: 'Soft danger badge & status fill' },
+      { name: 'bg/info-soft', light: '#b2ddff', dark: '#194185', note: 'Soft info badge & status fill' },
       { name: 'border/success', light: '#12b76a', dark: '#32d583', note: 'Positive status & verification' },
       { name: 'border/warning', light: '#f79009', dark: '#fdb022', note: 'Caution & pending states' },
       { name: 'border/danger', light: '#f04438', dark: '#f97066', note: 'Destructive & error feedback' },
@@ -54,20 +88,401 @@ const SEMANTIC_GROUPS = [
   }
 ];
 
-const NEUTRAL_RAMP = [
-  { step: '50', hex: '#fafafa' },
-  { step: '75', hex: '#f7f7f8' },
-  { step: '100', hex: '#f4f4f5' },
-  { step: '150', hex: '#ededf0' },
-  { step: '200', hex: '#e4e4e7' },
-  { step: '300', hex: '#d4d4d8' },
-  { step: '400', hex: '#a1a1aa' },
-  { step: '500', hex: '#71717a' },
-  { step: '600', hex: '#52525b' },
-  { step: '700', hex: '#3f3f46' },
-  { step: '800', hex: '#27272a' },
-  { step: '900', hex: '#18181b' },
-  { step: '950', hex: '#0a0a0a' }
+interface PrimitiveStop {
+  step: string;
+  hex: string;
+}
+
+interface PrimitiveRamp {
+  name: string;
+  label: string;
+  category: PrimitiveCategory;
+  stops: PrimitiveStop[];
+}
+
+const COLOR_PRIMITIVE_RAMPS: PrimitiveRamp[] = [
+  // Core (4)
+  {
+    name: 'gray',
+    label: 'Gray',
+    category: 'core',
+    stops: [
+      { step: '50', hex: '#fafafa' },
+      { step: '75', hex: '#f7f7f8' },
+      { step: '100', hex: '#f4f4f5' },
+      { step: '150', hex: '#ededf0' },
+      { step: '200', hex: '#e4e4e7' },
+      { step: '300', hex: '#d4d4d8' },
+      { step: '400', hex: '#a1a1aa' },
+      { step: '500', hex: '#71717a' },
+      { step: '600', hex: '#52525b' },
+      { step: '700', hex: '#3f3f46' },
+      { step: '800', hex: '#27272a' },
+      { step: '900', hex: '#18181b' },
+      { step: '950', hex: '#0c0e12' }
+    ]
+  },
+  {
+    name: 'brand',
+    label: 'Brand',
+    category: 'core',
+    stops: [
+      { step: '50', hex: '#fafafa' },
+      { step: '100', hex: '#f4f4f5' },
+      { step: '200', hex: '#e4e4e7' },
+      { step: '300', hex: '#d4d4d8' },
+      { step: '400', hex: '#a1a1aa' },
+      { step: '500', hex: '#71717a' },
+      { step: '600', hex: '#27272a' },
+      { step: '700', hex: '#18181b' },
+      { step: '800', hex: '#141417' },
+      { step: '900', hex: '#0e0e11' },
+      { step: '950', hex: '#09090b' }
+    ]
+  },
+  {
+    name: 'slate',
+    label: 'Slate',
+    category: 'core',
+    stops: [
+      { step: '50', hex: '#f8fafc' },
+      { step: '100', hex: '#f1f5f9' },
+      { step: '200', hex: '#e2e8f0' },
+      { step: '300', hex: '#cbd5e1' },
+      { step: '400', hex: '#94a3b8' },
+      { step: '500', hex: '#64748b' },
+      { step: '600', hex: '#475569' },
+      { step: '700', hex: '#334155' },
+      { step: '800', hex: '#1e293b' },
+      { step: '900', hex: '#0f172a' },
+      { step: '950', hex: '#020617' }
+    ]
+  },
+  {
+    name: 'stone',
+    label: 'Stone',
+    category: 'core',
+    stops: [
+      { step: '50', hex: '#fafaf9' },
+      { step: '100', hex: '#f5f5f4' },
+      { step: '200', hex: '#e7e5e4' },
+      { step: '300', hex: '#d6d3d1' },
+      { step: '400', hex: '#a8a29e' },
+      { step: '500', hex: '#78716c' },
+      { step: '600', hex: '#57534e' },
+      { step: '700', hex: '#44403c' },
+      { step: '800', hex: '#292524' },
+      { step: '900', hex: '#1c1917' },
+      { step: '950', hex: '#0c0a09' }
+    ]
+  },
+  // Semantic (4)
+  {
+    name: 'success',
+    label: 'Success',
+    category: 'semantic',
+    stops: [
+      { step: '50', hex: '#ecfdf3' },
+      { step: '100', hex: '#dcfae6' },
+      { step: '200', hex: '#abefc6' },
+      { step: '300', hex: '#75e0a7' },
+      { step: '400', hex: '#47cd89' },
+      { step: '500', hex: '#17b26a' },
+      { step: '600', hex: '#079455' },
+      { step: '700', hex: '#067647' },
+      { step: '800', hex: '#085d3a' },
+      { step: '900', hex: '#074d31' },
+      { step: '950', hex: '#053321' }
+    ]
+  },
+  {
+    name: 'warning',
+    label: 'Warning',
+    category: 'semantic',
+    stops: [
+      { step: '50', hex: '#fffaeb' },
+      { step: '100', hex: '#fef0c7' },
+      { step: '200', hex: '#fedf89' },
+      { step: '300', hex: '#fec84b' },
+      { step: '400', hex: '#fdb022' },
+      { step: '500', hex: '#f79009' },
+      { step: '600', hex: '#dc6803' },
+      { step: '700', hex: '#b54708' },
+      { step: '800', hex: '#93370d' },
+      { step: '900', hex: '#7a2e0e' },
+      { step: '950', hex: '#4e1d09' }
+    ]
+  },
+  {
+    name: 'danger',
+    label: 'Danger',
+    category: 'semantic',
+    stops: [
+      { step: '50', hex: '#fef3f2' },
+      { step: '100', hex: '#fee4e2' },
+      { step: '200', hex: '#fecdca' },
+      { step: '300', hex: '#fda29b' },
+      { step: '400', hex: '#f97066' },
+      { step: '500', hex: '#f04438' },
+      { step: '600', hex: '#d92d20' },
+      { step: '700', hex: '#b42318' },
+      { step: '800', hex: '#912018' },
+      { step: '900', hex: '#7a271a' },
+      { step: '950', hex: '#55160c' }
+    ]
+  },
+  {
+    name: 'info',
+    label: 'Info',
+    category: 'semantic',
+    stops: [
+      { step: '50', hex: '#eff8ff' },
+      { step: '100', hex: '#d1e9ff' },
+      { step: '200', hex: '#b2ddff' },
+      { step: '300', hex: '#84caff' },
+      { step: '400', hex: '#53b1fd' },
+      { step: '500', hex: '#2e90fa' },
+      { step: '600', hex: '#1570ef' },
+      { step: '700', hex: '#175cd3' },
+      { step: '800', hex: '#1849a9' },
+      { step: '900', hex: '#194185' },
+      { step: '950', hex: '#102a56' }
+    ]
+  },
+  // Spectrum (10)
+  {
+    name: 'rose',
+    label: 'Rose',
+    category: 'spectrum',
+    stops: [
+      { step: '50', hex: '#fff1f2' },
+      { step: '100', hex: '#ffe4e6' },
+      { step: '200', hex: '#fecdd3' },
+      { step: '300', hex: '#fda4af' },
+      { step: '400', hex: '#fb7185' },
+      { step: '500', hex: '#f43f5e' },
+      { step: '600', hex: '#e11d48' },
+      { step: '700', hex: '#be123c' },
+      { step: '800', hex: '#9f1239' },
+      { step: '900', hex: '#881337' },
+      { step: '950', hex: '#4c0519' }
+    ]
+  },
+  {
+    name: 'pink',
+    label: 'Pink',
+    category: 'spectrum',
+    stops: [
+      { step: '50', hex: '#fdf2f8' },
+      { step: '100', hex: '#fce7f3' },
+      { step: '200', hex: '#fbcfe8' },
+      { step: '300', hex: '#f9a8d4' },
+      { step: '400', hex: '#f472b6' },
+      { step: '500', hex: '#ec4899' },
+      { step: '600', hex: '#db2777' },
+      { step: '700', hex: '#be185d' },
+      { step: '800', hex: '#9d174d' },
+      { step: '900', hex: '#831843' },
+      { step: '950', hex: '#500724' }
+    ]
+  },
+  {
+    name: 'purple',
+    label: 'Purple',
+    category: 'spectrum',
+    stops: [
+      { step: '50', hex: '#faf5ff' },
+      { step: '100', hex: '#f3e8ff' },
+      { step: '200', hex: '#e9d5ff' },
+      { step: '300', hex: '#d8b4fe' },
+      { step: '400', hex: '#c084fc' },
+      { step: '500', hex: '#a855f7' },
+      { step: '600', hex: '#9333ea' },
+      { step: '700', hex: '#7e22ce' },
+      { step: '800', hex: '#6b21a8' },
+      { step: '900', hex: '#581c87' },
+      { step: '950', hex: '#3b0764' }
+    ]
+  },
+  {
+    name: 'violet',
+    label: 'Violet',
+    category: 'spectrum',
+    stops: [
+      { step: '50', hex: '#f5f3ff' },
+      { step: '100', hex: '#ede9fe' },
+      { step: '200', hex: '#ddd6fe' },
+      { step: '300', hex: '#c4b5fd' },
+      { step: '400', hex: '#a78bfa' },
+      { step: '500', hex: '#8b5cf6' },
+      { step: '600', hex: '#7c3aed' },
+      { step: '700', hex: '#6d28d9' },
+      { step: '800', hex: '#5b21b6' },
+      { step: '900', hex: '#4c1d95' },
+      { step: '950', hex: '#2e1065' }
+    ]
+  },
+  {
+    name: 'indigo',
+    label: 'Indigo',
+    category: 'spectrum',
+    stops: [
+      { step: '50', hex: '#eef2ff' },
+      { step: '100', hex: '#e0e7ff' },
+      { step: '200', hex: '#c7d2fe' },
+      { step: '300', hex: '#a5b4fc' },
+      { step: '400', hex: '#818cf8' },
+      { step: '500', hex: '#6366f1' },
+      { step: '600', hex: '#4f46e5' },
+      { step: '700', hex: '#4338ca' },
+      { step: '800', hex: '#3730a3' },
+      { step: '900', hex: '#312e81' },
+      { step: '950', hex: '#1e1b4b' }
+    ]
+  },
+  {
+    name: 'sky',
+    label: 'Sky',
+    category: 'spectrum',
+    stops: [
+      { step: '50', hex: '#f0f9ff' },
+      { step: '100', hex: '#e0f2fe' },
+      { step: '200', hex: '#bae6fd' },
+      { step: '300', hex: '#7dd3fc' },
+      { step: '400', hex: '#38bdf8' },
+      { step: '500', hex: '#0ea5e9' },
+      { step: '600', hex: '#0284c7' },
+      { step: '700', hex: '#0369a1' },
+      { step: '800', hex: '#075985' },
+      { step: '900', hex: '#0c4a6e' },
+      { step: '950', hex: '#082f49' }
+    ]
+  },
+  {
+    name: 'cyan',
+    label: 'Cyan',
+    category: 'spectrum',
+    stops: [
+      { step: '50', hex: '#ecfeff' },
+      { step: '100', hex: '#cffafe' },
+      { step: '200', hex: '#a5f3fc' },
+      { step: '300', hex: '#67e8f9' },
+      { step: '400', hex: '#22d3ee' },
+      { step: '500', hex: '#06b6d4' },
+      { step: '600', hex: '#0891b2' },
+      { step: '700', hex: '#0e7490' },
+      { step: '800', hex: '#155e75' },
+      { step: '900', hex: '#164e63' },
+      { step: '950', hex: '#083344' }
+    ]
+  },
+  {
+    name: 'teal',
+    label: 'Teal',
+    category: 'spectrum',
+    stops: [
+      { step: '50', hex: '#f0fdfa' },
+      { step: '100', hex: '#ccfbf1' },
+      { step: '200', hex: '#99f6e4' },
+      { step: '300', hex: '#5eead4' },
+      { step: '400', hex: '#2dd4bf' },
+      { step: '500', hex: '#14b8a6' },
+      { step: '600', hex: '#0d9488' },
+      { step: '700', hex: '#0f766e' },
+      { step: '800', hex: '#115e59' },
+      { step: '900', hex: '#134e4a' },
+      { step: '950', hex: '#042f2e' }
+    ]
+  },
+  {
+    name: 'lime',
+    label: 'Lime',
+    category: 'spectrum',
+    stops: [
+      { step: '50', hex: '#f7fee7' },
+      { step: '100', hex: '#ecfccb' },
+      { step: '200', hex: '#d9f99d' },
+      { step: '300', hex: '#bef264' },
+      { step: '400', hex: '#a3e635' },
+      { step: '500', hex: '#84cc16' },
+      { step: '600', hex: '#65a30d' },
+      { step: '700', hex: '#4d7c0f' },
+      { step: '800', hex: '#3f6212' },
+      { step: '900', hex: '#365314' },
+      { step: '950', hex: '#1a2e05' }
+    ]
+  },
+  {
+    name: 'orange',
+    label: 'Orange',
+    category: 'spectrum',
+    stops: [
+      { step: '50', hex: '#fff7ed' },
+      { step: '100', hex: '#ffedd5' },
+      { step: '200', hex: '#fed7aa' },
+      { step: '300', hex: '#fdba74' },
+      { step: '400', hex: '#fb923c' },
+      { step: '500', hex: '#f97316' },
+      { step: '600', hex: '#ea580c' },
+      { step: '700', hex: '#c2410c' },
+      { step: '800', hex: '#9a3412' },
+      { step: '900', hex: '#7c2d12' },
+      { step: '950', hex: '#431407' }
+    ]
+  }
+];
+
+interface FontFamilySpec {
+  id: string;
+  name: string;
+  role: string;
+  source: string;
+  stack: string;
+}
+
+const FONT_FAMILIES: FontFamilySpec[] = [
+  {
+    id: 'satoshi',
+    name: 'Satoshi',
+    role: 'Primary Sans',
+    source: 'Fontshare · Free',
+    stack: "'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif"
+  },
+  {
+    id: 'geist',
+    name: 'Geist',
+    role: 'Interface Sans',
+    source: 'Vercel · OFL',
+    stack: "'Geist', -apple-system, BlinkMacSystemFont, sans-serif"
+  },
+  {
+    id: 'plus-jakarta',
+    name: 'Plus Jakarta Sans',
+    role: 'Geometric Sans',
+    source: 'Google Fonts · OFL',
+    stack: "'Plus Jakarta Sans', -apple-system, sans-serif"
+  },
+  {
+    id: 'dm-sans',
+    name: 'DM Sans',
+    role: 'Product Sans',
+    source: 'Google Fonts · OFL',
+    stack: "'DM Sans', -apple-system, sans-serif"
+  },
+  {
+    id: 'space-grotesk',
+    name: 'Space Grotesk',
+    role: 'Display Sans',
+    source: 'Google Fonts · OFL',
+    stack: "'Space Grotesk', -apple-system, sans-serif"
+  },
+  {
+    id: 'jetbrains-mono',
+    name: 'JetBrains Mono',
+    role: 'Code Mono',
+    source: 'JetBrains · OFL',
+    stack: "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace"
+  }
 ];
 
 const TYPE_WEIGHTS = [
@@ -96,6 +511,15 @@ const SPACING_TOKENS = [
   { token: 'space/xl', px: 32, rem: '2rem', usage: 'Major section breaks inside studio canvases.' },
   { token: 'space/2xl', px: 48, rem: '3rem', usage: 'Page header breathing room and editorial rhythm.' },
   { token: 'space/3xl', px: 64, rem: '4rem', usage: 'Top-level layout separation across landing sections.' }
+];
+
+const PADDING_RATIO_PAIRS = [
+  { label: '4px / 8px', token: 'space/xs × 2', py: 4, px: 8, usage: 'Badges & tight chips (minimum 4px floor).' },
+  { label: '6px / 12px', token: 'unit/6 × 2', py: 6, px: 12, usage: 'Compact pills, tags & inline status chips.' },
+  { label: '8px / 16px', token: 'space/sm × 2', py: 8, px: 16, usage: 'Standard buttons, inputs & segmented tabs.' },
+  { label: '10px / 20px', token: 'unit/10 × 2', py: 10, px: 20, usage: 'Medium interactive surfaces & triggers.' },
+  { label: '12px / 24px', token: 'unit/12 × 2', py: 12, px: 24, usage: 'Large buttons & spacious toolbar pills.' },
+  { label: '16px / 32px', token: 'space/md × 2', py: 16, px: 32, usage: 'Hero CTAs & wide floating pill docks.' }
 ];
 
 const GRID_SPECS = [
@@ -133,11 +557,23 @@ export interface FoundationsBodyProps {
 }
 
 export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
+  // Colors state
+  const [colorGroupId, setColorGroupId] = useState<SemanticGroupId>('surfaces');
+  const [semanticFilter, setSemanticFilter] = useState<'all' | SemanticGroupId>('surfaces');
+  const [primitiveCategory, setPrimitiveCategory] = useState<'all' | PrimitiveCategory>('all');
+
+  // Typography state
+  const [fontId, setFontId] = useState<string>('satoshi');
   const [typeWeight, setTypeWeight] = useState<number>(600);
+
+  // Spacing, Radius & Grids state
   const [srgTab, setSrgTab] = useState<'spacing' | 'radius' | 'grids'>('spacing');
+  const [activeSpaceToken, setActiveSpaceToken] = useState<string>('space/md');
+  const [spacingMatrixView, setSpacingMatrixView] = useState<'scale' | 'ratio'>('scale');
   const [innerRadius, setInnerRadius] = useState<number>(12);
   const [padSize, setPadSize] = useState<number>(16);
   const [squircle, setSquircle] = useState<boolean>(false);
+  const [activeGridIdx, setActiveGridIdx] = useState<number>(0);
 
   const copyValue = async (val: string, label?: string) => {
     await navigator.clipboard.writeText(val);
@@ -145,6 +581,14 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
   };
 
   if (page === 'colors') {
+    const activeGroup = SEMANTIC_GROUPS.find((g) => g.id === colorGroupId) ?? SEMANTIC_GROUPS[0];
+    const visibleSemanticGroups =
+      semanticFilter === 'all' ? SEMANTIC_GROUPS : SEMANTIC_GROUPS.filter((g) => g.id === semanticFilter);
+    const visibleRamps =
+      primitiveCategory === 'all'
+        ? COLOR_PRIMITIVE_RAMPS
+        : COLOR_PRIMITIVE_RAMPS.filter((r) => r.category === primitiveCategory);
+
     return (
       <motion.main key="colors" className="shell fd-page" initial="hidden" animate="visible" exit="exit">
         <motion.section className="comp-header" variants={PAGE_BACKDROP}>
@@ -155,29 +599,187 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
           <FigmaLibraryButton href={FIGMA_COLORS_URL} />
         </motion.section>
 
+        {/* SC1 Hero Specimen + Stacked Selector Cards */}
+        <motion.section className="fd-card fd-type-specimen" variants={PAGE_CONTAINER}>
+          <div className="fd-specimen-left">
+            <span className="fd-eyebrow">01 · Semantic Specimen · {activeGroup.title}</span>
+            <div className="fd-specimen-title">{activeGroup.title}</div>
+            <p className="fd-specimen-desc">{activeGroup.summary}</p>
+
+            <div className="fd-color-hero-preview" aria-label={`${activeGroup.title} light and dark swatches`}>
+              {activeGroup.tokens.slice(0, 6).map((t) => (
+                <button
+                  key={t.name}
+                  type="button"
+                  className="fd-color-hero-chip"
+                  onClick={() => copyValue(`var(--${t.name.replace('/', '-')})`, t.name)}
+                  title={`Copy var(--${t.name.replace('/', '-')})`}
+                >
+                  <span className="fd-color-hero-split" aria-hidden="true">
+                    <span style={{ background: t.light }} />
+                    <span style={{ background: t.dark }} />
+                  </span>
+                  <span className="fd-color-hero-name">{t.name.split('/')[1]}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="fd-anatomy-bar is-compact">
+              <span className="fd-token-chip">Role</span>
+              <span className="fd-sep">/</span>
+              <span className="fd-token-chip">Prominence or Tone</span>
+              <span className="fd-sep">-</span>
+              <span className="fd-token-chip">Modifier</span>
+              <span className="fd-anatomy-example">bg/brand-subtle-hover</span>
+            </div>
+          </div>
+
+          <div className="fd-weights-stack">
+            {SEMANTIC_GROUPS.map((g) => {
+              const first = g.tokens[0];
+              const isActive = g.id === colorGroupId;
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  className={`fd-weight-row${isActive ? ' is-active' : ''}`}
+                  onClick={() => {
+                    setColorGroupId(g.id);
+                    setSemanticFilter(g.id);
+                  }}
+                >
+                  <span className="fd-selector-swatch" aria-hidden="true">
+                    <span style={{ background: first.light }} />
+                    <span style={{ background: first.dark }} />
+                  </span>
+                  <span className="fd-weight-meta">
+                    <strong>{g.title}</strong>
+                    <small>{g.tokens.length} semantic tokens · Light &amp; Dark</small>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </motion.section>
+
+        {/* SC1 Matrix Card: Semantic Tokens */}
         <motion.section className="fd-card" variants={PAGE_CONTAINER}>
           <div className="fd-card-head">
             <div>
-              <span className="fd-eyebrow">01 · Naming &amp; Architecture</span>
-              <h2>Token Grammar</h2>
+              <span className="fd-eyebrow">02 · Semantic Token Matrix</span>
+              <h2>Semantic Tokens</h2>
+            </div>
+            <SegmentedControl
+              id="fd-color-semantic-filter"
+              ariaLabel="Filter semantic color group"
+              options={[
+                { value: 'all', label: 'All' },
+                ...SEMANTIC_GROUPS.map((g) => ({ value: g.id, label: g.shortLabel }))
+              ]}
+              value={semanticFilter}
+              onChange={(v) => {
+                setSemanticFilter(v);
+                if (v !== 'all') setColorGroupId(v);
+              }}
+            />
+          </div>
+
+          <div className="fd-type-matrix">
+            {visibleSemanticGroups.flatMap((group) =>
+              group.tokens.map((t) => {
+                const cssVar = `var(--${t.name.replace('/', '-')})`;
+                return (
+                  <button
+                    key={t.name}
+                    type="button"
+                    className="fd-token-row"
+                    onClick={() => copyValue(cssVar, t.name)}
+                  >
+                    <div className="fd-token-row-left">
+                      <span className="fd-selector-swatch" aria-hidden="true">
+                        <span style={{ background: t.light }} />
+                        <span style={{ background: t.dark }} />
+                      </span>
+                      <span className="fd-token-row-text">
+                        <strong>{t.name}</strong>
+                        <small>{t.note}</small>
+                      </span>
+                    </div>
+                    <div className="fd-token-row-right">
+                      <span className="fd-mono-spec">L {t.light} · D {t.dark}</span>
+                      <span className="fd-pill">{cssVar}</span>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </motion.section>
+
+        {/* All 18 Figma Primitive Color Scales */}
+        <motion.section className="fd-card" variants={PAGE_CONTAINER}>
+          <div className="fd-card-head">
+            <div>
+              <span className="fd-eyebrow">03 · Color Primitives · Figma _Primitives</span>
+              <h2>All 18 Color Scales</h2>
+            </div>
+            <SegmentedControl
+              id="fd-color-primitive-filter"
+              ariaLabel="Filter color primitive category"
+              options={[
+                { value: 'all', label: 'All (18)' },
+                { value: 'core', label: 'Core' },
+                { value: 'semantic', label: 'Semantic' },
+                { value: 'spectrum', label: 'Spectrum' }
+              ]}
+              value={primitiveCategory}
+              onChange={setPrimitiveCategory}
+            />
+          </div>
+
+          <div className="fd-ramps-list">
+            {visibleRamps.map((ramp) => (
+              <div key={ramp.name} className="fd-ramp-group">
+                <div className="fd-ramp-group-head">
+                  <div className="fd-ramp-group-title">
+                    <strong>{ramp.label}</strong>
+                    <span className="fd-pill">{ramp.category}</span>
+                  </div>
+                  <span className="fd-muted">{ramp.stops.length} steps · 50–950</span>
+                </div>
+                <div className="fd-ramp-strip">
+                  {ramp.stops.map((stop) => (
+                    <button
+                      key={`${ramp.name}-${stop.step}`}
+                      type="button"
+                      className="fd-ramp-chip"
+                      onClick={() => copyValue(stop.hex, `${ramp.name}/${stop.step} · ${stop.hex}`)}
+                    >
+                      <span className="fd-ramp-color" style={{ background: stop.hex }} aria-hidden="true" />
+                      <strong>{stop.step}</strong>
+                      <span>{stop.hex}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </motion.section>
+
+        {/* Token Architecture Pipeline */}
+        <motion.section className="fd-card" variants={PAGE_CONTAINER}>
+          <div className="fd-card-head">
+            <div>
+              <span className="fd-eyebrow">04 · Token Architecture</span>
+              <h2>Three-Tier Color Pipeline</h2>
             </div>
             <span className="fd-pill">Synced to Figma Variables</span>
           </div>
-
-          <div className="fd-anatomy-bar">
-            <span className="fd-token-chip">Role</span>
-            <span className="fd-sep">/</span>
-            <span className="fd-token-chip">Prominence or Tone</span>
-            <span className="fd-sep">-</span>
-            <span className="fd-token-chip">Modifier</span>
-            <span className="fd-anatomy-example">e.g. bg/brand-subtle-hover</span>
-          </div>
-
           <div className="fd-pipeline">
             <div className="fd-pipe-step">
               <span className="fd-eyebrow">01 · _Primitives</span>
-              <h3>Raw Hue Ramps (50–950)</h3>
-              <p>Neutrals, Brand, Semantic, and extended scales. Hidden from component binding so UI never uses raw hex directly.</p>
+              <h3>18 Hue Ramps (50–950)</h3>
+              <p>Core, Semantic, and Spectrum scales. Hidden from component binding so UI never consumes raw hex directly.</p>
             </div>
             <div className="fd-pipe-step">
               <span className="fd-eyebrow">02 · Theme</span>
@@ -187,70 +789,8 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
             <div className="fd-pipe-step">
               <span className="fd-eyebrow">03 · Components</span>
               <h3>Exclusive Consumption</h3>
-              <p>Buttons, Inputs, Badges, Tooltips, and docs consume Theme tokens exclusively with zero per-component color overrides.</p>
+              <p>Buttons, Inputs, Badges, Tooltips, and docs consume Theme tokens exclusively with zero per-component overrides.</p>
             </div>
-          </div>
-        </motion.section>
-
-        <motion.section className="fd-stack" variants={PAGE_CONTAINER}>
-          {SEMANTIC_GROUPS.map((group) => (
-            <div key={group.title} className="fd-card">
-              <div className="fd-card-head">
-                <div>
-                  <span className="fd-eyebrow">02 · Semantic Tokens</span>
-                  <h2>{group.title}</h2>
-                </div>
-                <span className="fd-muted">Click any row to copy CSS variable</span>
-              </div>
-
-              <div className="fd-swatch-grid">
-                {group.tokens.map((t) => {
-                  const cssVar = `var(--${t.name.replace('/', '-')})`;
-                  return (
-                    <button
-                      key={t.name}
-                      type="button"
-                      className="fd-swatch-card"
-                      onClick={() => copyValue(cssVar, t.name)}
-                    >
-                      <div className="fd-swatch-pair" aria-hidden="true">
-                        <span style={{ background: t.light }} title={`Light ${t.light}`} />
-                        <span style={{ background: t.dark }} title={`Dark ${t.dark}`} />
-                      </div>
-                      <div className="fd-swatch-info">
-                        <strong>{t.name}</strong>
-                        <span className="fd-swatch-hex">L {t.light} · D {t.dark}</span>
-                        <span className="fd-swatch-note">{t.note}</span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </motion.section>
-
-        <motion.section className="fd-card" variants={PAGE_CONTAINER}>
-          <div className="fd-card-head">
-            <div>
-              <span className="fd-eyebrow">03 · Color Primitives</span>
-              <h2>Neutral Ramp</h2>
-            </div>
-            <span className="fd-muted">50 – 950 including 75 &amp; 150 Light elevation steps</span>
-          </div>
-          <div className="fd-ramp">
-            {NEUTRAL_RAMP.map((stop) => (
-              <button
-                key={stop.step}
-                type="button"
-                className="fd-ramp-chip"
-                onClick={() => copyValue(stop.hex, `gray/${stop.step}`)}
-              >
-                <span className="fd-ramp-color" style={{ background: stop.hex }} aria-hidden="true" />
-                <strong>{stop.step}</strong>
-                <span>{stop.hex}</span>
-              </button>
-            ))}
           </div>
         </motion.section>
       </motion.main>
@@ -258,6 +798,9 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
   }
 
   if (page === 'typography') {
+    const activeFont = FONT_FAMILIES.find((f) => f.id === fontId) ?? FONT_FAMILIES[0];
+    const activeWeightLabel = TYPE_WEIGHTS.find((w) => w.value === typeWeight)?.label.toLowerCase() ?? 'semibold';
+
     return (
       <motion.main key="typography" className="shell fd-page" initial="hidden" animate="visible" exit="exit">
         <motion.section className="comp-header" variants={PAGE_BACKDROP}>
@@ -268,39 +811,63 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
           <FigmaLibraryButton href={FIGMA_TYPO_URL} />
         </motion.section>
 
+        {/* SC1 Hero Specimen + Live Famous Free Font Family Switcher */}
         <motion.section className="fd-card fd-type-specimen" variants={PAGE_CONTAINER}>
           <div className="fd-specimen-left">
-            <span className="fd-eyebrow">Satoshi · Primary Sans</span>
-            <div className="fd-specimen-hero" style={{ fontWeight: typeWeight }}>Ag</div>
-            <div className="fd-specimen-chars">
+            <span className="fd-eyebrow">
+              {activeFont.name} · {activeFont.role}
+            </span>
+            <div
+              className="fd-specimen-hero"
+              style={{ fontFamily: activeFont.stack, fontWeight: typeWeight }}
+            >
+              Ag
+            </div>
+            <div className="fd-specimen-chars" style={{ fontFamily: activeFont.stack }}>
               <p>ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
               <p>abcdefghijklmnopqrstuvwxyz</p>
               <p>0123456789 !@#$%^&amp;*()</p>
             </div>
+            <div className="fd-anatomy-bar is-compact">
+              <span className="fd-token-chip">Collection</span>
+              <span className="fd-sep">/</span>
+              <span className="fd-token-chip">Tier</span>
+              <span className="fd-sep">-</span>
+              <span className="fd-token-chip">Weight</span>
+              <span className="fd-anatomy-example">type/display-md-{activeWeightLabel}</span>
+            </div>
           </div>
 
-          <div className="fd-weights-stack">
-            {TYPE_WEIGHTS.map((w) => (
+          <div className="fd-weights-stack is-compact">
+            {FONT_FAMILIES.map((f) => (
               <button
-                key={w.value}
+                key={f.id}
                 type="button"
-                className={`fd-weight-row${typeWeight === w.value ? ' is-active' : ''}`}
-                onClick={() => setTypeWeight(w.value)}
+                className={`fd-weight-row is-compact${fontId === f.id ? ' is-active' : ''}`}
+                onClick={() => setFontId(f.id)}
               >
-                <span className="fd-weight-aa" style={{ fontWeight: w.value }}>Aa</span>
+                <span
+                  className="fd-weight-aa"
+                  style={{ fontFamily: f.stack, fontWeight: typeWeight }}
+                >
+                  Aa
+                </span>
                 <span className="fd-weight-meta">
-                  <strong>{w.label}</strong>
-                  <small>Font weight: {w.value}</small>
+                  <strong>{f.name}</strong>
+                  <small>
+                    {f.role} · {f.source}
+                  </small>
                 </span>
               </button>
             ))}
           </div>
         </motion.section>
 
+        {/* SC1 Type Scale Matrix */}
         <motion.section className="fd-card" variants={PAGE_CONTAINER}>
           <div className="fd-card-head">
             <div>
-              <span className="fd-eyebrow">02 · Type Scale Matrix</span>
+              <span className="fd-eyebrow">02 · Type Scale Matrix · {activeFont.name}</span>
               <h2>Scale Tiers</h2>
             </div>
             <SegmentedControl
@@ -314,13 +881,13 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
 
           <div className="fd-type-matrix">
             {TYPE_SCALE.map((tier) => {
-              const cssSnippet = `font-size: ${tier.size}px; line-height: ${tier.lineHeight}px; font-weight: ${typeWeight}; letter-spacing: ${tier.tracking};`;
+              const cssSnippet = `font-family: ${activeFont.stack}; font-size: ${tier.size}px; line-height: ${tier.lineHeight}px; font-weight: ${typeWeight}; letter-spacing: ${tier.tracking};`;
               return (
                 <button
                   key={tier.name}
                   type="button"
                   className="fd-type-row"
-                  onClick={() => copyValue(cssSnippet, tier.name)}
+                  onClick={() => copyValue(cssSnippet, `${tier.name} (${activeFont.name})`)}
                 >
                   <div className="fd-type-meta">
                     <strong>{tier.name}</strong>
@@ -331,6 +898,7 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
                   <div
                     className="fd-type-sample"
                     style={{
+                      fontFamily: activeFont.stack,
                       fontSize: `${tier.size}px`,
                       lineHeight: `${tier.lineHeight}px`,
                       letterSpacing: tier.tracking,
@@ -349,8 +917,10 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
   }
 
   // spacing-radius-grids
+  const activeSpace = SPACING_TOKENS.find((s) => s.token === activeSpaceToken) ?? SPACING_TOKENS[2];
   const outerRadius = innerRadius + padSize;
   const cornerStyle = squircle ? 'squircle' : 'round';
+  const activeGrid = GRID_SPECS[activeGridIdx] ?? GRID_SPECS[0];
 
   return (
     <motion.main key="spacing-radius-grids" className="shell fd-page" initial="hidden" animate="visible" exit="exit">
@@ -378,6 +948,120 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
 
       {srgTab === 'spacing' && (
         <motion.div className="fd-stack" variants={PAGE_CONTAINER}>
+          {/* SC1 Hero Specimen + Stacked Selector Cards */}
+          <section className="fd-card fd-type-specimen">
+            <div className="fd-specimen-left">
+              <span className="fd-eyebrow">01 · Spacing Specimen · {activeSpace.token}</span>
+              <div className="fd-specimen-metric">
+                <span>{activeSpace.px}px</span>
+                <small>{activeSpace.rem}</small>
+              </div>
+              <div className="fd-spacing-stage is-hero" aria-hidden="true">
+                <span className="fd-spacing-block" />
+                <span className="fd-spacing-gap" style={{ width: `${activeSpace.px}px` }}>
+                  <span className="fd-spacing-measure">{activeSpace.px}</span>
+                </span>
+                <span className="fd-spacing-block" />
+              </div>
+              <p className="fd-specimen-desc">{activeSpace.usage}</p>
+              <div className="fd-anatomy-bar is-compact">
+                <span className="fd-token-chip">space</span>
+                <span className="fd-sep">/</span>
+                <span className="fd-token-chip">scale</span>
+                <span className="fd-anatomy-example">2:1 Padding Ratio · min 4px</span>
+              </div>
+            </div>
+
+            <div className="fd-weights-stack is-compact">
+              {SPACING_TOKENS.map((s) => (
+                <button
+                  key={s.token}
+                  type="button"
+                  className={`fd-weight-row is-compact${activeSpaceToken === s.token ? ' is-active' : ''}`}
+                  onClick={() => setActiveSpaceToken(s.token)}
+                >
+                  <span className="fd-selector-num">{s.px}</span>
+                  <span className="fd-weight-meta">
+                    <strong>{s.token}</strong>
+                    <small>{s.rem} · {s.px}px</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* SC1 Matrix Card: Spacing Tokens / 2:1 Padding Pairs */}
+          <section className="fd-card">
+            <div className="fd-card-head">
+              <div>
+                <span className="fd-eyebrow">02 · Spacing Token Matrix</span>
+                <h2>Scale &amp; Padding Law</h2>
+              </div>
+              <SegmentedControl
+                id="fd-spacing-matrix-view"
+                ariaLabel="Spacing matrix view"
+                options={[
+                  { value: 'scale', label: 'Scale Tokens' },
+                  { value: 'ratio', label: '2:1 Padding Pairs' }
+                ]}
+                value={spacingMatrixView}
+                onChange={setSpacingMatrixView}
+              />
+            </div>
+
+            <div className="fd-type-matrix">
+              {spacingMatrixView === 'scale'
+                ? SPACING_TOKENS.map((s) => (
+                    <button
+                      key={s.token}
+                      type="button"
+                      className="fd-token-row"
+                      onClick={() => copyValue(`${s.px}px`, s.token)}
+                    >
+                      <div className="fd-token-row-left">
+                        <span className="fd-selector-num is-row">{s.px}</span>
+                        <span className="fd-token-row-text">
+                          <strong>{s.token}</strong>
+                          <small>{s.usage}</small>
+                        </span>
+                      </div>
+                      <div className="fd-token-row-right">
+                        <span className="fd-spacing-bar-wrap" aria-hidden="true">
+                          <span className="fd-spacing-bar" style={{ width: `${Math.max(8, s.px * 2)}px` }} />
+                        </span>
+                        <span className="fd-mono-spec">{s.px}px · {s.rem}</span>
+                      </div>
+                    </button>
+                  ))
+                : PADDING_RATIO_PAIRS.map((p) => (
+                    <button
+                      key={p.label}
+                      type="button"
+                      className="fd-token-row"
+                      onClick={() => copyValue(`padding: ${p.py}px ${p.px}px;`, p.label)}
+                    >
+                      <div className="fd-token-row-left">
+                        <span
+                          className="fd-ratio-demo-pill"
+                          style={{ padding: `${Math.max(4, Math.min(8, p.py))}px ${Math.max(8, Math.min(16, p.px))}px` }}
+                          aria-hidden="true"
+                        >
+                          2:1
+                        </span>
+                        <span className="fd-token-row-text">
+                          <strong>{p.label}</strong>
+                          <small>{p.usage}</small>
+                        </span>
+                      </div>
+                      <div className="fd-token-row-right">
+                        <span className="fd-mono-spec">py {p.py} · px {p.px}</span>
+                        <span className="fd-pill">{p.token}</span>
+                      </div>
+                    </button>
+                  ))}
+            </div>
+          </section>
+
           <section className="fd-pipeline">
             <div className="fd-pipe-step">
               <span className="fd-eyebrow">Base Unit</span>
@@ -394,30 +1078,6 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
               <h3>2:1 Padding Ratio (min 4px)</h3>
               <p>Horizontal padding is strictly 2× vertical padding on all buttons, pills, tabs, inputs, and badges (4/8, 6/12, 8/16, 10/20, 12/24, 16/32), with a 4px vertical floor.</p>
             </div>
-          </section>
-
-          <section className="fd-spacing-grid">
-            {SPACING_TOKENS.map((s) => (
-              <button
-                key={s.token}
-                type="button"
-                className="fd-spacing-card"
-                onClick={() => copyValue(`${s.px}px`, s.token)}
-              >
-                <div className="fd-spacing-top">
-                  <strong>{s.token}</strong>
-                  <span>{s.px}px · {s.rem}</span>
-                </div>
-                <div className="fd-spacing-stage" aria-hidden="true">
-                  <span className="fd-spacing-block" />
-                  <span className="fd-spacing-gap" style={{ width: `${s.px}px` }}>
-                    <span className="fd-spacing-measure">{s.px}</span>
-                  </span>
-                  <span className="fd-spacing-block" />
-                </div>
-                <p>{s.usage}</p>
-              </button>
-            ))}
           </section>
         </motion.div>
       )}
@@ -505,63 +1165,107 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
             </div>
           </section>
 
-          <section className="fd-radius-grid">
-            {RADIUS_STEPS.map((step) => (
-              <button
-                key={step.token}
-                type="button"
-                className="fd-radius-tile"
-                onClick={() =>
-                  copyValue(step.value >= 9999 ? '9999px' : `${step.value}px`, step.token)
-                }
-              >
-                <span
-                  className="fd-radius-swatch"
-                  style={
-                    {
-                      borderRadius: step.value >= 9999 ? '9999px' : `${Math.min(step.value, 28)}px`,
-                      cornerShape: cornerStyle
-                    } as React.CSSProperties
-                  }
-                  aria-hidden="true"
-                />
-                <strong>{step.token}</strong>
-                <span>{step.value >= 9999 ? 'Full / Pill' : `${step.value}px`}</span>
-              </button>
-            ))}
+          {/* SC1 Matrix Card: Radius Tokens */}
+          <section className="fd-card">
+            <div className="fd-card-head">
+              <div>
+                <span className="fd-eyebrow">02 · Radius Token Matrix</span>
+                <h2>Corner Scale</h2>
+              </div>
+              <SegmentedControl
+                id="fd-radius-corner-style"
+                ariaLabel="Corner geometry style"
+                options={[
+                  { value: 'round', label: 'Round' },
+                  { value: 'squircle', label: 'Squircle' }
+                ]}
+                value={squircle ? 'squircle' : 'round'}
+                onChange={(v) => setSquircle(v === 'squircle')}
+              />
+            </div>
+
+            <div className="fd-type-matrix">
+              {RADIUS_STEPS.map((step) => {
+                const cssVal = step.value >= 9999 ? '9999px' : `${step.value}px`;
+                return (
+                  <button
+                    key={step.token}
+                    type="button"
+                    className="fd-token-row"
+                    onClick={() => copyValue(`border-radius: ${cssVal};`, step.token)}
+                  >
+                    <div className="fd-token-row-left">
+                      <span
+                        className="fd-radius-row-swatch"
+                        style={
+                          {
+                            borderRadius: step.value >= 9999 ? '9999px' : `${Math.min(step.value, 16)}px`,
+                            cornerShape: cornerStyle
+                          } as React.CSSProperties
+                        }
+                        aria-hidden="true"
+                      />
+                      <span className="fd-token-row-text">
+                        <strong>{step.token}</strong>
+                        <small>{step.value >= 9999 ? 'Full / Pill contour' : `${step.value}px corner radius`}</small>
+                      </span>
+                    </div>
+                    <div className="fd-token-row-right">
+                      <span className="fd-mono-spec">{step.value >= 9999 ? 'Full (Pill)' : cssVal}</span>
+                      <span className="fd-pill">border-radius: {cssVal}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </section>
         </motion.div>
       )}
 
       {srgTab === 'grids' && (
-        <motion.section className="fd-stack" variants={PAGE_CONTAINER}>
-          {GRID_SPECS.map((g) => (
-            <div key={g.name} className="fd-card">
-              <div className="fd-card-head">
-                <div>
-                  <span className="fd-eyebrow">{g.viewport}</span>
-                  <h2>{g.name}</h2>
-                </div>
-                <div className="fd-grid-meta">
-                  <span>{g.columns} cols</span>
-                  <span>Gutter {g.gutter}</span>
-                  <span>Margin {g.margin}</span>
-                </div>
-              </div>
+        <motion.div className="fd-stack" variants={PAGE_CONTAINER}>
+          {/* SC1 Hero Specimen + Stacked Breakpoint Selector Cards */}
+          <section className="fd-card fd-type-specimen">
+            <div className="fd-specimen-left">
+              <span className="fd-eyebrow">{activeGrid.viewport}</span>
+              <div className="fd-specimen-title">{activeGrid.name}</div>
 
               <div
-                className="fd-grid-blueprint"
-                style={{ gridTemplateColumns: `repeat(${g.columns}, minmax(0, 1fr))` }}
+                className="fd-grid-blueprint is-hero"
+                style={{ gridTemplateColumns: `repeat(${activeGrid.columns}, minmax(0, 1fr))` }}
                 aria-hidden="true"
               >
-                {Array.from({ length: g.columns }).map((_, idx) => (
+                {Array.from({ length: activeGrid.columns }).map((_, idx) => (
                   <span key={idx} className="fd-grid-col" />
                 ))}
               </div>
-              <p className="fd-grid-note">{g.notes}</p>
+
+              <div className="fd-grid-meta">
+                <span>{activeGrid.columns} cols</span>
+                <span>Gutter {activeGrid.gutter}</span>
+                <span>Margin {activeGrid.margin}</span>
+              </div>
+              <p className="fd-grid-note">{activeGrid.notes}</p>
             </div>
-          ))}
-        </motion.section>
+
+            <div className="fd-weights-stack">
+              {GRID_SPECS.map((g, idx) => (
+                <button
+                  key={g.name}
+                  type="button"
+                  className={`fd-weight-row${activeGridIdx === idx ? ' is-active' : ''}`}
+                  onClick={() => setActiveGridIdx(idx)}
+                >
+                  <span className="fd-selector-num">{g.columns}</span>
+                  <span className="fd-weight-meta">
+                    <strong>{g.name}</strong>
+                    <small>{g.columns} cols · Gutter {g.gutter} · Margin {g.margin}</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </motion.div>
       )}
     </motion.main>
   );
