@@ -157,10 +157,10 @@
     border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
-/* Sizes (Hug + Even Number Distance Tokens, synced with Figma badge 22 / 26 / 28) */
-.vi-badge--sm { padding: var(--space-2, 2px) var(--space-6, 6px); font-size: 12px; line-height: 18px; gap: var(--space-4, 4px); }
-.vi-badge--md { padding: var(--space-4, 4px) var(--space-8, 8px); font-size: 12px; line-height: 18px; gap: var(--space-6, 6px); }
-.vi-badge--lg { padding: var(--space-4, 4px) var(--space-12, 12px); font-size: 14px; line-height: 20px; gap: var(--space-6, 6px); }
+/* Sizes (2:1 H:V Padding Ratio Law, min 4px vertical, synced with Figma badge) */
+.vi-badge--sm { padding: var(--space-4, 4px) var(--space-8, 8px); font-size: 12px; line-height: 18px; gap: var(--space-4, 4px); }
+.vi-badge--md { padding: var(--space-6, 6px) var(--space-12, 12px); font-size: 12px; line-height: 18px; gap: var(--space-6, 6px); }
+.vi-badge--lg { padding: var(--space-8, 8px) var(--space-16, 16px); font-size: 14px; line-height: 20px; gap: var(--space-6, 6px); }
 
 /* Styles */
 .vi-badge--subtle { background: var(--b-subtle); border-color: var(--b-border); }

@@ -131,10 +131,10 @@
   corner-shape: var(--vi-corner-shape, round);
 }
 
-/* Sizes (Hug + Even Number Distance Tokens) */
-.vi-bc--sm .vi-bc-item { padding: var(--space-4, 4px) var(--space-6, 6px); gap: var(--space-4, 4px); font-size: 12px; line-height: 16px; }
-.vi-bc--md .vi-bc-item { padding: var(--space-6, 6px) var(--space-8, 8px); gap: var(--space-6, 6px); font-size: 14px; line-height: 18px; }
-.vi-bc--lg .vi-bc-item { padding: var(--space-8, 8px) var(--space-10, 10px); gap: var(--space-6, 6px); font-size: 15px; line-height: 20px; }
+/* Sizes (2:1 H:V Padding Ratio Law, min 4px vertical) */
+.vi-bc--sm .vi-bc-item { padding: var(--space-4, 4px) var(--space-8, 8px); gap: var(--space-4, 4px); font-size: 12px; line-height: 16px; }
+.vi-bc--md .vi-bc-item { padding: var(--space-6, 6px) var(--space-12, 12px); gap: var(--space-6, 6px); font-size: 14px; line-height: 18px; }
+.vi-bc--lg .vi-bc-item { padding: var(--space-8, 8px) var(--space-16, 16px); gap: var(--space-6, 6px); font-size: 15px; line-height: 20px; }
 
 .vi-bc--sm .vi-bc-item--icon-only { padding: var(--space-4, 4px); }
 .vi-bc--md .vi-bc-item--icon-only { padding: var(--space-6, 6px); }

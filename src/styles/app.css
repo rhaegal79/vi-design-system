@@ -142,7 +142,7 @@ body {
 .pill-switch-fill .pill-opt {
   flex: 1 1 0;
   text-align: center;
-  padding: 6px 8px;
+  padding: 6px 12px;
   white-space: nowrap;
 }
 
@@ -154,7 +154,7 @@ body {
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
-  padding: 5px 11px;
+  padding: 6px 12px;
   border-radius: 9999px;
   cursor: pointer;
   display: inline-flex;
@@ -445,8 +445,9 @@ body {
 }
 
 .handles-pill-btn {
-  height: 30px;
-  padding: 0 12px;
+  min-height: 30px;
+  height: auto;
+  padding: 6px 12px;
   border-radius: 9999px;
   border: 1px solid var(--border);
   background: var(--card-bg);
@@ -735,8 +736,9 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 24px;
-  padding: 0 9px;
+  min-height: 24px;
+  height: auto;
+  padding: 4px 8px;
   border-radius: 9999px;
   border: 1px solid var(--border);
   background: var(--card-bg);
@@ -768,7 +770,7 @@ body {
 
 .manip-cycle-pill {
   gap: 4px;
-  padding: 0 8px 0 9px;
+  padding: 4px 8px;
 }
 
 .manip-cycle-prefix {
@@ -921,10 +923,11 @@ body {
 }
 
 .toggle-chip {
-  height: 30px;
+  min-height: 30px;
+  height: auto;
   width: 100%;
   min-width: 0;
-  padding: 0 10px;
+  padding: 6px 12px;
   border-radius: 9999px;
   border: 1px solid transparent;
   background: transparent;
@@ -997,7 +1000,7 @@ body {
 }
 
 .code-tabs .pill-opt {
-  padding: 6px 4px;
+  padding: 4px 8px;
   font-size: 11.5px;
 }
 
@@ -1060,8 +1063,9 @@ body {
 /* Floating Animated Copy Pill Button (Constant Width + Radial Emerald Ink Sweep + Morphing Check) */
 .copy-anim-btn {
   position: relative;
-  height: 36px;
-  padding: 0 16px;
+  min-height: 36px;
+  height: auto;
+  padding: 8px 16px;
   border-radius: 9999px;
   border: 1px solid var(--border);
   background: var(--card-bg);
@@ -1639,8 +1643,9 @@ body {
 }
 
 .squircle-trigger {
-  height: 30px;
-  padding: 0 11px;
+  min-height: 30px;
+  height: auto;
+  padding: 6px 12px;
   border-radius: 9999px;
   border: none;
   background: transparent;
@@ -1696,7 +1701,7 @@ body {
   }
 
   .squircle-trigger {
-    padding: 0 9px;
+    padding: 4px 8px;
   }
   .topbar-inner {
     height: 56px;
@@ -1705,7 +1710,7 @@ body {
   }
 
   .header-nav-tabs .pill-opt {
-    padding: 5px 10px;
+    padding: 4px 8px;
     font-size: 11.5px;
   }
 
@@ -1823,7 +1828,7 @@ body {
   }
 
   .pill-switch-fill .pill-opt {
-    padding: 7px 6px;
+    padding: 4px 8px;
     font-size: 12px;
   }
 
@@ -2069,8 +2074,9 @@ body {
   justify-content: flex-start;
   gap: 5px;
   width: 100%;
-  height: 34px;
-  padding: 0 14px;
+  min-height: 34px;
+  height: auto;
+  padding: 8px 16px;
   border: none;
   border-radius: 9999px;
   background: transparent;
@@ -2227,7 +2233,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 12px;
+  padding: 8px 16px;
   border-radius: 13px;
   text-decoration: none;
   color: var(--text-strong);
@@ -2276,8 +2282,9 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  padding: 0 18px;
+  min-height: 36px;
+  height: auto;
+  padding: 8px 16px;
   border: none;
   border-radius: 9999px;
   background: var(--pill-bg);
@@ -3738,7 +3745,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 8px 16px;
   border: none;
   border-radius: 9999px;
   background: transparent;
@@ -3794,7 +3801,7 @@ body {
   font-size: 11px;
   font-weight: 600;
   color: var(--text-muted);
-  padding: 2px 7px;
+  padding: 4px 8px;
   border-radius: 9999px;
   background: var(--stage-bg);
   flex-shrink: 0;
@@ -3814,7 +3821,7 @@ body {
   z-index: 1;
   display: flex;
   align-items: center;
-  padding: 7px 14px;
+  padding: 8px 16px;
   border-radius: 9999px;
   font-size: 13.5px;
   line-height: 1.35;
@@ -3859,7 +3866,7 @@ body {
   background: var(--stage-bg);
   color: var(--text-strong);
   border-radius: 9999px;
-  padding: 4px 12px;
+  padding: 4px 8px;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -4049,8 +4056,9 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 36px;
-    padding: 0 14px;
+    min-height: 36px;
+    height: auto;
+    padding: 8px 16px;
     border-radius: 9999px;
     border: 1px solid var(--border-strong);
     background: var(--card-bg);

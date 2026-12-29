@@ -121,7 +121,7 @@
     opacity var(--vi-dur-exit) var(--vi-ease);
 }
 
-/* Sizes (Hug + Even Number Distance Tokens) */
+/* Sizes (2:1 H:V Padding Ratio Law, min 4px vertical) */
 .vi-tag--sm {
   padding: var(--space-4, 4px) var(--space-8, 8px);
   gap: var(--space-4, 4px);
@@ -130,29 +130,17 @@
 }
 
 .vi-tag--md {
-  padding: var(--space-6, 6px) var(--space-10, 10px);
+  padding: var(--space-6, 6px) var(--space-12, 12px);
   gap: var(--space-6, 6px);
   font-size: 12.5px;
   line-height: 16px;
 }
 
 .vi-tag--lg {
-  padding: var(--space-8, 8px) var(--space-12, 12px);
+  padding: var(--space-8, 8px) var(--space-16, 16px);
   gap: var(--space-6, 6px);
   font-size: 13.5px;
   line-height: 18px;
-}
-
-.vi-tag--removable.vi-tag--sm {
-  padding-right: var(--space-4, 4px);
-}
-
-.vi-tag--removable.vi-tag--md {
-  padding-right: var(--space-6, 6px);
-}
-
-.vi-tag--removable.vi-tag--lg {
-  padding-right: var(--space-6, 6px);
 }
 
 /* Tag Tones: Neutral / Success / Warning / Danger */
@@ -365,36 +353,24 @@
 }
 
 .vi-chip--sm {
-  padding: var(--space-6, 6px) var(--space-10, 10px);
+  padding: var(--space-6, 6px) var(--space-12, 12px);
   gap: var(--space-6, 6px);
   font-size: 12px;
   line-height: 14px;
 }
 
 .vi-chip--md {
-  padding: var(--space-8, 8px) var(--space-12, 12px);
+  padding: var(--space-8, 8px) var(--space-16, 16px);
   gap: var(--space-6, 6px);
   font-size: 13px;
   line-height: 16px;
 }
 
 .vi-chip--lg {
-  padding: var(--space-10, 10px) var(--space-16, 16px);
+  padding: var(--space-10, 10px) var(--space-20, 20px);
   gap: var(--space-8, 8px);
   font-size: 14px;
   line-height: 18px;
-}
-
-.vi-chip--removable.vi-chip--sm {
-  padding-right: var(--space-6, 6px);
-}
-
-.vi-chip--removable.vi-chip--md {
-  padding-right: var(--space-8, 8px);
-}
-
-.vi-chip--removable.vi-chip--lg {
-  padding-right: var(--space-10, 10px);
 }
 
 /* Filled Chip */

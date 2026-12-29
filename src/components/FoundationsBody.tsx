@@ -391,8 +391,8 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
             </div>
             <div className="fd-pipe-step">
               <span className="fd-eyebrow">Strict Rule</span>
-              <h3>Even Component Padding</h3>
-              <p>All vertical and horizontal padding snaps strictly to even Size variables so concentric corners always align.</p>
+              <h3>2:1 Padding Ratio (min 4px)</h3>
+              <p>Horizontal padding is strictly 2× vertical padding on all buttons, pills, tabs, inputs, and badges (4/8, 6/12, 8/16, 10/20, 12/24, 16/32), with a 4px vertical floor.</p>
             </div>
           </section>
 

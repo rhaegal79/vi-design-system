@@ -716,7 +716,7 @@ position: relative;
   border: none;
   background: transparent;
   color: var(--text-secondary);
-  padding: 5px 11px;
+  padding: 6px 12px;
   border-radius: var(--radius-full);
   font-size: 12px;
   font-weight: 600;
@@ -752,7 +752,7 @@ display: flex;
 
 .vi-icons-scope .cat-pill {
 position: relative;
-  padding: 7px 14px;
+  padding: 6px 12px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-subtle);
   background: transparent;
@@ -1291,8 +1291,9 @@ display: inline-flex;
 }
 
 .vi-icons-scope .studio-btn-sm {
-height: 34px;
-  padding: 0 14px;
+min-height: 34px;
+  height: auto;
+  padding: 6px 12px;
   font-size: 12.5px;
 }
 
@@ -1314,7 +1315,7 @@ margin: 0;
 
 .vi-icons-scope .modal-cat-pill {
 align-self: flex-start;
-  padding: 5px 12px;
+  padding: 6px 12px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-control);
   background: var(--bg-control);
@@ -1358,7 +1359,7 @@ display: flex;
 }
 
 .vi-icons-scope .tag-chip {
-padding: 4px 10px;
+padding: 4px 8px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-subtle);
   background: var(--bg-control);

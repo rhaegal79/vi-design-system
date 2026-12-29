@@ -196,10 +196,10 @@
   pointer-events: none;
 }
 
-/* Sizes (Hug + Even Number Distance Tokens, synced with Figma _button-group/base) */
+/* Sizes (2:1 H:V Padding Ratio Law, min 4px vertical, synced with Figma _button-group/base) */
 .vi-bg-group--sm .vi-bg-item {
   min-width: 26px;
-  padding: var(--space-4, 4px) var(--space-12, 12px);
+  padding: var(--space-6, 6px) var(--space-12, 12px);
   font-size: 12px;
   line-height: 18px;
   gap: var(--space-6, 6px);
@@ -215,7 +215,7 @@
 
 .vi-bg-group--lg .vi-bg-item {
   min-width: 40px;
-  padding: var(--space-8, 8px) var(--space-16, 16px);
+  padding: var(--space-10, 10px) var(--space-20, 20px);
   font-size: 16px;
   line-height: 24px;
   gap: var(--space-8, 8px);
@@ -223,7 +223,7 @@
 
 .vi-bg-group--xl .vi-bg-item {
   min-width: 44px;
-  padding: var(--space-10, 10px) var(--space-20, 20px);
+  padding: var(--space-12, 12px) var(--space-24, 24px);
   font-size: 16px;
   line-height: 24px;
   gap: var(--space-8, 8px);
@@ -349,7 +349,7 @@
 }
 
 .vi-seg-group--sm .vi-seg-item {
-  padding: var(--space-4, 4px) var(--space-12, 12px);
+  padding: var(--space-6, 6px) var(--space-12, 12px);
   font-size: 12px;
   line-height: 18px;
 }
@@ -388,13 +388,13 @@
 }
 
 .vi-seg-group--lg .vi-seg-item {
-  padding: var(--space-8, 8px) var(--space-16, 16px);
+  padding: var(--space-10, 10px) var(--space-20, 20px);
   font-size: 16px;
   line-height: 24px;
 }
 
 .vi-seg-group--xl .vi-seg-item {
-  padding: var(--space-10, 10px) var(--space-20, 20px);
+  padding: var(--space-12, 12px) var(--space-24, 24px);
   font-size: 16px;
   line-height: 24px;
 }
