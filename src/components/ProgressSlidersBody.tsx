@@ -678,7 +678,7 @@ export function ProgressSlidersBody({ onNotify }: { onNotify: (msg: string) => v
               />
               <ViSlider
                 mode="range"
-                variant="outline"
+                variant="filled"
                 size="lg"
                 min={0}
                 max={100}
@@ -693,7 +693,7 @@ export function ProgressSlidersBody({ onNotify }: { onNotify: (msg: string) => v
             </motion.div>
             <div className="real-ui-caption">
               <span>Mobile control sheet</span>
-              <span>Filled single, Outline range</span>
+              <span>Filled single, Filled range</span>
             </div>
           </motion.div>
         </div>

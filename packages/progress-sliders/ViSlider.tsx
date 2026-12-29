@@ -78,12 +78,13 @@ export function ViSlider({
   const toPct = (v: number) => Math.max(0, Math.min(100, ((v - min) / span) * 100));
 
   const safeStyle: SliderStyle = variant === 'outline' ? 'outline' : 'filled';
-  const padPx = safeStyle === 'outline' ? 3 : 0;
 
   const valueFromClientX = (clientX: number) => {
     const el = trackRef.current;
     if (!el) return min;
     const rect = el.getBoundingClientRect();
+    const parsedPad = parseFloat(getComputedStyle(el).getPropertyValue('--vi-sl-pad'));
+    const padPx = Number.isFinite(parsedPad) ? parsedPad : 3;
     const innerH = Math.max(0, rect.height - padPx * 2);
     const usableW = Math.max(1, rect.width - padPx * 2 - innerH);
     const startOffset = padPx + innerH / 2;

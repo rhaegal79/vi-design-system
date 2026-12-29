@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { createViLayerVariants } from '../../packages/motion';
+import { ViSlider } from '../../packages/progress-sliders';
 import { SegmentedControl } from './SegmentedControl';
 import { FigmaLibraryButton, RADIUS_STEPS } from './docShared';
 
@@ -440,28 +441,30 @@ export function FoundationsBody({ page, onNotify }: FoundationsBodyProps) {
               </div>
 
               <div className="fd-control-group">
-                <label htmlFor="fd-inner-r">Inner radius ({innerRadius}px)</label>
-                <input
-                  id="fd-inner-r"
-                  type="range"
+                <ViSlider
+                  variant="filled"
+                  size="md"
                   min={0}
                   max={32}
                   step={2}
                   value={innerRadius}
-                  onChange={(e) => setInnerRadius(Number(e.target.value))}
+                  onChange={setInnerRadius}
+                  label="Inner radius"
+                  formatValue={(v) => `${v}px`}
                 />
               </div>
 
               <div className="fd-control-group">
-                <label htmlFor="fd-pad-s">Container padding ({padSize}px)</label>
-                <input
-                  id="fd-pad-s"
-                  type="range"
+                <ViSlider
+                  variant="filled"
+                  size="md"
                   min={4}
                   max={32}
                   step={4}
                   value={padSize}
-                  onChange={(e) => setPadSize(Number(e.target.value))}
+                  onChange={setPadSize}
+                  label="Container padding"
+                  formatValue={(v) => `${v}px`}
                 />
               </div>
 

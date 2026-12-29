@@ -74,6 +74,10 @@
   --vi-ps-track: #1f1f25;
   --vi-ps-track-hover: #26262e;
   --vi-ps-track-disabled: #17171c;
+  --vi-ps-border-default: rgba(255, 255, 255, 0.10);
+  --vi-ps-border-strong: rgba(255, 255, 255, 0.18);
+  --vi-ps-border-focus: #a1a1aa;
+  --vi-ps-border-disabled: rgba(255, 255, 255, 0.06);
   --vi-ps-fill-default: #34343d;
   --vi-ps-thumb-bg: #34343d;
   --vi-ps-thumb-core: #ffffff;
@@ -84,6 +88,10 @@
   --vi-ps-track: #d4d4de;
   --vi-ps-track-hover: #cacad6;
   --vi-ps-track-disabled: #e6e6ee;
+  --vi-ps-border-default: rgba(24, 24, 27, 0.09);
+  --vi-ps-border-strong: rgba(24, 24, 27, 0.16);
+  --vi-ps-border-focus: #71717a;
+  --vi-ps-border-disabled: rgba(24, 24, 27, 0.05);
   --vi-ps-fill-default: #ffffff;
   --vi-ps-thumb-bg: #ffffff;
   --vi-ps-thumb-core: #18181b;
@@ -378,12 +386,12 @@
 }
 
 .vi-slider-field--outline .vi-slider-track {
-  background: color-mix(in srgb, var(--vi-ps-track) 55%, transparent);
+  background: color-mix(in srgb, var(--vi-ps-track) 40%, transparent);
   box-shadow: inset 0 0 0 1px var(--vi-ps-border-default);
 }
 
 .vi-slider-field--outline .vi-slider-root:hover:not([data-disabled='true']) .vi-slider-track {
-  background: color-mix(in srgb, var(--vi-ps-track-hover) 65%, transparent);
+  background: color-mix(in srgb, var(--vi-ps-track-hover) 50%, transparent);
   box-shadow: inset 0 0 0 1px var(--vi-ps-border-strong);
 }
 
@@ -397,7 +405,7 @@
 }
 
 .vi-slider-field--outline .vi-slider-root[data-disabled='true'] .vi-slider-track {
-  background: color-mix(in srgb, var(--vi-ps-track-disabled) 55%, transparent);
+  background: color-mix(in srgb, var(--vi-ps-track-disabled) 40%, transparent);
   box-shadow: inset 0 0 0 1px var(--vi-ps-border-disabled);
 }
 
