@@ -4201,7 +4201,7 @@ body {
   padding: 20px;
   border-radius: 20px;
   background: var(--stage-bg);
-  border: 1px solid var(--border);
+  border: none;
 }
 
 .fd-subcard .fd-weight-row,
@@ -4730,7 +4730,7 @@ body {
 .fd-type-matrix {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
 }
 
 .fd-token-row {
@@ -4739,19 +4739,19 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 11px 12px;
   border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--card-bg);
+  border: none;
+  background: transparent;
   color: var(--text-strong);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color var(--vi-dur-exit) var(--vi-ease);
+  transition: background-color var(--vi-dur-exit) var(--vi-ease);
 }
 
 .fd-token-row:hover {
-  border-color: var(--border-strong);
+  background: var(--card-bg);
 }
 
 .fd-token-row-left {
@@ -5101,20 +5101,20 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px 16px;
+  padding: 14px 12px;
   border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--card-bg);
+  border: none;
+  background: transparent;
   color: var(--text-strong);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  transition: border-color var(--vi-dur-exit) var(--vi-ease);
+  transition: background-color var(--vi-dur-exit) var(--vi-ease);
 }
 
 .fd-type-row:hover {
-  border-color: var(--border-strong);
+  background: var(--card-bg);
 }
 
 .fd-type-meta {
