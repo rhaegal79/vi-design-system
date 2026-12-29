@@ -5010,16 +5010,8 @@ body {
   padding-top: 2px;
 }
 
-.fd-local-reset-btn {
-  width: 100%;
-  justify-content: center;
-}
-
-.fd-concentric-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+.fd-squircle-check {
+  padding-top: 4px;
 }
 
 .fd-spacing-bar-wrap {
