@@ -1,18 +1,13 @@
 export interface BrandPreset {
   id: string;
   label: string;
-  hex: string | null;
+  hex: string;
 }
 
 export const BRAND_PRESETS: BrandPreset[] = [
-  { id: 'monochrome', label: 'Monochrome', hex: null },
   { id: 'indigo', label: 'Indigo', hex: '#6366f1' },
-  { id: 'violet', label: 'Violet', hex: '#8b5cf6' },
-  { id: 'rose', label: 'Rose', hex: '#f43f5e' },
-  { id: 'sky', label: 'Sky', hex: '#0ea5e9' },
-  { id: 'teal', label: 'Teal', hex: '#14b8a6' },
-  { id: 'orange', label: 'Orange', hex: '#f97316' },
-  { id: 'lime', label: 'Lime', hex: '#84cc16' }
+  { id: 'blue', label: 'Blue', hex: '#2e90fa' },
+  { id: 'rose', label: 'Rose', hex: '#f43f5e' }
 ];
 
 export const DEFAULT_BRAND_RAMP: { step: string; hex: string }[] = [
@@ -29,15 +24,8 @@ export const DEFAULT_BRAND_RAMP: { step: string; hex: string }[] = [
   { step: '950', hex: '#09090b' }
 ];
 
+// Only brand & brand-bound component tokens — NEVER neutral surfaces, backgrounds, or borders.
 const MANAGED_CSS_VARS = [
-  '--page-bg',
-  '--card-bg',
-  '--card-hover',
-  '--stage-bg',
-  '--border',
-  '--border-strong',
-  '--toggle-track-bg',
-  '--toggle-active-bg',
   '--vi-bg-brand',
   '--vi-bg-brand-hover',
   '--vi-text-on-brand',
@@ -52,6 +40,12 @@ const MANAGED_CSS_VARS = [
   '--vi-brand-on-solid',
   '--vi-brand-hover'
 ];
+
+export interface HsvColor {
+  h: number; // 0..360
+  s: number; // 0..100
+  v: number; // 0..100
+}
 
 export function normalizeHex(input: string): string | null {
   const cleaned = input.trim().replace(/^#/, '');
@@ -82,6 +76,50 @@ function rgbToHex(r: number, g: number, b: number): string {
   return `#${[clamp(r), clamp(g), clamp(b)]
     .map((v) => v.toString(16).padStart(2, '0'))
     .join('')}`;
+}
+
+export function hexToHsv(hex: string): HsvColor {
+  const [rRaw, gRaw, bRaw] = hexToRgb(hex);
+  const r = rRaw / 255;
+  const g = gRaw / 255;
+  const b = bRaw / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+
+  let h = 0;
+  if (delta !== 0) {
+    if (max === r) h = ((g - b) / delta) % 6;
+    else if (max === g) h = (b - r) / delta + 2;
+    else h = (r - g) / delta + 4;
+    h *= 60;
+    if (h < 0) h += 360;
+  }
+
+  const s = max === 0 ? 0 : (delta / max) * 100;
+  const v = max * 100;
+  return { h, s, v };
+}
+
+export function hsvToHex(h: number, s: number, v: number): string {
+  const hh = ((h % 360) + 360) % 360;
+  const ss = Math.max(0, Math.min(100, s)) / 100;
+  const vv = Math.max(0, Math.min(100, v)) / 100;
+  const c = vv * ss;
+  const x = c * (1 - Math.abs(((hh / 60) % 2) - 1));
+  const m = vv - c;
+
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  if (hh < 60) [r, g, b] = [c, x, 0];
+  else if (hh < 120) [r, g, b] = [x, c, 0];
+  else if (hh < 180) [r, g, b] = [0, c, x];
+  else if (hh < 240) [r, g, b] = [0, x, c];
+  else if (hh < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+
+  return rgbToHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
 }
 
 export function mixHex(baseHex: string, tintHex: string, weight: number): string {
@@ -118,60 +156,26 @@ export function generateBrandRamp(hex: string): { step: string; hex: string }[] 
   ];
 }
 
-export interface ShiftedThemeTokens {
-  dark: {
-    pageBg: string;
-    cardBg: string;
-    cardHover: string;
-    stageBg: string;
-    borderSubtle: string;
-    borderStrong: string;
-    toggleTrackBg: string;
-    toggleActiveBg: string;
-    brand: string;
-    brandHover: string;
-    onBrand: string;
-    badgeSubtle: string;
-    badgeSoft: string;
-    badgeBorder: string;
-    badgeText: string;
-    badgeSolid: string;
-    badgeOnSolid: string;
-  };
-  light: {
-    pageBg: string;
-    cardBg: string;
-    cardHover: string;
-    stageBg: string;
-    borderSubtle: string;
-    borderStrong: string;
-    toggleTrackBg: string;
-    toggleActiveBg: string;
-    brand: string;
-    brandHover: string;
-    onBrand: string;
-    badgeSubtle: string;
-    badgeSoft: string;
-    badgeBorder: string;
-    badgeText: string;
-    badgeSolid: string;
-    badgeOnSolid: string;
-  };
+export interface ShiftedBrandTokens {
+  brand: string;
+  brandHover: string;
+  onBrand: string;
+  badgeSubtle: string;
+  badgeSoft: string;
+  badgeBorder: string;
+  badgeText: string;
+  badgeSolid: string;
+  badgeOnSolid: string;
 }
 
-export function computeThemeTokens(brandHex: string | null): ShiftedThemeTokens {
+export function computeThemeTokens(brandHex: string | null): {
+  dark: ShiftedBrandTokens;
+  light: ShiftedBrandTokens;
+} {
   const hex = brandHex ? normalizeHex(brandHex) : null;
   if (!hex) {
     return {
       dark: {
-        pageBg: '#0a0a0a',
-        cardBg: '#111111',
-        cardHover: '#171717',
-        stageBg: '#0d0d0d',
-        borderSubtle: '#1f1f1f',
-        borderStrong: '#333333',
-        toggleTrackBg: '#1e1e22',
-        toggleActiveBg: '#0c0c0e',
         brand: '#ffffff',
         brandHover: '#e5e5e5',
         onBrand: '#0a0a0a',
@@ -183,14 +187,6 @@ export function computeThemeTokens(brandHex: string | null): ShiftedThemeTokens 
         badgeOnSolid: '#0a0a0a'
       },
       light: {
-        pageBg: '#f1f1f5',
-        cardBg: '#ffffff',
-        cardHover: '#eaeaf0',
-        stageBg: '#f2f2f6',
-        borderSubtle: '#e2e2e8',
-        borderStrong: '#c8c8d2',
-        toggleTrackBg: '#e6e6ec',
-        toggleActiveBg: '#ffffff',
         brand: '#0a0a0a',
         brandHover: '#262626',
         onBrand: '#ffffff',
@@ -206,21 +202,11 @@ export function computeThemeTokens(brandHex: string | null): ShiftedThemeTokens 
 
   const ramp = generateBrandRamp(hex);
   const onBrand = getContrastInk(hex);
-  const darkBrandHover = mixHex(hex, '#ffffff', 0.14);
-  const lightBrandHover = mixHex(hex, '#09090b', 0.14);
 
   return {
     dark: {
-      pageBg: mixHex('#0a0a0a', hex, 0.06),
-      cardBg: mixHex('#111111', hex, 0.08),
-      cardHover: mixHex('#171717', hex, 0.11),
-      stageBg: mixHex('#0d0d0d', hex, 0.07),
-      borderSubtle: mixHex('#1f1f1f', hex, 0.16),
-      borderStrong: mixHex('#333333', hex, 0.24),
-      toggleTrackBg: mixHex('#1e1e22', hex, 0.12),
-      toggleActiveBg: mixHex('#0c0c0e', hex, 0.14),
       brand: hex,
-      brandHover: darkBrandHover,
+      brandHover: mixHex(hex, '#ffffff', 0.14),
       onBrand,
       badgeSubtle: mixHex('#141418', hex, 0.22),
       badgeSoft: mixHex('#141418', hex, 0.34),
@@ -230,16 +216,8 @@ export function computeThemeTokens(brandHex: string | null): ShiftedThemeTokens 
       badgeOnSolid: onBrand
     },
     light: {
-      pageBg: mixHex('#f1f1f5', hex, 0.06),
-      cardBg: mixHex('#ffffff', hex, 0.025),
-      cardHover: mixHex('#eaeaf0', hex, 0.08),
-      stageBg: mixHex('#f2f2f6', hex, 0.07),
-      borderSubtle: mixHex('#e2e2e8', hex, 0.16),
-      borderStrong: mixHex('#c8c8d2', hex, 0.26),
-      toggleTrackBg: mixHex('#e6e6ec', hex, 0.12),
-      toggleActiveBg: '#ffffff',
       brand: hex,
-      brandHover: lightBrandHover,
+      brandHover: mixHex(hex, '#09090b', 0.14),
       onBrand,
       badgeSubtle: ramp[1].hex,
       badgeSoft: ramp[2].hex,
@@ -262,15 +240,6 @@ export function applyBrandTheme(brandHex: string | null, mode: 'dark' | 'light')
   }
 
   const tokens = computeThemeTokens(hex)[mode];
-  root.style.setProperty('--page-bg', tokens.pageBg);
-  root.style.setProperty('--card-bg', tokens.cardBg);
-  root.style.setProperty('--card-hover', tokens.cardHover);
-  root.style.setProperty('--stage-bg', tokens.stageBg);
-  root.style.setProperty('--border', tokens.borderSubtle);
-  root.style.setProperty('--border-strong', tokens.borderStrong);
-  root.style.setProperty('--toggle-track-bg', tokens.toggleTrackBg);
-  root.style.setProperty('--toggle-active-bg', tokens.toggleActiveBg);
-
   root.style.setProperty('--vi-bg-brand', tokens.brand);
   root.style.setProperty('--vi-bg-brand-hover', tokens.brandHover);
   root.style.setProperty('--vi-text-on-brand', tokens.onBrand);

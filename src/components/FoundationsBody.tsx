@@ -10,7 +10,10 @@ import {
   BRAND_PRESETS,
   computeThemeTokens,
   generateBrandRamp,
-  normalizeHex
+  hexToHsv,
+  hsvToHex,
+  normalizeHex,
+  type HsvColor
 } from '../lib/brandTheme';
 
 const PAGE_BACKDROP = createViLayerVariants('backdrop', { y: 4 });
@@ -592,10 +595,41 @@ export function FoundationsBody({
   const [semanticFilter, setSemanticFilter] = useState<'all' | SemanticGroupId>('surfaces');
   const [primitiveCategory, setPrimitiveCategory] = useState<'all' | PrimitiveCategory>('all');
   const [hexDraft, setHexDraft] = useState<string>(brandHex ?? '#6366f1');
+  const [hsv, setHsv] = useState<HsvColor>(() => hexToHsv(brandHex ?? '#6366f1'));
+  const paletteRef = useRef<HTMLDivElement | null>(null);
+  const hueRef = useRef<HTMLDivElement | null>(null);
+  const pickingRef = useRef(false);
 
   useEffect(() => {
-    if (brandHex) setHexDraft(brandHex);
+    if (brandHex && !pickingRef.current) {
+      setHexDraft(brandHex);
+      setHsv(hexToHsv(brandHex));
+    }
   }, [brandHex]);
+
+  const applyHsv = (next: HsvColor) => {
+    setHsv(next);
+    const hex = hsvToHex(next.h, next.s, next.v);
+    setHexDraft(hex);
+    onBrandHexChange?.(hex);
+  };
+
+  const updatePaletteFromPoint = (clientX: number, clientY: number) => {
+    const el = paletteRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const s = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+    const v = Math.max(0, Math.min(100, (1 - (clientY - rect.top) / rect.height) * 100));
+    applyHsv({ h: hsv.h, s, v });
+  };
+
+  const updateHueFromPoint = (clientX: number) => {
+    const el = hueRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const h = Math.max(0, Math.min(360, ((clientX - rect.left) / rect.width) * 360));
+    applyHsv({ h, s: hsv.s, v: hsv.v });
+  };
 
   // Typography state (Satoshi + custom font uploader)
   const [uploadedFonts, setUploadedFonts] = useState<UploadedFont[]>([]);
@@ -668,34 +702,14 @@ export function FoundationsBody({
   if (page === 'colors') {
     const shifted = computeThemeTokens(brandHex);
     const liveBrandRamp = generateBrandRamp(brandHex ?? '');
-    const activePreset = BRAND_PRESETS.find(
-      (p) => (p.hex ?? null) === (brandHex ? normalizeHex(brandHex) : null)
-    );
-    const activePresetName = activePreset ? activePreset.label : 'Custom';
-    const pickerHex = brandHex ? normalizeHex(brandHex) ?? '#6366f1' : '#0a0a0a';
+    const activePreset = brandHex
+      ? BRAND_PRESETS.find((p) => normalizeHex(brandHex) === p.hex)
+      : null;
+    const activePresetName = !brandHex ? 'Monochrome' : activePreset ? activePreset.label : 'Custom';
+    const previewHex = brandHex ? normalizeHex(brandHex) ?? '#6366f1' : '#0a0a0a';
+    const hueBaseHex = hsvToHex(hsv.h, 100, 100);
 
     const dynamicSemanticGroups: SemanticGroup[] = SEMANTIC_GROUPS.map((g) => {
-      if (g.id === 'surfaces') {
-        return {
-          ...g,
-          tokens: [
-            { name: 'bg/primary', light: shifted.light.pageBg, dark: shifted.dark.pageBg, note: 'Main canvas background' },
-            { name: 'bg/secondary', light: shifted.light.cardBg, dark: shifted.dark.cardBg, note: 'Panels, cards & elevated bars' },
-            { name: 'bg/tertiary', light: shifted.light.stageBg, dark: shifted.dark.stageBg, note: 'Nested stages & hover fills' },
-            { name: 'bg/quaternary', light: shifted.light.toggleTrackBg, dark: shifted.dark.toggleTrackBg, note: 'Segmented tracks & subtle chips' }
-          ]
-        };
-      }
-      if (g.id === 'borders') {
-        return {
-          ...g,
-          tokens: [
-            { name: 'border/subtle', light: shifted.light.borderSubtle, dark: shifted.dark.borderSubtle, note: 'Dividers & quiet containers' },
-            { name: 'border/default', light: shifted.light.borderStrong, dark: shifted.dark.borderStrong, note: 'Inputs & outlined controls' },
-            { name: 'border/strong', light: shifted.light.brand, dark: shifted.dark.brand, note: 'Focus rings & emphasized edges' }
-          ]
-        };
-      }
       if (g.id === 'tones') {
         return {
           ...g,
@@ -748,7 +762,7 @@ export function FoundationsBody({
                 {brandHex ? brandHex.toUpperCase() : 'Monochrome'}
               </div>
               <p className="fd-specimen-desc">
-                Choose any brand color to shift surfaces, borders, primary actions, and semantic tokens live across the entire system.
+                Choose any brand color to update primary actions, brand components, and brand tokens live across the system.
               </p>
 
               <div className="fd-brand-ramp-bar" aria-label="Live brand color scale">
@@ -795,58 +809,120 @@ export function FoundationsBody({
             </div>
 
             <div className="fd-brand-shifter-right">
+              <div
+                ref={paletteRef}
+                className="fd-palette-map"
+                style={{ backgroundColor: hueBaseHex }}
+                role="slider"
+                aria-label="Color saturation and brightness map"
+                aria-valuetext={brandHex ?? 'Monochrome'}
+                onPointerDown={(e) => {
+                  pickingRef.current = true;
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  updatePaletteFromPoint(e.clientX, e.clientY);
+                }}
+                onPointerMove={(e) => {
+                  if (!pickingRef.current || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+                  updatePaletteFromPoint(e.clientX, e.clientY);
+                }}
+                onPointerUp={(e) => {
+                  pickingRef.current = false;
+                  if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                    e.currentTarget.releasePointerCapture(e.pointerId);
+                  }
+                }}
+                onPointerCancel={() => {
+                  pickingRef.current = false;
+                }}
+              >
+                <span
+                  className="fd-palette-thumb"
+                  style={{
+                    left: `${hsv.s}%`,
+                    top: `${100 - hsv.v}%`,
+                    backgroundColor: previewHex
+                  }}
+                />
+              </div>
+
+              <div
+                ref={hueRef}
+                className="fd-hue-slider"
+                role="slider"
+                aria-label="Color hue slider"
+                aria-valuemin={0}
+                aria-valuemax={360}
+                aria-valuenow={Math.round(hsv.h)}
+                onPointerDown={(e) => {
+                  pickingRef.current = true;
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  updateHueFromPoint(e.clientX);
+                }}
+                onPointerMove={(e) => {
+                  if (!pickingRef.current || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+                  updateHueFromPoint(e.clientX);
+                }}
+                onPointerUp={(e) => {
+                  pickingRef.current = false;
+                  if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                    e.currentTarget.releasePointerCapture(e.pointerId);
+                  }
+                }}
+                onPointerCancel={() => {
+                  pickingRef.current = false;
+                }}
+              >
+                <span
+                  className="fd-hue-thumb"
+                  style={{
+                    left: `${(hsv.h / 360) * 100}%`,
+                    backgroundColor: hueBaseHex
+                  }}
+                />
+              </div>
+
               <div className="fd-color-custom-box">
-                <label className="fd-color-swatch-label" aria-label="Pick custom brand color">
-                  <input
-                    type="color"
-                    className="fd-color-swatch-input"
-                    value={pickerHex}
-                    onChange={(e) => {
-                      const next = e.target.value.toLowerCase();
-                      setHexDraft(next);
-                      onBrandHexChange?.(next);
-                    }}
-                  />
-                </label>
-                <div className="fd-color-custom-meta">
-                  <strong>Custom brand color</strong>
-                  <input
-                    type="text"
-                    className="fd-color-hex-input"
-                    value={brandHex ? hexDraft : ''}
-                    placeholder="#6366f1"
-                    aria-label="Custom brand hex code"
-                    spellCheck={false}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setHexDraft(val);
-                      const valid = normalizeHex(val);
-                      if (valid) onBrandHexChange?.(valid);
-                    }}
-                  />
-                </div>
+                <span
+                  className="fd-color-live-dot"
+                  style={brandHex ? { background: previewHex } : undefined}
+                  aria-hidden="true"
+                />
+                <input
+                  type="text"
+                  className="fd-color-hex-input"
+                  value={brandHex ? hexDraft : ''}
+                  placeholder="#6366f1"
+                  aria-label="Custom brand hex code"
+                  spellCheck={false}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setHexDraft(val);
+                    const valid = normalizeHex(val);
+                    if (valid) {
+                      setHsv(hexToHsv(valid));
+                      onBrandHexChange?.(valid);
+                    }
+                  }}
+                />
                 {brandHex && (
                   <button
                     type="button"
-                    className="fd-font-remove"
-                    aria-label="Reset brand color to Monochrome"
+                    className="fd-preset-reset"
                     onClick={() => {
                       onBrandHexChange?.(null);
                       setHexDraft('#6366f1');
+                      setHsv(hexToHsv('#6366f1'));
+                      onNotify('Reset to default Monochrome brand');
                     }}
                   >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                      <path d="M18 6 6 18M6 6l12 12" />
-                    </svg>
+                    Monochrome
                   </button>
                 )}
               </div>
 
-              <div className="fd-preset-grid">
+              <div className="fd-preset-grid is-three">
                 {BRAND_PRESETS.map((preset) => {
-                  const isActive =
-                    (preset.hex === null && !brandHex) ||
-                    (preset.hex !== null && normalizeHex(brandHex ?? '') === preset.hex);
+                  const isActive = normalizeHex(brandHex ?? '') === preset.hex;
                   return (
                     <button
                       key={preset.id}
@@ -854,13 +930,14 @@ export function FoundationsBody({
                       className={`fd-preset-btn${isActive ? ' is-active' : ''}`}
                       onClick={() => {
                         onBrandHexChange?.(preset.hex);
-                        if (preset.hex) setHexDraft(preset.hex);
-                        onNotify(`Shifted system theme to ${preset.label}`);
+                        setHexDraft(preset.hex);
+                        setHsv(hexToHsv(preset.hex));
+                        onNotify(`Updated brand color to ${preset.label}`);
                       }}
                     >
                       <span
-                        className={`fd-preset-dot${preset.hex === null ? ' is-mono' : ''}`}
-                        style={preset.hex ? { background: preset.hex } : undefined}
+                        className="fd-preset-dot"
+                        style={{ background: preset.hex }}
                         aria-hidden="true"
                       />
                       <span>{preset.label}</span>

@@ -22,7 +22,7 @@
   --vi-tg-thumb-disabled: #52525b;
 
   --vi-tg-border-strong: #52525b;
-  --vi-tg-border-brand: #fafafa;
+  --vi-tg-border-brand: var(--vi-brand-solid, #fafafa);
   --vi-tg-border-focus: #a1a1aa;
   --vi-tg-border-disabled: #2a2a30;
 
@@ -70,7 +70,7 @@
   --vi-tg-thumb-disabled: #a1a1aa;
 
   --vi-tg-border-strong: #a1a1aa;
-  --vi-tg-border-brand: #0e0e11;
+  --vi-tg-border-brand: var(--vi-brand-solid, #0e0e11);
   --vi-tg-border-focus: #52525b;
   --vi-tg-border-disabled: #e4e4e7;
 }
