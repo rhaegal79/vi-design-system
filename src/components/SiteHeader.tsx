@@ -61,6 +61,7 @@ export interface SiteHeaderProps {
   onSelectSection: (section: SiteSection) => void;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
+  onResetAll?: () => void;
   onOpenFreeAccess: () => void;
   user?: { name: string; email: string } | null;
 }
@@ -70,6 +71,7 @@ export function SiteHeader({
   onSelectSection,
   theme,
   onToggleTheme,
+  onResetAll,
   onOpenFreeAccess,
   user
 }: SiteHeaderProps) {
@@ -588,8 +590,32 @@ export function SiteHeader({
           </ul>
         </nav>
 
-        {/* Right: Theme Toggle + Get Free Access CTA */}
+        {/* Right: Reset + Theme Toggle + Get Free Access CTA */}
         <div className="site-topbar-right">
+          {onResetAll && (
+            <button
+              type="button"
+              className="icon-toggle"
+              onClick={onResetAll}
+              aria-label="Reset all adjustments"
+              title="Reset all adjustments"
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+            </button>
+          )}
           <button
             type="button"
             className="icon-toggle"

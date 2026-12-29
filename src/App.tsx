@@ -155,6 +155,7 @@ export default function App() {
   const [user, setUser] = useState<{ name: string; email: string } | null>(null);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [brandHex, setBrandHex] = useState<string | null>(null);
+  const [resetEpoch, setResetEpoch] = useState<number>(0);
   const [radius, setRadius] = useState<number>(8);
   const [squircle, setSquircle] = useState(false);
 
@@ -232,6 +233,23 @@ export default function App() {
     window.setTimeout(() => setToast((curr) => (curr === msg ? null : curr)), 1600);
   };
 
+  const handleResetAll = () => {
+    setBrandHex(null);
+    setRadius(8);
+    setSquircle(false);
+    setVariant('primary');
+    setSize('md');
+    setIconOnly(false);
+    setLeadingIcon(true);
+    setTrailingIcon(false);
+    setLoading(false);
+    setDisabled(false);
+    setShowHandles(false);
+    setFwTab('react');
+    setResetEpoch((n) => n + 1);
+    notify('Reset all adjustments');
+  };
+
   const copyCode = async () => {
     await navigator.clipboard.writeText(code);
     setCopied(true);
@@ -307,6 +325,7 @@ export default function App() {
         onSelectSection={handleSelectSection}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onResetAll={handleResetAll}
         onOpenFreeAccess={() => setFreeAccessOpen(true)}
         user={user}
       />
@@ -343,12 +362,16 @@ export default function App() {
           />
         ) : (
           <div key="ds-workspace" className="ds-workspace">
-            <DesignSystemSidebar page={docPage} onPageChange={handlePageChange} />
+            <DesignSystemSidebar
+              page={docPage}
+              onPageChange={handlePageChange}
+              onResetAll={handleResetAll}
+            />
             <div className="ds-main">
               <AnimatePresence mode="wait">
                 {docPage === 'colors' || docPage === 'typography' || docPage === 'spacing-radius-grids' ? (
                   <FoundationsBody
-                    key={docPage}
+                    key={`${docPage}-${resetEpoch}`}
                     page={docPage}
                     brandHex={brandHex}
                     onBrandHexChange={setBrandHex}
@@ -356,7 +379,7 @@ export default function App() {
                   />
                 ) : docPage === 'foundation-icons' ? (
                   <motion.div
-                    key="foundation-icons"
+                    key={`foundation-icons-${resetEpoch}`}
                     className="ds-icons-embed"
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0, transition: VI_ENTER }}
@@ -369,31 +392,31 @@ export default function App() {
                     />
                   </motion.div>
                 ) : docPage === 'badges' ? (
-                  <BadgesBody key="badges" onNotify={notify} />
+                  <BadgesBody key={`badges-${resetEpoch}`} onNotify={notify} />
                 ) : docPage === 'button-groups' ? (
-                  <ButtonGroupsBody key="button-groups" onNotify={notify} />
+                  <ButtonGroupsBody key={`button-groups-${resetEpoch}`} onNotify={notify} />
                 ) : docPage === 'inputs' ? (
-                  <InputsBody key="inputs" onNotify={notify} />
+                  <InputsBody key={`inputs-${resetEpoch}`} onNotify={notify} />
                 ) : docPage === 'checkboxes' ? (
-                  <SelectionBody key="checkboxes" onNotify={notify} />
+                  <SelectionBody key={`checkboxes-${resetEpoch}`} onNotify={notify} />
                 ) : docPage === 'toggles' ? (
-                  <TogglesBody key="toggles" onNotify={notify} />
+                  <TogglesBody key={`toggles-${resetEpoch}`} onNotify={notify} />
                 ) : docPage === 'dropdowns' ? (
-                  <DropdownsBody key="dropdowns" onNotify={notify} />
+                  <DropdownsBody key={`dropdowns-${resetEpoch}`} onNotify={notify} />
                 ) : docPage === 'breadcrumbs' ? (
-                  <BreadcrumbsBody key="breadcrumbs" onNotify={notify} />
+                  <BreadcrumbsBody key={`breadcrumbs-${resetEpoch}`} onNotify={notify} />
                 ) : docPage === 'progress-sliders' ? (
-                  <ProgressSlidersBody key="progress-sliders" onNotify={notify} />
+                  <ProgressSlidersBody key={`progress-sliders-${resetEpoch}`} onNotify={notify} />
                 ) : docPage === 'tags-chips' ? (
-                  <TagsChipsBody key="tags-chips" onNotify={notify} />
+                  <TagsChipsBody key={`tags-chips-${resetEpoch}`} onNotify={notify} />
                 ) : docPage === 'tooltips' ? (
-                  <TooltipsBody key="tooltips" onNotify={notify} />
+                  <TooltipsBody key={`tooltips-${resetEpoch}`} onNotify={notify} />
                 ) : docPage === 'avatars' ? (
-                  <AvatarsBody key="avatars" onNotify={notify} />
+                  <AvatarsBody key={`avatars-${resetEpoch}`} onNotify={notify} />
                 ) : docPage === 'scroll-fields' ? (
-                  <ScrollFieldsBody key="scroll-fields" onNotify={notify} />
+                  <ScrollFieldsBody key={`scroll-fields-${resetEpoch}`} onNotify={notify} />
                 ) : docPage === 'snackbars-toasts' ? (
-                  <SnackbarsToastsBody key="snackbars-toasts" onNotify={notify} />
+                  <SnackbarsToastsBody key={`snackbars-toasts-${resetEpoch}`} onNotify={notify} />
                 ) : (
                   <motion.main
                     key="buttons"
