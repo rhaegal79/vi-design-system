@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   ViButton,
@@ -36,6 +36,7 @@ import { TooltipsBody } from './components/TooltipsBody';
 import { AvatarsBody } from './components/AvatarsBody';
 import { ScrollFieldsBody } from './components/ScrollFieldsBody';
 import { SnackbarsToastsBody } from './components/SnackbarsToastsBody';
+import { TablesBody } from './components/TablesBody';
 import {
   HandleCyclePill,
   HandleTogglePill,
@@ -49,7 +50,13 @@ import {
   CodeScrollView
 } from './components/docShared';
 import { buildFrameworkSnippet, type FrameworkTab } from './lib/snippets';
-import { applyBrandTheme } from './lib/brandTheme';
+import {
+  applyViTheme,
+  computeGlowColor,
+  getGlowOpacity,
+  resolveThemeDescriptor,
+  type ViThemeState
+} from './lib/brandTheme';
 
 const FIGMA_BUTTONS_URL =
   'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=159-358';
@@ -111,7 +118,8 @@ const DOC_PAGES = new Set<string>([
   'tooltips',
   'avatars',
   'scroll-fields',
-  'snackbars-toasts'
+  'snackbars-toasts',
+  'tables'
 ]);
 
 const SITE_SECTIONS = new Set<string>([
@@ -154,7 +162,25 @@ export default function App() {
   const [freeAccessOpen, setFreeAccessOpen] = useState(false);
   const [user, setUser] = useState<{ name: string; email: string } | null>(null);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
-  const [brandHex, setBrandHex] = useState<string | null>(null);
+  const [viTheme, setViTheme] = useState<ViThemeState>({ presetId: 'vi-mono', customHex: null });
+  const [themeGlow, setThemeGlow] = useState<{
+    active: boolean;
+    morph: boolean;
+    color: string;
+    peak: number;
+  }>({
+    active: false,
+    morph: false,
+    color: '#d4d4d8',
+    peak: 0.14
+  });
+  const hasMountedThemeRef = useRef(false);
+  const prevThemeRef = useRef<'dark' | 'light'>(theme);
+  const prevViThemeKeyRef = useRef(`${viTheme.presetId}:${viTheme.customHex ?? ''}`);
+  const transitionTimerRef = useRef<number | null>(null);
+  const glowTimerRef = useRef<number | null>(null);
+  const glowCooldownRef = useRef<number | null>(null);
+  const glowVisibleRef = useRef(false);
   const [radius, setRadius] = useState<number>(8);
   const [squircle, setSquircle] = useState(false);
 
@@ -201,11 +227,68 @@ export default function App() {
   };
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    applyBrandTheme(brandHex, theme);
+    const root = document.documentElement;
+    const nextKey = `${viTheme.presetId}:${viTheme.customHex ?? ''}`;
+    if (hasMountedThemeRef.current) {
+      const modeChanged = prevThemeRef.current !== theme;
+      const paletteChanged = prevViThemeKeyRef.current !== nextKey;
+      prevThemeRef.current = theme;
+      prevViThemeKeyRef.current = nextKey;
+
+      if (modeChanged) {
+        // Light ↔ Dark switches stay instant and completely flash-free
+        root.classList.remove('is-theme-transitioning');
+        if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+        if (glowTimerRef.current) window.clearTimeout(glowTimerRef.current);
+        if (glowCooldownRef.current) window.clearTimeout(glowCooldownRef.current);
+        glowVisibleRef.current = false;
+        setThemeGlow((curr) => (curr.active || curr.morph ? { ...curr, active: false, morph: false } : curr));
+      } else if (paletteChanged) {
+        root.classList.add('is-theme-transitioning');
+        if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+        transitionTimerRef.current = window.setTimeout(() => {
+          root.classList.remove('is-theme-transitioning');
+        }, 320);
+
+        const resolved = resolveThemeDescriptor(viTheme);
+        const color = computeGlowColor(resolved.brandHex, theme);
+        const peak = getGlowOpacity(resolved.brandHex, theme);
+        const morph = glowVisibleRef.current;
+
+        glowVisibleRef.current = true;
+        setThemeGlow({ active: true, morph, color, peak });
+
+        if (glowTimerRef.current) window.clearTimeout(glowTimerRef.current);
+        if (glowCooldownRef.current) window.clearTimeout(glowCooldownRef.current);
+
+        glowTimerRef.current = window.setTimeout(() => {
+          setThemeGlow((curr) => ({ ...curr, active: false, morph: true }));
+        }, 950);
+
+        glowCooldownRef.current = window.setTimeout(() => {
+          glowVisibleRef.current = false;
+        }, 2550);
+      }
+    } else {
+      hasMountedThemeRef.current = true;
+      prevThemeRef.current = theme;
+      prevViThemeKeyRef.current = nextKey;
+    }
+
+    root.setAttribute('data-theme', theme);
+    applyViTheme(viTheme, theme);
     const meta = document.querySelector('meta[name="color-scheme"]');
     if (meta) meta.setAttribute('content', theme);
-  }, [theme, brandHex]);
+  }, [theme, viTheme]);
+
+  useEffect(
+    () => () => {
+      if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+      if (glowTimerRef.current) window.clearTimeout(glowTimerRef.current);
+      if (glowCooldownRef.current) window.clearTimeout(glowCooldownRef.current);
+    },
+    []
+  );
 
   const code = useMemo(
     () =>
@@ -350,8 +433,10 @@ export default function App() {
                   <FoundationsBody
                     key={docPage}
                     page={docPage}
-                    brandHex={brandHex}
-                    onBrandHexChange={setBrandHex}
+                    viTheme={viTheme}
+                    onViThemeChange={setViTheme}
+                    mode={theme}
+                    onModeChange={setTheme}
                     onNotify={notify}
                   />
                 ) : docPage === 'foundation-icons' ? (
@@ -370,6 +455,8 @@ export default function App() {
                   </motion.div>
                 ) : docPage === 'badges' ? (
                   <BadgesBody key="badges" onNotify={notify} />
+                ) : docPage === 'tables' ? (
+                  <TablesBody key="tables" onNotify={notify} />
                 ) : docPage === 'button-groups' ? (
                   <ButtonGroupsBody key="button-groups" onNotify={notify} />
                 ) : docPage === 'inputs' ? (
@@ -969,6 +1056,20 @@ export default function App() {
           setUser(null);
           notify('Signed out');
         }}
+      />
+
+      {/* Single Persistent GPU-Composited Ambient Bottom Glow */}
+      <div
+        className="vi-theme-bottom-glow"
+        data-active={themeGlow.active ? 'true' : 'false'}
+        data-morph={themeGlow.morph ? 'true' : 'false'}
+        aria-hidden="true"
+        style={
+          {
+            '--vi-glow-color': themeGlow.color,
+            '--vi-glow-peak': themeGlow.peak
+          } as CSSProperties
+        }
       />
 
       {/* Staggered Toast Notification: Backdrop (0ms) -> Container (+40ms) -> Content (+80ms) */}

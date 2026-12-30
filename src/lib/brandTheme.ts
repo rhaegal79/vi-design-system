@@ -4,10 +4,84 @@ export interface BrandPreset {
   hex: string;
 }
 
+export type ViThemePresetId = 'vi-mono' | 'blaze' | 'acid' | 'imperial' | 'ghost' | 'racing';
+
+export interface ViThemePreset {
+  id: ViThemePresetId;
+  name: string;
+  description: string;
+  defaultMode: 'dark' | 'light';
+  surfacePreview: string;
+  brandHex: string | null;
+  codeLabel: string;
+}
+
+export interface ViThemeState {
+  presetId: ViThemePresetId | 'custom';
+  customHex: string | null;
+}
+
+export const VI_THEMES: ViThemePreset[] = [
+  {
+    id: 'vi-mono',
+    name: 'Vi Mono',
+    description: 'Pure monochrome polarity across obsidian and light neutral surfaces.',
+    defaultMode: 'dark',
+    surfacePreview: '#0a0a0a',
+    brandHex: null,
+    codeLabel: 'Monochrome'
+  },
+  {
+    id: 'blaze',
+    name: 'Blaze',
+    description: 'High-energy vermilion primary calibrated for dark charcoal interfaces.',
+    defaultMode: 'dark',
+    surfacePreview: '#0d0a08',
+    brandHex: '#ff5a1f',
+    codeLabel: '#FF5A1F'
+  },
+  {
+    id: 'acid',
+    name: 'Acid',
+    description: 'Electric volt brand fill paired with deep neutral studio surfaces.',
+    defaultMode: 'dark',
+    surfacePreview: '#161618',
+    brandHex: '#8ffe09',
+    codeLabel: '#8FFE09'
+  },
+  {
+    id: 'imperial',
+    name: 'Imperial',
+    description: 'Vivid scarlet focal color balanced for low-glare dark workspaces.',
+    defaultMode: 'dark',
+    surfacePreview: '#000f08',
+    brandHex: '#ff3b4e',
+    codeLabel: '#FF3B4E'
+  },
+  {
+    id: 'ghost',
+    name: 'Ghost',
+    description: 'Deep cobalt indigo ink set against crisp daylight paper surfaces.',
+    defaultMode: 'light',
+    surfacePreview: '#f7f7ff',
+    brandHex: '#241e7e',
+    codeLabel: '#241E7E'
+  },
+  {
+    id: 'racing',
+    name: 'Racing',
+    description: 'Heritage British racing green tailored for bright editorial layouts.',
+    defaultMode: 'light',
+    surfacePreview: '#f1f1ee',
+    brandHex: '#044732',
+    codeLabel: '#044732'
+  }
+];
+
 export const BRAND_PRESETS: BrandPreset[] = [
-  { id: 'indigo', label: 'Indigo', hex: '#6366f1' },
-  { id: 'blue', label: 'Blue', hex: '#2e90fa' },
-  { id: 'rose', label: 'Rose', hex: '#f43f5e' }
+  { id: 'blaze', label: 'Blaze', hex: '#ff5a1f' },
+  { id: 'ghost', label: 'Ghost', hex: '#241e7e' },
+  { id: 'racing', label: 'Racing', hex: '#044732' }
 ];
 
 export const DEFAULT_BRAND_RAMP: { step: string; hex: string }[] = [
@@ -24,7 +98,7 @@ export const DEFAULT_BRAND_RAMP: { step: string; hex: string }[] = [
   { step: '950', hex: '#09090b' }
 ];
 
-// Only brand & brand-bound component tokens — NEVER neutral surfaces, backgrounds, or borders.
+// Color-only brand & navigation active pill tokens — NEVER neutral page surfaces, radii, or fonts.
 const MANAGED_CSS_VARS = [
   '--vi-bg-brand',
   '--vi-bg-brand-hover',
@@ -38,7 +112,12 @@ const MANAGED_CSS_VARS = [
   '--vi-brand-text',
   '--vi-brand-solid',
   '--vi-brand-on-solid',
-  '--vi-brand-hover'
+  '--vi-brand-hover',
+  '--vi-nav-active-bg',
+  '--vi-nav-active-text',
+  '--vi-accent',
+  '--vi-accent-soft',
+  '--vi-accent-text'
 ];
 
 export interface HsvColor {
@@ -129,13 +208,24 @@ export function mixHex(baseHex: string, tintHex: string, weight: number): string
   return rgbToHex(r1 + (r2 - r1) * w, g1 + (g2 - g1) * w, b1 + (b2 - b1) * w);
 }
 
-export function getContrastInk(hex: string): '#ffffff' | '#0a0a0a' {
+function getRelativeLuminance(hex: string): number {
   const [r, g, b] = hexToRgb(hex).map((c) => {
     const s = c / 255;
     return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
   });
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return luminance > 0.42 ? '#0a0a0a' : '#ffffff';
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function getContrastInk(hex: string): '#ffffff' | '#0a0a0a' {
+  return getRelativeLuminance(hex) > 0.17913 ? '#0a0a0a' : '#ffffff';
+}
+
+export function getContrastRatio(fgHex: string, bgHex: string): number {
+  const l1 = getRelativeLuminance(fgHex);
+  const l2 = getRelativeLuminance(bgHex);
+  const light = Math.max(l1, l2);
+  const dark = Math.min(l1, l2);
+  return (light + 0.05) / (dark + 0.05);
 }
 
 export function generateBrandRamp(hex: string): { step: string; hex: string }[] {
@@ -166,6 +256,8 @@ export interface ShiftedBrandTokens {
   badgeText: string;
   badgeSolid: string;
   badgeOnSolid: string;
+  navBg: string;
+  navText: string;
 }
 
 export function computeThemeTokens(brandHex: string | null): {
@@ -184,7 +276,9 @@ export function computeThemeTokens(brandHex: string | null): {
         badgeBorder: '#e4e4e7',
         badgeText: '#fafafa',
         badgeSolid: '#fafafa',
-        badgeOnSolid: '#0a0a0a'
+        badgeOnSolid: '#0a0a0a',
+        navBg: 'rgba(255, 255, 255, 0.12)',
+        navText: '#ffffff'
       },
       light: {
         brand: '#0a0a0a',
@@ -195,7 +289,9 @@ export function computeThemeTokens(brandHex: string | null): {
         badgeBorder: '#18181b',
         badgeText: '#0e0e11',
         badgeSolid: '#0e0e11',
-        badgeOnSolid: '#ffffff'
+        badgeOnSolid: '#ffffff',
+        navBg: 'rgba(10, 10, 10, 0.08)',
+        navText: '#0a0a0a'
       }
     };
   }
@@ -203,35 +299,102 @@ export function computeThemeTokens(brandHex: string | null): {
   const ramp = generateBrandRamp(hex);
   const onBrand = getContrastInk(hex);
 
+  // Ensure accessible badge & navbar text for BOTH very dark (#241e7e, #044732) and very bright (#8ffe09) brands
+  const darkBadgeSubtle = mixHex('#141418', hex, 0.14);
+  const darkBadgeSoft = mixHex('#141418', hex, 0.22);
+  const darkBadgeBorder = mixHex('#141418', hex, 0.36);
+  const darkBadgeText =
+    getContrastRatio(hex, darkBadgeSoft) >= 4.5 ? hex : ramp[2].hex;
+  const darkNavBg = mixHex('#141418', hex, 0.20);
+  const darkNavText =
+    getContrastRatio(hex, darkNavBg) >= 5.5 ? hex : ramp[2].hex;
+
+  const lightBadgeSubtle = mixHex('#ffffff', hex, 0.08);
+  const lightBadgeSoft = mixHex('#ffffff', hex, 0.14);
+  const lightBadgeBorder = mixHex('#ffffff', hex, 0.28);
+  const lightBadgeText =
+    getContrastRatio(ramp[7].hex, lightBadgeSoft) >= 4.5
+      ? ramp[7].hex
+      : getContrastRatio(ramp[8].hex, lightBadgeSoft) >= 4.5
+        ? ramp[8].hex
+        : ramp[9].hex;
+  const lightNavBg = mixHex('#ffffff', hex, 0.12);
+  const lightNavText =
+    getContrastRatio(hex, lightNavBg) >= 4.5
+      ? hex
+      : getContrastRatio(ramp[7].hex, lightNavBg) >= 4.5
+        ? ramp[7].hex
+        : ramp[8].hex;
+
   return {
     dark: {
       brand: hex,
       brandHover: mixHex(hex, '#ffffff', 0.14),
       onBrand,
-      badgeSubtle: mixHex('#141418', hex, 0.22),
-      badgeSoft: mixHex('#141418', hex, 0.34),
-      badgeBorder: hex,
-      badgeText: ramp[3].hex,
+      badgeSubtle: darkBadgeSubtle,
+      badgeSoft: darkBadgeSoft,
+      badgeBorder: darkBadgeBorder,
+      badgeText: darkBadgeText,
       badgeSolid: hex,
-      badgeOnSolid: onBrand
+      badgeOnSolid: onBrand,
+      navBg: darkNavBg,
+      navText: darkNavText
     },
     light: {
       brand: hex,
       brandHover: mixHex(hex, '#09090b', 0.14),
       onBrand,
-      badgeSubtle: ramp[1].hex,
-      badgeSoft: ramp[2].hex,
-      badgeBorder: hex,
-      badgeText: ramp[7].hex,
+      badgeSubtle: lightBadgeSubtle,
+      badgeSoft: lightBadgeSoft,
+      badgeBorder: lightBadgeBorder,
+      badgeText: lightBadgeText,
       badgeSolid: hex,
-      badgeOnSolid: onBrand
+      badgeOnSolid: onBrand,
+      navBg: lightNavBg,
+      navText: lightNavText
     }
   };
 }
 
-export function applyBrandTheme(brandHex: string | null, mode: 'dark' | 'light'): void {
+export function resolveThemeDescriptor(state: ViThemeState): {
+  id: ViThemePresetId | 'custom';
+  name: string;
+  description: string;
+  defaultMode: 'dark' | 'light';
+  surfacePreview: string;
+  brandHex: string | null;
+  codeLabel: string;
+} {
+  if (state.presetId === 'custom' && state.customHex) {
+    const valid = normalizeHex(state.customHex) ?? '#ff5a1f';
+    return {
+      id: 'custom',
+      name: 'Custom',
+      description: 'Custom brand hue with auto-calibrated hover, soft, and ink tokens.',
+      defaultMode: 'dark',
+      surfacePreview: '#111113',
+      brandHex: valid,
+      codeLabel: valid.toUpperCase()
+    };
+  }
+
+  const preset = VI_THEMES.find((t) => t.id === state.presetId) ?? VI_THEMES[0];
+  return {
+    id: preset.id,
+    name: preset.name,
+    description: preset.description,
+    defaultMode: preset.defaultMode,
+    surfacePreview: preset.surfacePreview,
+    brandHex: preset.brandHex,
+    codeLabel: preset.codeLabel
+  };
+}
+
+export function applyViTheme(state: ViThemeState, mode: 'dark' | 'light'): void {
   const root = document.documentElement;
-  const hex = brandHex ? normalizeHex(brandHex) : null;
+  const resolved = resolveThemeDescriptor(state);
+  const hex = resolved.brandHex ? normalizeHex(resolved.brandHex) : null;
+
   if (!hex) {
     for (const key of MANAGED_CSS_VARS) {
       root.style.removeProperty(key);
@@ -254,4 +417,34 @@ export function applyBrandTheme(brandHex: string | null, mode: 'dark' | 'light')
   root.style.setProperty('--vi-brand-solid', tokens.badgeSolid);
   root.style.setProperty('--vi-brand-on-solid', tokens.badgeOnSolid);
   root.style.setProperty('--vi-brand-hover', tokens.brandHover);
+
+  root.style.setProperty('--vi-nav-active-bg', tokens.navBg);
+  root.style.setProperty('--vi-nav-active-text', tokens.navText);
+}
+
+export function applyBrandTheme(brandHex: string | null, mode: 'dark' | 'light'): void {
+  if (!brandHex) {
+    applyViTheme({ presetId: 'vi-mono', customHex: null }, mode);
+    return;
+  }
+  applyViTheme({ presetId: 'custom', customHex: brandHex }, mode);
+}
+
+export function computeGlowColor(brandHex: string | null, mode: 'dark' | 'light'): string {
+  const valid = brandHex ? normalizeHex(brandHex) : null;
+  if (!valid) {
+    return mode === 'dark' ? '#d4d4d8' : '#525866';
+  }
+  const { h, s, v } = hexToHsv(valid);
+  if (mode === 'dark') {
+    return hsvToHex(h, Math.min(92, s), Math.max(72, v));
+  }
+  return hsvToHex(h, Math.min(94, Math.max(72, s)), Math.max(66, Math.min(86, v)));
+}
+
+export function getGlowOpacity(brandHex: string | null, mode: 'dark' | 'light'): number {
+  if (mode === 'dark') {
+    return brandHex ? 0.26 : 0.14;
+  }
+  return brandHex ? 0.44 : 0.28;
 }

@@ -153,32 +153,26 @@ export function SitePageView({
   if (section === 'features') {
     const featureCards = [
       {
-        meta: 'Interaction',
         title: 'Direct-Manipulation Handles',
         desc: 'Drag live corner radius, size, and icon slot handles directly on every studio stage to inspect exact geometry before exporting.'
       },
       {
-        meta: 'Geometry',
         title: 'Nested Radius & Squircles',
         desc: 'Full 0..48 and pill scale enforcing Outer = Inner + Padding across nested containers, with optional squircle corner smoothing.'
       },
       {
-        meta: 'Engineering',
         title: '6-Framework Live Export',
         desc: 'Every interactive tweak updates React JSX, Vue 3 SFC, Angular, Tailwind, HTML/CSS, and Framer snippets in real time.'
       },
       {
-        meta: 'Iconography',
         title: '2,719 Precision Vector Assets',
         desc: '1,495 live-stroke UI icons across 21 categories plus 1,224 file type, social, AI, app, payment, flag, and cursor variants.'
       },
       {
-        meta: 'Motion',
         title: '220ms / 140ms Staggered Motion',
         desc: 'Asymmetrical enter and exit curves staggered across backdrop (0ms), container (40ms), and content (80ms) layers.'
       },
       {
-        meta: 'Figma Parity',
         title: '1-Click Figma Plugin Sync',
         desc: 'Pull the full icon library and design token bindings directly into Figma Desktop without leaving your canvas.'
       }
@@ -205,7 +199,6 @@ export function SitePageView({
         <motion.section className="site-bento-grid" variants={PAGE_CONTAINER}>
           {featureCards.map((item) => (
             <div key={item.title} className="site-card">
-              <span className="site-card-meta">{item.meta}</span>
               <h3>{item.title}</h3>
               <p>{item.desc}</p>
             </div>
@@ -255,17 +248,14 @@ export function SitePageView({
 
         <motion.section className="site-bento-grid" variants={PAGE_CONTAINER} style={{ marginBottom: 40 }}>
           <div className="site-card">
-            <span className="site-card-meta">Geometry</span>
             <h3>Outer = Inner + Padding</h3>
             <p>Matching nested border radii removes awkward corner pinching on cards, docks, modals, and buttons across every breakpoint.</p>
           </div>
           <div className="site-card">
-            <span className="site-card-meta">Iconography</span>
             <h3>Live Stroke &amp; Mask Cutouts</h3>
             <p>Stroke icons scale cleanly from 1.0px to 2.0px, while filled states render solid silhouettes with SVG mask cutouts so inner details stay razor-sharp.</p>
           </div>
           <div className="site-card">
-            <span className="site-card-meta">Motion</span>
             <h3>220ms Enter / 140ms Exit</h3>
             <p>Fast asymmetrical timing with a 40ms backdrop → container → content stagger gives overlays crisp responsiveness without visual drag.</p>
           </div>
@@ -317,8 +307,7 @@ export function SitePageView({
       <motion.section className="site-card site-prompt-card" variants={PAGE_CONTAINER} style={{ marginTop: 14 }}>
         <div className="site-card-head">
           <div>
-            <span className="site-card-meta">Direct Collaboration</span>
-            <h3 style={{ marginTop: 4 }}>hello@itsarsham.com</h3>
+            <h3>hello@itsarsham.com</h3>
           </div>
           <button type="button" className="site-inline-btn" onClick={copyEmail}>
             Copy email

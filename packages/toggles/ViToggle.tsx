@@ -19,9 +19,9 @@ export interface ViToggleProps {
 }
 
 const THUMB_TRAVEL: Record<ToggleSize, number> = {
-  sm: 14, // filled & minimal: 40 - 4 - 22 = 14
-  md: 18, // filled & minimal: 48 - 4 - 26 = 18
-  lg: 22, // filled & minimal: 58 - 4 - 32 = 22
+  sm: 14, // filled & minimal: 42 - 6 - 22 = 14
+  md: 18, // filled & minimal: 50 - 6 - 26 = 18
+  lg: 22, // filled & minimal: 58 - 6 - 30 = 22
 };
 
 export function ViToggle({

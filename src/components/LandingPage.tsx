@@ -64,14 +64,12 @@ const FEATURED_SOCIAL_SLUGS = [
 
 const PRODUCT_PILLARS: {
   id: SiteSection;
-  eyebrow: string;
   title: string;
   description: string;
   cta: string;
 }[] = [
   {
     id: 'developers',
-    eyebrow: 'Engineering',
     title: 'Vi for Developers',
     description:
       'Copy production-ready React, Vue 3, Angular, Tailwind, HTML/CSS, and Framer snippets directly from every interactive studio.',
@@ -79,7 +77,6 @@ const PRODUCT_PILLARS: {
   },
   {
     id: 'vibe-coders',
-    eyebrow: 'AI Workflows',
     title: 'Vi for Vibe Coders',
     description:
       'Hand Cursor, Claude, or Gemini our strict monochrome token, radius, and motion ruleset so generated interfaces ship right the first time.',
@@ -87,7 +84,6 @@ const PRODUCT_PILLARS: {
   },
   {
     id: 'designers',
-    eyebrow: 'Figma Library',
     title: 'Vi for Designers',
     description:
       'Tokenized Light & Dark variables, Satoshi typography scale, iOS grid guides, nested radius docs, and 2,719 custom vector components.',
@@ -95,7 +91,6 @@ const PRODUCT_PILLARS: {
   },
   {
     id: 'icons',
-    eyebrow: 'Vector Assets',
     title: 'Vi Icon Pack',
     description:
       '1,495 live-stroke & masked-fill UI icons across 21 categories plus 1,224 file type, social, AI, app, payment, flag, and cursor variants.',
@@ -117,7 +112,8 @@ const COMPONENT_STUDIOS: { id: DocPage; label: string; meta: string }[] = [
   { id: 'tooltips', label: 'Tooltips', meta: 'Compact & rich' },
   { id: 'avatars', label: 'Avatars', meta: 'Status & actions' },
   { id: 'scroll-fields', label: 'Scroll Fields', meta: 'Custom scrollbars' },
-  { id: 'snackbars-toasts', label: 'Snackbars & Toasts', meta: 'Feedback & actions' }
+  { id: 'snackbars-toasts', label: 'Snackbars & Toasts', meta: 'Feedback & actions' },
+  { id: 'tables', label: 'Tables', meta: 'Compound · Responsive' }
 ];
 
 export interface LandingPageProps {
@@ -268,7 +264,6 @@ export function LandingPage({
         <article className="landing-panel">
           <div className="landing-panel-head">
             <div>
-              <span className="landing-panel-meta">Component Studio</span>
               <h2 className="landing-panel-title">Live corner &amp; style physics</h2>
             </div>
             <button
@@ -342,7 +337,6 @@ export function LandingPage({
         <article className="landing-panel">
           <div className="landing-panel-head">
             <div>
-              <span className="landing-panel-meta">Vi Icon Pack</span>
               <h2 className="landing-panel-title">Precision vector library</h2>
             </div>
             <button
@@ -431,7 +425,6 @@ export function LandingPage({
       {/* 3. Product Pillars */}
       <motion.section className="landing-section landing-reveal" variants={HERO_CONTENT}>
         <div className="landing-section-head">
-          <span className="landing-panel-meta">Ecosystem</span>
           <h2 className="landing-section-title">Built for how you actually ship</h2>
         </div>
 
@@ -443,7 +436,6 @@ export function LandingPage({
               className="landing-pillar-card"
               onClick={() => onNavigate(item.id)}
             >
-              <span className="landing-panel-meta">{item.eyebrow}</span>
               <h3>{item.title}</h3>
               <p>{item.description}</p>
               <span className="landing-pillar-cta">{item.cta} →</span>
@@ -455,7 +447,6 @@ export function LandingPage({
       {/* 4. All 13 Component Studios */}
       <section className="landing-section landing-reveal">
         <div className="landing-section-head">
-          <span className="landing-panel-meta">14 Interactive Studios</span>
           <h2 className="landing-section-title">Jump directly to any component</h2>
         </div>
 
@@ -478,7 +469,6 @@ export function LandingPage({
       <section className="landing-section landing-reveal">
         <div className="landing-principles-grid">
           <div className="landing-principle-card">
-            <span className="landing-panel-meta">Geometry</span>
             <h3>Outer = Inner + Padding</h3>
             <p>
               Consistent nested radii across cards, docks, modals, and buttons with optional
@@ -486,7 +476,6 @@ export function LandingPage({
             </p>
           </div>
           <div className="landing-principle-card">
-            <span className="landing-panel-meta">Motion</span>
             <h3>220ms Enter / 140ms Exit</h3>
             <p>
               Fast asymmetrical transitions staggered from backdrop to container to content so
@@ -494,7 +483,6 @@ export function LandingPage({
             </p>
           </div>
           <div className="landing-principle-card">
-            <span className="landing-panel-meta">Parity</span>
             <h3>1:1 Figma &amp; Plugin Sync</h3>
             <p>
               Variables, iconography, and component anatomy match our bundled Figma plugin — pull

@@ -8,130 +8,130 @@
   --vi-dur-exit: 140ms;
 }
 
-/* ---------- Tone tokens (Dark Mode default) ---------- */
+/* ---------- Tone tokens (Dark Mode — calm, delicate, low-glare) ---------- */
 .vi-tone--neutral {
-  --b-subtle: #24242b;
-  --b-soft: #2c2c35;
-  --b-border: #3a3a44;
+  --b-subtle: #1b1b21;
+  --b-soft: #23232b;
+  --b-border: #2e2e38;
   --b-text: #d4d4d8;
   --b-icon: #a1a1aa;
   --b-solid: #3f3f46;
   --b-on-solid: #ffffff;
 }
 .vi-tone--brand {
-  --b-subtle: var(--vi-brand-subtle, #26262f);
-  --b-soft: var(--vi-brand-soft, #30303a);
-  --b-border: var(--vi-brand-border, #e4e4e7);
-  --b-text: var(--vi-brand-text, #fafafa);
-  --b-icon: var(--vi-brand-text, #fafafa);
+  --b-subtle: var(--vi-brand-subtle, #1f1f26);
+  --b-soft: var(--vi-brand-soft, #272730);
+  --b-border: var(--vi-brand-border, #383845);
+  --b-text: var(--vi-brand-text, #f4f4f5);
+  --b-icon: var(--vi-brand-text, #f4f4f5);
   --b-solid: var(--vi-brand-solid, #fafafa);
   --b-on-solid: var(--vi-brand-on-solid, #0a0a0a);
 }
 .vi-tone--success {
-  --b-subtle: #0e2e1f;
-  --b-soft: #103b27;
-  --b-border: #17b26a;
-  --b-text: #47cd89;
-  --b-icon: #47cd89;
-  --b-solid: #079455;
+  --b-subtle: #0b2218;
+  --b-soft: #0f2c1f;
+  --b-border: #174b33;
+  --b-text: #4ade80;
+  --b-icon: #4ade80;
+  --b-solid: #15803d;
   --b-on-solid: #ffffff;
 }
 .vi-tone--warning {
-  --b-subtle: #332209;
-  --b-soft: #422b09;
-  --b-border: #f79009;
-  --b-text: #fdb022;
-  --b-icon: #fdb022;
-  --b-solid: #dc6803;
+  --b-subtle: #241908;
+  --b-soft: #2e200a;
+  --b-border: #593b0f;
+  --b-text: #fbbf24;
+  --b-icon: #fbbf24;
+  --b-solid: #b45309;
   --b-on-solid: #ffffff;
 }
 .vi-tone--error {
-  --b-subtle: #361513;
-  --b-soft: #461916;
-  --b-border: #f04438;
-  --b-text: #f97066;
-  --b-icon: #f97066;
-  --b-solid: #d92d20;
+  --b-subtle: #281010;
+  --b-soft: #331414;
+  --b-border: #5c1e1e;
+  --b-text: #f87171;
+  --b-icon: #f87171;
+  --b-solid: #b91c1c;
   --b-on-solid: #ffffff;
 }
 .vi-tone--info {
-  --b-subtle: #0f2744;
-  --b-soft: #13345c;
-  --b-border: #2e90fa;
-  --b-text: #53b1fd;
-  --b-icon: #53b1fd;
-  --b-solid: #1570ef;
+  --b-subtle: #0c1d35;
+  --b-soft: #102644;
+  --b-border: #1c3f6e;
+  --b-text: #60a5fa;
+  --b-icon: #60a5fa;
+  --b-solid: #1d4ed8;
   --b-on-solid: #ffffff;
 }
 .vi-tone--disabled {
-  --b-subtle: #1c1c21;
-  --b-soft: #23232a;
-  --b-border: #2e2e36;
+  --b-subtle: #18181d;
+  --b-soft: #1f1f26;
+  --b-border: #2a2a33;
   --b-text: #52525b;
   --b-icon: #3f3f46;
   --b-solid: #18181b;
   --b-on-solid: #52525b;
 }
 
-/* ---------- Tone tokens (Light Mode, high-contrast 100/200-step tints) ---------- */
+/* ---------- Tone tokens (Light Mode — airy 50-step fills, 200-step hairlines) ---------- */
 [data-theme='light'] .vi-tone--neutral {
-  --b-subtle: #e4e4ec;
-  --b-soft: #d8d8e4;
-  --b-border: #c8c8d4;
-  --b-text: #27272a;
-  --b-icon: #52525b;
-  --b-solid: #52525b;
+  --b-subtle: #f5f5f7;
+  --b-soft: #eeeef2;
+  --b-border: #e4e4e7;
+  --b-text: #3f3f46;
+  --b-icon: #71717a;
+  --b-solid: #27272a;
   --b-on-solid: #ffffff;
 }
 [data-theme='light'] .vi-tone--brand {
-  --b-subtle: var(--vi-brand-subtle, #dcdce6);
-  --b-soft: var(--vi-brand-soft, #d0d0de);
-  --b-border: var(--vi-brand-border, #18181b);
-  --b-text: var(--vi-brand-text, #0e0e11);
-  --b-icon: var(--vi-brand-text, #0e0e11);
+  --b-subtle: var(--vi-brand-subtle, #f4f4f6);
+  --b-soft: var(--vi-brand-soft, #ebebf0);
+  --b-border: var(--vi-brand-border, #d8d8e0);
+  --b-text: var(--vi-brand-text, #18181b);
+  --b-icon: var(--vi-brand-text, #18181b);
   --b-solid: var(--vi-brand-solid, #0e0e11);
   --b-on-solid: var(--vi-brand-on-solid, #ffffff);
 }
 [data-theme='light'] .vi-tone--success {
-  --b-subtle: #d1fadf;
-  --b-soft: #abefc6;
-  --b-border: #17b26a;
-  --b-text: #055b38;
-  --b-icon: #079455;
-  --b-solid: #079455;
+  --b-subtle: #ecfdf5;
+  --b-soft: #dcfce7;
+  --b-border: #bbf7d0;
+  --b-text: #15803d;
+  --b-icon: #16a34a;
+  --b-solid: #15803d;
   --b-on-solid: #ffffff;
 }
 [data-theme='light'] .vi-tone--warning {
-  --b-subtle: #fef0c7;
-  --b-soft: #fedf89;
-  --b-border: #f79009;
-  --b-text: #93370d;
-  --b-icon: #dc6803;
-  --b-solid: #dc6803;
+  --b-subtle: #fffbeb;
+  --b-soft: #fef3c7;
+  --b-border: #fde68a;
+  --b-text: #b45309;
+  --b-icon: #d97706;
+  --b-solid: #b45309;
   --b-on-solid: #ffffff;
 }
 [data-theme='light'] .vi-tone--error {
-  --b-subtle: #fee4e2;
-  --b-soft: #fecdca;
-  --b-border: #f04438;
-  --b-text: #912018;
-  --b-icon: #d92d20;
-  --b-solid: #d92d20;
+  --b-subtle: #fef2f2;
+  --b-soft: #fee2e2;
+  --b-border: #fecaca;
+  --b-text: #b91c1c;
+  --b-icon: #dc2626;
+  --b-solid: #b91c1c;
   --b-on-solid: #ffffff;
 }
 [data-theme='light'] .vi-tone--info {
-  --b-subtle: #d1e9ff;
-  --b-soft: #b2ddff;
-  --b-border: #2e90fa;
-  --b-text: #1849a9;
-  --b-icon: #1570ef;
-  --b-solid: #1570ef;
+  --b-subtle: #eff6ff;
+  --b-soft: #dbeafe;
+  --b-border: #bfdbfe;
+  --b-text: #1d4ed8;
+  --b-icon: #2563eb;
+  --b-solid: #1d4ed8;
   --b-on-solid: #ffffff;
 }
 [data-theme='light'] .vi-tone--disabled {
-  --b-subtle: #e6e6ee;
-  --b-soft: #e0e0ea;
-  --b-border: #d4d4de;
+  --b-subtle: #f4f4f6;
+  --b-soft: #ebebf0;
+  --b-border: #e4e4e7;
   --b-text: #8a8a96;
   --b-icon: #a1a1aa;
   --b-solid: #f4f4f5;
@@ -149,11 +149,9 @@
   justify-content: center;
   box-sizing: border-box;
   font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.005em;
-  line-height: 1;
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
+  line-height: 1.2;
   white-space: nowrap;
   border: 1px solid transparent;
   border-radius: var(--vi-badge-radius);
@@ -172,9 +170,9 @@
 }
 
 /* Sizes (2:1 H:V Padding Ratio Law, min 4px vertical, synced with Figma badge) */
-.vi-badge--sm { padding: var(--space-4, 4px) var(--space-8, 8px); font-size: 12px; line-height: 18px; gap: var(--space-4, 4px); }
-.vi-badge--md { padding: var(--space-6, 6px) var(--space-12, 12px); font-size: 12px; line-height: 18px; gap: var(--space-6, 6px); }
-.vi-badge--lg { padding: var(--space-8, 8px) var(--space-16, 16px); font-size: 14px; line-height: 20px; gap: var(--space-6, 6px); }
+.vi-badge--sm { padding: var(--space-4, 4px) var(--space-8, 8px); font-size: 11.5px; line-height: 14px; gap: var(--space-4, 4px); }
+.vi-badge--md { padding: var(--space-6, 6px) var(--space-12, 12px); font-size: 12px; line-height: 14px; gap: 5px; }
+.vi-badge--lg { padding: var(--space-8, 8px) var(--space-16, 16px); font-size: 13px; line-height: 16px; gap: var(--space-6, 6px); }
 
 /* Styles */
 .vi-badge--subtle { background: var(--b-subtle); border-color: var(--b-border); }

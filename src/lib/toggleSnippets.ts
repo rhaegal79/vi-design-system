@@ -106,8 +106,9 @@ export class ToggleExampleComponent {
   }
 
   if (tab === 'tailwind') {
-    const trackSize = o.size === 'sm' ? 'w-10 h-[18px]' : o.size === 'lg' ? 'w-[58px] h-[26px]' : 'w-12 h-[22px]';
-    const thumbSize = o.size === 'sm' ? 'w-[22px] h-3.5' : o.size === 'lg' ? 'w-8 h-[22px]' : 'w-[26px] h-[18px]';
+    const trackSize = o.size === 'sm' ? 'w-[42px] h-5' : o.size === 'lg' ? 'w-[58px] h-[26px]' : 'w-[50px] h-6';
+    const thumbSize = o.size === 'sm' ? 'w-[22px] h-3.5' : o.size === 'lg' ? 'w-[30px] h-5' : 'w-[26px] h-[18px]';
+    const padCls = 'p-[3px]';
     const radiusCls = o.radius === 9999 ? 'rounded-full' : o.radius === 0 ? 'rounded-none' : o.radius === 12 ? 'rounded-[12px]' : 'rounded-[8px]';
     const trackCls = isMinimal
       ? o.checked
@@ -130,7 +131,7 @@ export class ToggleExampleComponent {
   aria-checked="${o.checked}"
   aria-label="Enable notifications"
   ${o.disabled ? 'disabled' : ''}
-  class="inline-flex ${trackSize} p-0.5 ${radiusCls} items-center transition-colors duration-[220ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] ${trackCls} ${o.disabled ? 'cursor-not-allowed opacity-65' : 'cursor-pointer'}"
+  class="inline-flex ${trackSize} ${padCls} ${radiusCls} items-center transition-colors duration-[220ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] ${trackCls} ${o.disabled ? 'cursor-not-allowed opacity-65' : 'cursor-pointer'}"
 >
   <span
     aria-hidden="true"

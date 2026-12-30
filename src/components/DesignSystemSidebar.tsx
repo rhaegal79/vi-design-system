@@ -17,7 +17,7 @@ export interface DsNavItem {
 }
 
 export interface DsNavGroup {
-  id: 'foundations' | 'base-components';
+  id: 'foundations' | 'base-components' | 'compound-components';
   label: string;
   figmaNodeId: string;
   defaultExpanded: boolean;
@@ -166,6 +166,21 @@ export const DS_NAV_TREE: DsNavGroup[] = [
         keywords: ['notification', 'alert', 'feedback', 'banner', 'toast']
       }
     ]
+  },
+  {
+    id: 'compound-components',
+    label: 'Compound Components',
+    figmaNodeId: '0-1',
+    defaultExpanded: false,
+    items: [
+      {
+        id: 'tables',
+        label: 'Tables',
+        figmaNodeId: '0-1',
+        githubUrl: `${GITHUB_DS_BASE}/tree/main/packages/tables`,
+        keywords: ['data', 'grid', 'rows', 'cells', 'filter', 'sort', 'pagination', 'responsive']
+      }
+    ]
   }
 ];
 
@@ -200,6 +215,14 @@ function GroupIcon({ id }: { id: DsNavGroup['id'] }) {
         <path d="M12 3 3 8l9 5 9-5-9-5Z" />
         <path d="m3 12 9 5 9-5" />
         <path d="m3 16 9 5 9-5" />
+      </svg>
+    );
+  }
+  if (id === 'compound-components') {
+    return (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="3" />
+        <path d="M3 10h18M9 10v10" />
       </svg>
     );
   }

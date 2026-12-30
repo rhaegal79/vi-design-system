@@ -1,19 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { VI_DURATION_EXIT, VI_EASE, VI_ENTER, createViLayerVariants } from '../../packages/motion';
-import { ViSlider } from '../../packages/progress-sliders';
+import { ViBadge } from '../../packages/badges';
+import { ViProgress, ViSlider } from '../../packages/progress-sliders';
 import { ViButton } from '../../packages/react/ViButton';
 import { ViCheckbox } from '../../packages/selection';
+import { ViChip } from '../../packages/tags-chips';
+import { ViToggle } from '../../packages/toggles';
 import { SegmentedControl } from './SegmentedControl';
 import { FigmaLibraryButton, RADIUS_STEPS } from './docShared';
 import {
-  BRAND_PRESETS,
+  VI_THEMES,
   computeThemeTokens,
   generateBrandRamp,
+  getContrastRatio,
   hexToHsv,
   hsvToHex,
   normalizeHex,
-  type HsvColor
+  resolveThemeDescriptor,
+  type HsvColor,
+  type ViThemeState
 } from '../lib/brandTheme';
 
 const PAGE_BACKDROP = createViLayerVariants('backdrop', { y: 4 });
@@ -25,7 +31,7 @@ const TAB_PANEL_MOTION = {
 } as const;
 
 const COLOR_TAB_OPTIONS: { value: 'brand' | 'semantic' | 'primitives'; label: string }[] = [
-  { value: 'brand', label: 'Brand' },
+  { value: 'brand', label: 'Themes' },
   { value: 'semantic', label: 'Semantic' },
   { value: 'primitives', label: 'Primitives' }
 ];
@@ -135,10 +141,10 @@ const SEMANTIC_GROUPS: SemanticGroup[] = [
     shortLabel: 'Surfaces',
     summary: 'Layered canvases, panels, nested stages, and segmented tracks.',
     tokens: [
-      { name: 'bg/primary', light: '#ffffff', dark: '#0a0a0a', note: 'Main canvas background' },
-      { name: 'bg/secondary', light: '#f5f5f7', dark: '#111111', note: 'Panels, cards & elevated bars' },
-      { name: 'bg/tertiary', light: '#ededf0', dark: '#171717', note: 'Nested stages & hover fills' },
-      { name: 'bg/quaternary', light: '#e4e4e7', dark: '#1f1f22', note: 'Segmented tracks & subtle chips' }
+      { name: 'bg/primary', light: '#ffffff', dark: '#09090b', note: 'Main canvas background' },
+      { name: 'bg/secondary', light: '#f5f5f7', dark: '#18181d', note: 'Panels, cards & elevated bars' },
+      { name: 'bg/tertiary', light: '#ededf0', dark: '#0e0e12', note: 'Nested stages & recessed wells' },
+      { name: 'bg/quaternary', light: '#e4e4e7', dark: '#222229', note: 'Segmented tracks & hover fills' }
     ]
   },
   {
@@ -171,10 +177,10 @@ const SEMANTIC_GROUPS: SemanticGroup[] = [
     summary: 'Brand monochrome action fill plus high-contrast soft & border status roles.',
     tokens: [
       { name: 'bg/brand', light: '#0a0a0a', dark: '#ffffff', note: 'Primary brand action surface' },
-      { name: 'bg/success-soft', light: '#abefc6', dark: '#074d31', note: 'Soft success badge & status fill' },
-      { name: 'bg/warning-soft', light: '#fedf89', dark: '#7a2e0e', note: 'Soft warning badge & status fill' },
-      { name: 'bg/danger-soft', light: '#fecdca', dark: '#7a271a', note: 'Soft danger badge & status fill' },
-      { name: 'bg/info-soft', light: '#b2ddff', dark: '#194185', note: 'Soft info badge & status fill' },
+      { name: 'bg/success-soft', light: '#dcfce7', dark: '#0f2c1f', note: 'Soft success badge & status fill' },
+      { name: 'bg/warning-soft', light: '#fef3c7', dark: '#2e200a', note: 'Soft warning badge & status fill' },
+      { name: 'bg/danger-soft', light: '#fee2e2', dark: '#331414', note: 'Soft danger badge & status fill' },
+      { name: 'bg/info-soft', light: '#dbeafe', dark: '#102644', note: 'Soft info badge & status fill' },
       { name: 'border/success', light: '#12b76a', dark: '#32d583', note: 'Positive status & verification' },
       { name: 'border/warning', light: '#f79009', dark: '#fdb022', note: 'Caution & pending states' },
       { name: 'border/danger', light: '#f04438', dark: '#f97066', note: 'Destructive & error feedback' },
@@ -634,32 +640,47 @@ export type FoundationPageId = 'colors' | 'typography' | 'spacing-radius-grids';
 
 export interface FoundationsBodyProps {
   page: FoundationPageId;
-  brandHex?: string | null;
-  onBrandHexChange?: (hex: string | null) => void;
+  viTheme?: ViThemeState;
+  onViThemeChange?: (next: ViThemeState) => void;
+  mode?: 'dark' | 'light';
+  onModeChange?: (next: 'dark' | 'light') => void;
   onNotify: (msg: string) => void;
 }
 
 export function FoundationsBody({
   page,
-  brandHex = null,
-  onBrandHexChange,
+  viTheme = { presetId: 'vi-mono', customHex: null },
+  onViThemeChange,
+  mode = 'dark',
+  onModeChange,
   onNotify
 }: FoundationsBodyProps) {
   // Colors state
   const [colorTab, setColorTab] = useState<'brand' | 'semantic' | 'primitives'>('brand');
   const [semanticFilter, setSemanticFilter] = useState<'all' | SemanticGroupId>('surfaces');
   const [primitiveCategory, setPrimitiveCategory] = useState<'all' | PrimitiveCategory>('all');
-  const [hexDraft, setHexDraft] = useState<string>(brandHex ?? '#6366f1');
-  const [hsv, setHsv] = useState<HsvColor>(() => hexToHsv(brandHex ?? '#6366f1'));
+  const [demoChip, setDemoChip] = useState<boolean>(true);
+  const [demoCheck, setDemoCheck] = useState<boolean>(true);
+  const [demoToggle, setDemoToggle] = useState<boolean>(true);
+
+  const resolvedTheme = resolveThemeDescriptor(viTheme);
+  const brandHex = resolvedTheme.brandHex;
+  const [hexDraft, setHexDraft] = useState<string>(viTheme.customHex ?? brandHex ?? '#6366f1');
+  const [hsv, setHsv] = useState<HsvColor>(() => hexToHsv(viTheme.customHex ?? brandHex ?? '#6366f1'));
   const paletteRef = useRef<HTMLDivElement | null>(null);
   const hueRef = useRef<HTMLDivElement | null>(null);
   const colorDialogRef = useRef<HTMLDialogElement | null>(null);
   const pickingRef = useRef(false);
 
   const openColorPickerModal = () => {
-    const seed = brandHex ? normalizeHex(brandHex) ?? '#6366f1' : '#6366f1';
+    const seed = viTheme.customHex
+      ? normalizeHex(viTheme.customHex) ?? '#6366f1'
+      : brandHex
+        ? normalizeHex(brandHex) ?? '#6366f1'
+        : '#6366f1';
     setHexDraft(seed);
     setHsv(hexToHsv(seed));
+    onViThemeChange?.({ presetId: 'custom', customHex: seed });
     colorDialogRef.current?.showModal();
   };
 
@@ -678,7 +699,7 @@ export function FoundationsBody({
     setHsv(next);
     const hex = hsvToHex(next.h, next.s, next.v);
     setHexDraft(hex);
-    onBrandHexChange?.(hex);
+    onViThemeChange?.({ presetId: 'custom', customHex: hex });
   };
 
   const updatePaletteFromPoint = (clientX: number, clientY: number) => {
@@ -765,13 +786,13 @@ export function FoundationsBody({
 
   if (page === 'colors') {
     const shifted = computeThemeTokens(brandHex);
+    const liveTokens = mode === 'light' ? shifted.light : shifted.dark;
     const liveBrandRamp = generateBrandRamp(brandHex ?? '');
-    const activePreset = brandHex
-      ? BRAND_PRESETS.find((p) => normalizeHex(brandHex) === p.hex)
-      : null;
-    const activePresetName = !brandHex ? 'Monochrome' : activePreset ? activePreset.label : 'Custom';
-    const previewHex = brandHex ? normalizeHex(brandHex) ?? '#6366f1' : '#0a0a0a';
+    const previewHex = brandHex ? normalizeHex(brandHex) ?? '#ff5a1f' : mode === 'light' ? '#0e0e11' : '#fafafa';
     const hueBaseHex = hsvToHex(hsv.h, 100, 100);
+    const solidContrast = getContrastRatio(liveTokens.onBrand, liveTokens.brand);
+    const solidTier = solidContrast >= 7 ? 'AAA' : solidContrast >= 4.5 ? 'AA' : 'AA Lg';
+    const surfaceHex = mode === 'light' ? '#f1f1f5' : '#09090b';
 
     const dynamicSemanticGroups: SemanticGroup[] = SEMANTIC_GROUPS.map((g) => {
       if (g.id === 'tones') {
@@ -800,19 +821,27 @@ export function FoundationsBody({
         ? dynamicRamps
         : dynamicRamps.filter((r) => r.category === primitiveCategory);
 
-    const hasColorChanges = Boolean(brandHex) || semanticFilter !== 'surfaces' || primitiveCategory !== 'all';
+    const hasColorChanges =
+      viTheme.presetId !== 'vi-mono' || mode !== 'dark' || semanticFilter !== 'surfaces' || primitiveCategory !== 'all';
     const resetColorAdjustments = () => {
-      onBrandHexChange?.(null);
-      setHexDraft('#6366f1');
-      setHsv(hexToHsv('#6366f1'));
+      onViThemeChange?.({ presetId: 'vi-mono', customHex: null });
+      onModeChange?.('dark');
+      setHexDraft('#ff5a1f');
+      setHsv(hexToHsv('#ff5a1f'));
       setSemanticFilter('surfaces');
       setPrimitiveCategory('all');
-      onNotify('Reset color adjustments');
     };
 
     const semanticFilterOptions: { value: 'all' | SemanticGroupId; label: string }[] = [
       { value: 'all', label: 'All' },
       ...SEMANTIC_GROUPS.map((g) => ({ value: g.id, label: g.shortLabel }))
+    ];
+
+    const roleRows = [
+      { label: 'Brand', token: 'bg/brand', hex: liveTokens.brand },
+      { label: 'Hover', token: 'bg/brand-hover', hex: liveTokens.brandHover },
+      { label: 'Soft', token: 'bg/brand-soft', hex: liveTokens.badgeSoft },
+      { label: 'Surface', token: 'bg/primary', hex: surfaceHex }
     ];
 
     return (
@@ -827,9 +856,9 @@ export function FoundationsBody({
 
         {colorTab === 'brand' ? (
           <TokenGrammarBar
-            domain="bg"
+            domain="theme"
             role="brand"
-            example="bg/brand · var(--bg-brand)"
+            example="bg/brand · var(--vi-bg-brand)"
           />
         ) : colorTab === 'semantic' ? (
           <TokenGrammarBar
@@ -857,119 +886,244 @@ export function FoundationsBody({
               value={colorTab}
               onChange={setColorTab}
             />
-            <ViButton
-              variant="secondary"
-              size="sm"
-              disabled={!hasColorChanges}
-              leadingIcon={<ResetGlyph />}
-              onClick={resetColorAdjustments}
-            >
-              Reset adjustments
-            </ViButton>
+            <div className="fd-unified-head-actions">
+              <ViButton
+                variant="outline"
+                size="sm"
+                leadingIcon={
+                  mode === 'dark' ? (
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="4" />
+                      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                    </svg>
+                  ) : (
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+                    </svg>
+                  )
+                }
+                onClick={() => {
+                  const next = mode === 'dark' ? 'light' : 'dark';
+                  onModeChange?.(next);
+                }}
+              >
+                {mode === 'dark' ? 'Light' : 'Dark'}
+              </ViButton>
+              <ViButton
+                variant="outline"
+                size="sm"
+                leadingIcon={
+                  viTheme.presetId === 'custom' && viTheme.customHex ? (
+                    <span className="fd-btn-color-dot" style={{ background: previewHex }} aria-hidden="true" />
+                  ) : undefined
+                }
+                onClick={openColorPickerModal}
+              >
+                Pick your own
+              </ViButton>
+              <ViButton
+                variant="secondary"
+                size="sm"
+                disabled={!hasColorChanges}
+                leadingIcon={<ResetGlyph />}
+                onClick={resetColorAdjustments}
+              >
+                Reset
+              </ViButton>
+            </div>
           </div>
 
           <AnimatePresence mode="wait" initial={false}>
             {colorTab === 'brand' && (
-              <motion.div key="color-brand" className="fd-tab-panel" {...TAB_PANEL_MOTION}>
+              <motion.div key="color-themes" className="fd-tab-panel" {...TAB_PANEL_MOTION}>
+                {/* Band 1: Minimal 6-Card Editorial Palette Strip (4 Dark + 2 Light) */}
                 <div className="fd-subcard">
-                  <div className="fd-type-specimen">
-                    <div className="fd-specimen-left">
-                      <span className="fd-eyebrow">Brand Color · {activePresetName}</span>
-                      <div className="fd-specimen-title">
-                        {brandHex ? brandHex.toUpperCase() : 'Monochrome'}
-                      </div>
-                      <p className="fd-specimen-desc">
-                        Updates brand actions and brand-bound components only. Neutral surfaces stay untouched.
-                      </p>
+                  <div className="fd-vi-palette-bar" role="group" aria-label="Vi color palettes">
+                    {VI_THEMES.map((preset) => {
+                      const isActive = viTheme.presetId === preset.id;
+                      const barHex = preset.brandHex ?? (preset.defaultMode === 'light' ? '#0e0e11' : '#fafafa');
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          className={`fd-vi-palette-card${isActive ? ' is-active' : ''}`}
+                          aria-pressed={isActive}
+                          onClick={() => {
+                            onViThemeChange?.({ presetId: preset.id, customHex: viTheme.customHex });
+                            onModeChange?.(preset.defaultMode);
+                            if (preset.brandHex) {
+                              setHexDraft(preset.brandHex);
+                              setHsv(hexToHsv(preset.brandHex));
+                            }
+                          }}
+                        >
+                          <span
+                            className="fd-vi-surface-swatch"
+                            style={{ background: preset.surfacePreview }}
+                            aria-hidden="true"
+                          >
+                            <span
+                              className="fd-vi-swatch-bar"
+                              style={{ background: barHex }}
+                            />
+                          </span>
+                          <span className="fd-vi-palette-meta">
+                            <span className="fd-vi-palette-title">
+                              <strong>{preset.name}</strong>
+                              <span className="fd-vi-mode-tag">
+                                {preset.defaultMode === 'dark' ? 'Dark' : 'Light'}
+                              </span>
+                            </span>
+                            <small>{preset.codeLabel}</small>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-                      <div className="fd-brand-ramp-bar" aria-label="Live brand color scale">
-                        {liveBrandRamp.map((stop) => (
-                          <button
-                            key={stop.step}
-                            type="button"
-                            className="fd-brand-ramp-stop"
-                            style={{ background: stop.hex }}
-                            title={`color/brand-${stop.step} · ${stop.hex}`}
-                            onClick={() => copyValue(stop.hex, `color/brand-${stop.step} · ${stop.hex}`)}
-                          />
-                        ))}
+                {/* Band 2: Minimal 2-Column Palette & Live Integration */}
+                <div className="fd-vi-studio-grid">
+                  <div className="fd-subcard fd-vi-identity-card">
+                    <div className="fd-vi-identity-head">
+                      <div>
+                        <h2>{resolvedTheme.name}</h2>
+                        <p className="fd-vi-identity-desc">{resolvedTheme.description}</p>
                       </div>
+                      <span className="fd-contrast-pill" title="WCAG contrast ratio of label ink on brand fill">
+                        <span
+                          className="fd-contrast-sample"
+                          style={{ background: liveTokens.brand, color: liveTokens.onBrand }}
+                          aria-hidden="true"
+                        >
+                          Aa
+                        </span>
+                        <span>{solidTier} {solidContrast.toFixed(1)}:1</span>
+                      </span>
                     </div>
 
-                    <div className="fd-brand-shifter-right">
-                      <div className="fd-preset-grid is-three">
-                        {BRAND_PRESETS.map((preset) => {
-                          const isActive = normalizeHex(brandHex ?? '') === preset.hex;
-                          return (
-                            <button
-                              key={preset.id}
-                              type="button"
-                              className={`fd-preset-btn${isActive ? ' is-active' : ''}`}
-                              onClick={() => {
-                                onBrandHexChange?.(preset.hex);
-                                setHexDraft(preset.hex);
-                                setHsv(hexToHsv(preset.hex));
-                                onNotify(`Updated brand color to ${preset.label}`);
-                              }}
-                            >
-                              <span
-                                className="fd-preset-dot"
-                                style={{ background: preset.hex }}
-                                aria-hidden="true"
-                              />
-                              <span>{preset.label}</span>
-                            </button>
-                          );
-                        })}
+                    <div className="fd-vi-role-list">
+                      {roleRows.map((rs) => (
+                        <button
+                          key={rs.label}
+                          type="button"
+                          className="fd-vi-role-row"
+                          onClick={() => copyValue(rs.hex, `${rs.token} · ${rs.hex}`)}
+                        >
+                          <span className="fd-vi-role-left">
+                            <span
+                              className="fd-vi-role-dot"
+                              style={{ background: rs.hex }}
+                              aria-hidden="true"
+                            />
+                            <span className="fd-vi-role-text">
+                              <strong>{rs.label}</strong>
+                              <small>{rs.token}</small>
+                            </span>
+                          </span>
+                          <span className="fd-vi-role-hex">{rs.hex.toUpperCase()}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="fd-subcard fd-vi-showcase-card">
+                    <div className="fd-vi-showcase-head">
+                      <h3>Navbar & Components</h3>
+                      <p>Shifts the active navbar and sidebar pills, brand actions, badges, chips, toggles, and progress.</p>
+                    </div>
+
+                    <div className="fd-vi-comp-showcase">
+                      <div className="fd-vi-comp-row">
+                        <ViButton
+                          variant="primary"
+                          size="sm"
+                          onClick={() => onNotify(`Previewed ${resolvedTheme.name} primary action`)}
+                        >
+                          Primary
+                        </ViButton>
+                        <ViButton variant="secondary" size="sm">
+                          Secondary
+                        </ViButton>
+                        <ViButton variant="outline" size="sm">
+                          Outline
+                        </ViButton>
                       </div>
 
-                      <button
-                        type="button"
-                        className="fd-font-upload"
-                        onClick={openColorPickerModal}
-                      >
-                        <span className="fd-font-upload-icon" aria-hidden="true">
-                          {brandHex && !activePreset ? (
-                            <span className="fd-pick-own-swatch" style={{ background: previewHex }} />
-                          ) : (
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4.5a4.5 4.5 0 0 0 0-9H12Z" />
-                              <circle cx="8" cy="11" r="1" fill="currentColor" stroke="none" />
-                              <circle cx="11" cy="7.5" r="1" fill="currentColor" stroke="none" />
-                              <circle cx="15.5" cy="7.5" r="1" fill="currentColor" stroke="none" />
-                            </svg>
-                          )}
-                        </span>
-                        <span className="fd-font-upload-text">
-                          <strong>Pick your own</strong>
-                          <small>
-                            {brandHex && !activePreset
-                              ? `Custom · ${brandHex.toUpperCase()} — click to adjust`
-                              : 'Open color palette map to pick any color'}
-                          </small>
-                        </span>
-                      </button>
+                      <div className="fd-vi-comp-row">
+                        <ViBadge variant="solid" tone="brand" size="sm">
+                          Solid
+                        </ViBadge>
+                        <ViBadge variant="soft" tone="brand" size="sm">
+                          Soft
+                        </ViBadge>
+                        <ViBadge variant="outline" tone="brand" size="sm">
+                          Outline
+                        </ViBadge>
+                        <ViChip
+                          size="sm"
+                          selected={demoChip}
+                          onSelectedChange={setDemoChip}
+                        >
+                          Chip
+                        </ViChip>
+                      </div>
+
+                      <div className="fd-vi-comp-row is-controls">
+                        <ViCheckbox
+                          checked={demoCheck}
+                          onChange={setDemoCheck}
+                          label="Selected"
+                        />
+                        <div className="fd-vi-inline-toggle">
+                          <ViToggle
+                            variant="minimal"
+                            size="sm"
+                            checked={demoToggle}
+                            onChange={setDemoToggle}
+                            aria-label="Minimal brand toggle"
+                          />
+                          <span>Minimal</span>
+                        </div>
+                      </div>
+
+                      <div className="fd-vi-progress-wrap">
+                        <ViProgress
+                          variant="linear"
+                          value={72}
+                          size="md"
+                          label="Progress"
+                          showValue
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
 
+                {/* Band 3: Quiet Connected 50–950 Scale */}
                 <div className="fd-subcard">
-                  <div className="fd-pipeline">
-                    <div className="fd-pipe-step">
-                      <span className="fd-eyebrow">_Primitives</span>
-                      <h3>18 Hue Ramps (50–950)</h3>
-                      <p>Core, Semantic, and Spectrum scales (<code>color/*</code>). Hidden from component binding.</p>
+                  <div className="fd-ramp-card-head">
+                    <div>
+                      <h3>50 – 950 Ramp</h3>
                     </div>
-                    <div className="fd-pipe-step">
-                      <span className="fd-eyebrow">Theme</span>
-                      <h3>Mode-Aware Aliases</h3>
-                      <p>Light and Dark semantic tokens (<code>bg/*</code>, <code>text/*</code>, <code>border/*</code>).</p>
-                    </div>
-                    <div className="fd-pipe-step">
-                      <span className="fd-eyebrow">Components</span>
-                      <h3>Exclusive Consumption</h3>
-                      <p>Buttons, Inputs, Badges, and docs consume Theme tokens with zero overrides.</p>
-                    </div>
+                    <span className="fd-muted">Click any stop to copy</span>
+                  </div>
+                  <div className="fd-brand-ramp-strip" aria-label="Live brand color scale">
+                    {liveBrandRamp.map((stop) => (
+                      <button
+                        key={stop.step}
+                        type="button"
+                        className="fd-brand-ramp-tile"
+                        onClick={() => copyValue(stop.hex, `color/brand-${stop.step} · ${stop.hex}`)}
+                      >
+                        <span className="fd-brand-ramp-stop" style={{ background: stop.hex }} aria-hidden="true" />
+                        <span className="fd-brand-ramp-label">
+                          <strong>{stop.step}</strong>
+                          {stop.step === '500' && <span className="fd-brand-base-dot" aria-hidden="true" />}
+                        </span>
+                        <span>{stop.hex}</span>
+                      </button>
+                    ))}
                   </div>
                 </div>
               </motion.div>
@@ -980,7 +1134,6 @@ export function FoundationsBody({
                 <div className="fd-subcard">
                   <div className="fd-card-head">
                     <div>
-                      <span className="fd-eyebrow">Semantic Token Matrix</span>
                       <h2>Semantic Tokens</h2>
                     </div>
                     <SegmentedControl
@@ -993,7 +1146,7 @@ export function FoundationsBody({
                   </div>
 
                   <AnimatePresence mode="wait" initial={false}>
-                    <motion.div key={semanticFilter} className="fd-type-matrix" {...TAB_PANEL_MOTION}>
+                    <motion.div key={semanticFilter} className="fd-semantic-grid" {...TAB_PANEL_MOTION}>
                       {visibleSemanticGroups.flatMap((group) =>
                         group.tokens.map((t) => {
                           const cssVar = toCssVar(t.name);
@@ -1001,22 +1154,23 @@ export function FoundationsBody({
                             <button
                               key={t.name}
                               type="button"
-                              className="fd-token-row"
+                              className="fd-semantic-card"
                               onClick={() => copyValue(cssVar, t.name)}
                             >
-                              <div className="fd-token-row-left">
-                                <span className="fd-selector-swatch" aria-hidden="true">
+                              <div className="fd-semantic-card-top">
+                                <span className="fd-selector-swatch is-large" aria-hidden="true">
                                   <span style={{ background: t.light }} />
                                   <span style={{ background: t.dark }} />
                                 </span>
-                                <span className="fd-token-row-text">
-                                  <strong>{t.name}</strong>
-                                  <small>{t.note}</small>
-                                </span>
-                              </div>
-                              <div className="fd-token-row-right">
-                                <span className="fd-mono-spec">L {t.light} · D {t.dark}</span>
                                 <span className="fd-pill">{cssVar}</span>
+                              </div>
+                              <div className="fd-semantic-card-body">
+                                <strong>{t.name}</strong>
+                                <small>{t.note}</small>
+                              </div>
+                              <div className="fd-semantic-card-hex">
+                                <span>L {t.light}</span>
+                                <span>D {t.dark}</span>
                               </div>
                             </button>
                           );
@@ -1033,7 +1187,6 @@ export function FoundationsBody({
                 <div className="fd-subcard">
                   <div className="fd-card-head">
                     <div>
-                      <span className="fd-eyebrow">Color Primitives · Figma _Primitives</span>
                       <h2>All 18 Color Scales</h2>
                     </div>
                     <SegmentedControl
@@ -1056,13 +1209,14 @@ export function FoundationsBody({
                             </div>
                             <span className="fd-muted">{ramp.stops.length} steps · 50–950</span>
                           </div>
-                          <div className="fd-ramp-strip">
+                          <div className="fd-ramp-continuous">
                             {ramp.stops.map((stop) => (
                               <button
                                 key={`${ramp.name}-${stop.step}`}
                                 type="button"
-                                className="fd-ramp-chip"
+                                className="fd-ramp-seg"
                                 onClick={() => copyValue(stop.hex, `color/${ramp.name}-${stop.step} · ${stop.hex}`)}
+                                title={`color/${ramp.name}-${stop.step} · ${stop.hex}`}
                               >
                                 <span className="fd-ramp-color" style={{ background: stop.hex }} aria-hidden="true" />
                                 <strong>{stop.step}</strong>
@@ -1203,7 +1357,7 @@ export function FoundationsBody({
                     const valid = normalizeHex(val);
                     if (valid) {
                       setHsv(hexToHsv(valid));
-                      onBrandHexChange?.(valid);
+                      onViThemeChange?.({ presetId: 'custom', customHex: valid });
                     }
                   }}
                 />
@@ -1214,14 +1368,13 @@ export function FoundationsBody({
                   variant="ghost"
                   size="sm"
                   onClick={() => {
-                    onBrandHexChange?.(null);
+                    onViThemeChange?.({ presetId: 'vi-mono', customHex: null });
                     setHexDraft('#6366f1');
                     setHsv(hexToHsv('#6366f1'));
-                    onNotify('Reset to default Monochrome brand');
                     closeColorPickerModal();
                   }}
                 >
-                  Monochrome
+                  Reset to Vi Mono
                 </ViButton>
                 <ViButton
                   variant="primary"
@@ -1291,9 +1444,6 @@ export function FoundationsBody({
           <div className="fd-subcard">
             <div className="fd-type-specimen">
             <div className="fd-specimen-left">
-              <span className="fd-eyebrow">
-                {activeFontName} · {activeUploaded ? 'Uploaded Font' : 'Primary Sans'}
-              </span>
               <div
                 className="fd-specimen-hero"
                 style={{ fontFamily: activeFontStack, fontWeight: typeWeight }}
@@ -1399,7 +1549,6 @@ export function FoundationsBody({
           <div className="fd-subcard">
             <div className="fd-card-head">
               <div>
-                <span className="fd-eyebrow">Type Scale Matrix · {activeFontName}</span>
                 <h2>Scale Tiers</h2>
               </div>
               <span className="fd-pill">{activeFontName}</span>
@@ -1521,7 +1670,6 @@ export function FoundationsBody({
               <div className="fd-subcard">
                 <div className="fd-card-head">
                   <div>
-                    <span className="fd-eyebrow">4px Geometric Rhythm</span>
                     <h2>Spacing Scale</h2>
                   </div>
                   <SegmentedControl
@@ -1595,17 +1743,14 @@ export function FoundationsBody({
               <div className="fd-subcard">
                 <div className="fd-pipeline">
                   <div className="fd-pipe-step">
-                    <span className="fd-eyebrow">Base Unit</span>
                     <h3>4px Geometric Rhythm</h3>
                     <p>0.25rem core step with 2px, 6px, and 10px optical micro-steps for dense badges, toggles, and controls.</p>
                   </div>
                   <div className="fd-pipe-step">
-                    <span className="fd-eyebrow">Live Tokens</span>
                     <h3>42 Structured Variables</h3>
                     <p>19 raw primitives (<code>unit/*</code>), 7 semantic roles (<code>space/xs–3xl</code>), 14 utilities, and 2 containers.</p>
                   </div>
                   <div className="fd-pipe-step">
-                    <span className="fd-eyebrow">Strict Rule</span>
                     <h3>2:1 Padding Ratio (min 4px)</h3>
                     <p>Horizontal padding is strictly 2× vertical padding on all buttons, pills, tabs, inputs, and badges (4/8, 6/12, 8/16, 10/20, 12/24, 16/32), with a 4px vertical floor.</p>
                   </div>
@@ -1619,7 +1764,6 @@ export function FoundationsBody({
               <div className="fd-subcard">
                 <div className="fd-concentric-card">
                   <div className="fd-concentric-controls">
-                    <span className="fd-eyebrow">Concentric Math</span>
                     <h2>Outer = Inner + Padding</h2>
                     <p>
                       Match nested border radii mathematically so cards, docks, modals, and buttons never look pinched.
@@ -1701,7 +1845,6 @@ export function FoundationsBody({
               <div className="fd-subcard">
                 <div className="fd-card-head">
                   <div>
-                    <span className="fd-eyebrow">Radius Tokens</span>
                     <h2>Corner Scale</h2>
                   </div>
                   <SegmentedControl
@@ -1746,10 +1889,10 @@ export function FoundationsBody({
                     <div key={g.id} className="fd-grid-item">
                       <div className="fd-card-head">
                         <div>
-                          <span className="fd-eyebrow">{g.viewport}</span>
                           <h2>{g.name}</h2>
                         </div>
                         <div className="fd-grid-meta">
+                          <span>{g.viewport}</span>
                           <span>{g.token}</span>
                           <span>{g.columns} cols</span>
                           <span>Gutter {g.gutter}</span>

@@ -31,7 +31,7 @@
   align-items: center;
   flex-shrink: 0;
   box-sizing: border-box;
-  --vi-tg-pad: var(--space-2, 2px);
+  --vi-tg-pad: 3px;
   border: 0;
   padding: var(--vi-tg-pad);
   border-radius: var(--vi-tg-radius);
@@ -76,14 +76,14 @@
 }
 
 /* Sizes (identical outer box across Filled & Minimal) */
-.vi-toggle--sm { width: 40px; height: 18px; }
-.vi-toggle--md { width: 48px; height: 22px; }
+.vi-toggle--sm { width: 42px; height: 20px; }
+.vi-toggle--md { width: 50px; height: 24px; }
 .vi-toggle--lg { width: 58px; height: 26px; }
 
 /* Safe base elongated pill-thumb defaults */
 .vi-toggle--sm .vi-toggle-thumb { width: 22px; height: 14px; }
 .vi-toggle--md .vi-toggle-thumb { width: 26px; height: 18px; }
-.vi-toggle--lg .vi-toggle-thumb { width: 32px; height: 22px; }
+.vi-toggle--lg .vi-toggle-thumb { width: 30px; height: 20px; }
 
 /* Focus ring */
 .vi-toggle:focus-visible {
@@ -103,7 +103,7 @@
 /* Concentric thumb */
 .vi-toggle-thumb {
   display: block;
-  border-radius: clamp(0px, calc(var(--vi-tg-radius) - var(--vi-tg-pad, 2px)), 9999px);
+  border-radius: clamp(0px, calc(var(--vi-tg-radius) - var(--vi-tg-pad, 3px)), 9999px);
   corner-shape: var(--vi-corner-shape, round);
   background: var(--vi-tg-thumb-off);
   box-sizing: border-box;
@@ -117,16 +117,15 @@
 }
 
 /* ==========================================================================
-   Style: Filled (solid track, tight 2px inset, large thumb)
+   Style: Filled (solid track, clean 3px inset, pill thumb)
    ========================================================================== */
 .vi-toggle--filled {
-  --vi-tg-pad: var(--space-2, 2px);
   background: var(--vi-tg-bg-tertiary);
 }
 
 .vi-toggle--filled.vi-toggle--sm .vi-toggle-thumb { width: 22px; height: 14px; }
 .vi-toggle--filled.vi-toggle--md .vi-toggle-thumb { width: 26px; height: 18px; }
-.vi-toggle--filled.vi-toggle--lg .vi-toggle-thumb { width: 32px; height: 22px; }
+.vi-toggle--filled.vi-toggle--lg .vi-toggle-thumb { width: 30px; height: 20px; }
 
 .vi-toggle--filled .vi-toggle-thumb {
   background: var(--vi-tg-thumb-off);
@@ -159,10 +158,9 @@
 }
 
 /* ==========================================================================
-   Style: Minimal (borderless recessed neutral track, brand-color pill thumb)
+   Style: Minimal (borderless recessed track, brand-color checked background)
    ========================================================================== */
 .vi-toggle--minimal {
-  --vi-tg-pad: var(--space-2, 2px);
   padding: var(--vi-tg-pad);
   border: 0;
   background: #1f1f25;
@@ -171,7 +169,7 @@
 
 .vi-toggle--minimal.vi-toggle--sm .vi-toggle-thumb { width: 22px; height: 14px; }
 .vi-toggle--minimal.vi-toggle--md .vi-toggle-thumb { width: 26px; height: 18px; }
-.vi-toggle--minimal.vi-toggle--lg .vi-toggle-thumb { width: 32px; height: 22px; }
+.vi-toggle--minimal.vi-toggle--lg .vi-toggle-thumb { width: 30px; height: 20px; }
 
 .vi-toggle--minimal .vi-toggle-thumb {
   background: #52525b;
@@ -187,20 +185,20 @@
 }
 
 .vi-toggle--minimal[data-checked='true'] {
-  background: #272730;
+  background: var(--vi-brand-solid, #272730);
   transition-duration: var(--vi-dur-enter);
 }
 
 .vi-toggle--minimal[data-checked='true'] .vi-toggle-thumb {
-  background: #fafafa;
+  background: var(--vi-brand-on-solid, #fafafa);
 }
 
 .vi-toggle--minimal[data-checked='true']:hover:not(:disabled) {
-  background: #30303b;
+  background: var(--vi-brand-hover, #30303b);
 }
 
 .vi-toggle--minimal[data-checked='true']:hover:not(:disabled) .vi-toggle-thumb {
-  background: #ffffff;
+  background: var(--vi-brand-on-solid, #ffffff);
 }
 
 .vi-toggle--minimal:disabled {
@@ -228,19 +226,19 @@
 }
 
 [data-theme='light'] .vi-toggle--minimal[data-checked='true'] {
-  background: #e4e4ec;
+  background: var(--vi-brand-solid, #e4e4ec);
 }
 
 [data-theme='light'] .vi-toggle--minimal[data-checked='true'] .vi-toggle-thumb {
-  background: #0e0e11;
+  background: var(--vi-brand-on-solid, #0e0e11);
 }
 
 [data-theme='light'] .vi-toggle--minimal[data-checked='true']:hover:not(:disabled) {
-  background: #dadbe6;
+  background: var(--vi-brand-hover, #dadbe6);
 }
 
 [data-theme='light'] .vi-toggle--minimal[data-checked='true']:hover:not(:disabled) .vi-toggle-thumb {
-  background: #26262a;
+  background: var(--vi-brand-on-solid, #26262a);
 }
 
 [data-theme='light'] .vi-toggle--minimal:disabled {

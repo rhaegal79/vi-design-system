@@ -18,7 +18,8 @@ export type DocPage =
   | 'avatars'
   | 'dropdowns'
   | 'scroll-fields'
-  | 'snackbars-toasts';
+  | 'snackbars-toasts'
+  | 'tables';
 
 export interface ComponentSubNavProps {
   page: DocPage;

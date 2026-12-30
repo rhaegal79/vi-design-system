@@ -22,6 +22,7 @@ export interface ViCheckboxProps {
   disabled?: boolean;
   id?: string;
   name?: string;
+  'aria-label'?: string;
   className?: string;
 }
 
@@ -40,6 +41,7 @@ export function ViCheckbox({
   disabled = false,
   id,
   name,
+  'aria-label': ariaLabel,
   className = ''
 }: ViCheckboxProps) {
   const autoId = useId();
@@ -91,6 +93,7 @@ export function ViCheckbox({
         checked={isChecked}
         onChange={handleChange}
         disabled={disabled}
+        aria-label={ariaLabel}
         aria-invalid={error || undefined}
         className="vi-sel-native"
       />

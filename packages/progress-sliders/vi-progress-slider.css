@@ -17,7 +17,7 @@
   --vi-ps-border-focus: #a1a1aa;
   --vi-ps-border-disabled: #27272a;
 
-  --vi-ps-fill-default: #fafafa;
+  --vi-ps-fill-default: var(--vi-brand-solid, #fafafa);
   --vi-ps-fill-success: #47cd89;
   --vi-ps-fill-warning: #fdb022;
   --vi-ps-fill-danger: #f97066;
@@ -51,7 +51,7 @@
   --vi-ps-border-focus: #52525b;
   --vi-ps-border-disabled: #e4e4e7;
 
-  --vi-ps-fill-default: #0e0e11;
+  --vi-ps-fill-default: var(--vi-brand-solid, #0e0e11);
   --vi-ps-fill-success: #079455;
   --vi-ps-fill-warning: #dc6803;
   --vi-ps-fill-danger: #d92d20;
