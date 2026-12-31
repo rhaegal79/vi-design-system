@@ -18,7 +18,7 @@ const PORTFOLIO_URL = 'https://itsarsham.com';
 const VIBE_PROMPT = `Use the Vi Design System conventions:
 - Typography: Satoshi only (no Inter/Roboto fallback styling).
 - Surfaces: Pure monochrome palette (#0A0A0A / #111111 / #1F1F1F dark, #F5F5F7 / #FFFFFF / #E6E6EA light).
-- Corners: Enforce Outer Radius = Inner Radius + Padding across nested containers (0..48/full scale with optional squircle smoothing).
+- Corners: Enforce Outer Radius = Inner Radius + Padding across nested containers (0..48/full scale with optional Figma 60% iOS squircle corner smoothing: cornerSmoothing: 0.6; CSS corner-shape: superellipse(1.35) with 1.22x optical radius compensation; circles & full pills stay circular).
 - Motion: 220ms enter, 140ms exit, cubic-bezier(0.2, 0.8, 0.2, 1), staggered backdrop (0ms) -> container (40ms) -> content (80ms).
 - Icons: Use Vi Icons on a 24x24 optical grid with live 1.0-2.0px stroke and SVG <mask> cutouts for filled variants.`;
 
@@ -135,7 +135,7 @@ export function SitePageView({
         <motion.section className="site-bento-grid" variants={PAGE_CONTAINER}>
           <div className="site-card">
             <h3>Nested Radius Math</h3>
-            <p>Full scale from 0 to 48 and pill (`full`), enforcing Outer = Inner + Padding with optional squircle corner smoothing.</p>
+            <p>Full scale from 0 to 48 and pill (`full`), enforcing Outer = Inner + Padding with optional Figma 60% iOS squircle corner smoothing.</p>
           </div>
           <div className="site-card">
             <h3>Monochrome Variable Tokens</h3>
@@ -158,7 +158,7 @@ export function SitePageView({
       },
       {
         title: 'Nested Radius & Squircles',
-        desc: 'Full 0..48 and pill scale enforcing Outer = Inner + Padding across nested containers, with optional squircle corner smoothing.'
+        desc: 'Full 0..48 and pill scale enforcing Outer = Inner + Padding across nested containers, with optional Figma 60% iOS squircle corner smoothing.'
       },
       {
         title: '6-Framework Live Export',

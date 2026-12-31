@@ -8,7 +8,13 @@ import { ViCheckbox } from '../../packages/selection';
 import { ViChip } from '../../packages/tags-chips';
 import { ViToggle } from '../../packages/toggles';
 import { SegmentedControl } from './SegmentedControl';
-import { FigmaLibraryButton, RADIUS_STEPS } from './docShared';
+import {
+  FIGMA_SQUIRCLE_SCALE,
+  FIGMA_SQUIRCLE_SHAPE,
+  FigmaLibraryButton,
+  RADIUS_STEPS,
+  supportsSuperellipse
+} from './docShared';
 import {
   VI_THEMES,
   computeThemeTokens,
@@ -51,8 +57,8 @@ const SPACING_VIEW_OPTIONS: { value: 'scale' | 'ratio'; label: string }[] = [
   { value: 'ratio', label: '2:1 Padding Pairs' }
 ];
 const RADIUS_STYLE_OPTIONS: { value: 'round' | 'squircle'; label: string }[] = [
-  { value: 'round', label: 'Round' },
-  { value: 'squircle', label: 'Squircle' }
+  { value: 'round', label: '0% Round' },
+  { value: 'squircle', label: '60% iOS Squircle' }
 ];
 
 const FIGMA_COLORS_URL =
@@ -1598,7 +1604,8 @@ export function FoundationsBody({
 
   // spacing-radius-grids
   const outerRadius = innerRadius + padSize;
-  const cornerStyle = squircle ? 'squircle' : 'round';
+  const cornerStyle = squircle ? FIGMA_SQUIRCLE_SHAPE : 'round';
+  const radiusScale = squircle && supportsSuperellipse() ? FIGMA_SQUIRCLE_SCALE : 1;
   const hasRadiusChanges = innerRadius !== 12 || padSize !== 16 || squircle;
   const hasSrgChanges = spacingMatrixView !== 'scale' || hasRadiusChanges;
 
@@ -1810,7 +1817,7 @@ export function FoundationsBody({
                         size="md"
                         checked={squircle}
                         onChange={setSquircle}
-                        label="Squircle smoothing"
+                        label="60% iOS corner smoothing (Figma)"
                       />
                     </div>
                   </div>
@@ -1821,7 +1828,7 @@ export function FoundationsBody({
                       style={
                         {
                           padding: `${padSize}px`,
-                          borderRadius: `${outerRadius}px`,
+                          borderRadius: `${+(outerRadius * radiusScale).toFixed(2)}px`,
                           cornerShape: cornerStyle
                         } as React.CSSProperties
                       }
@@ -1830,7 +1837,7 @@ export function FoundationsBody({
                         className="fd-inner-box"
                         style={
                           {
-                            borderRadius: `${innerRadius}px`,
+                            borderRadius: `${+(innerRadius * radiusScale).toFixed(2)}px`,
                             cornerShape: cornerStyle
                           } as React.CSSProperties
                         }
@@ -1864,10 +1871,15 @@ export function FoundationsBody({
                         <span
                           className="fd-radius-swatch"
                           style={
-                            {
-                              borderRadius: step.value >= 9999 ? '9999px' : `${Math.min(step.value, 24)}px`,
-                              cornerShape: cornerStyle
-                            } as React.CSSProperties
+                            step.value >= 9999
+                              ? ({
+                                  borderRadius: '9999px',
+                                  cornerShape: 'round'
+                                } as React.CSSProperties)
+                              : ({
+                                  borderRadius: `${+(Math.min(step.value, 24) * radiusScale).toFixed(2)}px`,
+                                  cornerShape: cornerStyle
+                                } as React.CSSProperties)
                           }
                           aria-hidden="true"
                         />

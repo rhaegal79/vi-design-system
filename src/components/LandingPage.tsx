@@ -4,6 +4,7 @@ import { ViButton, type ButtonStyle } from '../../packages/react/ViButton';
 import { createViLayerVariants } from '../../packages/motion';
 import { SegmentedControl } from './SegmentedControl';
 import { ComponentFooter } from './ComponentFooter';
+import { radiusStageStyle } from './docShared';
 import type { SiteSection } from './SiteHeader';
 import type { DocPage } from './ComponentHeader';
 import { DARK_MONO_SOCIAL_BRANDS, scopeSvgIds } from '../icons/data/collections';
@@ -178,11 +179,7 @@ export function LandingPage({
   );
 
   const previewRadiusStyle = useMemo(
-    () =>
-      ({
-        '--vi-radius-default': btnRadius >= 9999 ? '9999px' : `${btnRadius}px`,
-        '--vi-corner-shape': btnSquircle ? 'squircle' : 'round'
-      }) as React.CSSProperties,
+    () => radiusStageStyle(btnRadius, btnSquircle, 48),
     [btnRadius, btnSquircle]
   );
 

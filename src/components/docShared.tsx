@@ -47,16 +47,112 @@ export function getRadiusStepIndex(radius: number): number {
   return bestIdx;
 }
 
-/** Fixed-topology Lamé superellipse corner arc (|x|^n + |y|^n = r^n: n=2 circular, n=4 squircle) */
+export const FIGMA_CORNER_SMOOTHING = 0.6;
+export const FIGMA_SQUIRCLE_SHAPE = 'superellipse(1.35)';
+export const FIGMA_SQUIRCLE_SCALE = 1.22;
+
+export function supportsSuperellipse(): boolean {
+  return (
+    typeof CSS !== 'undefined' &&
+    typeof CSS.supports === 'function' &&
+    CSS.supports('corner-shape', FIGMA_SQUIRCLE_SHAPE)
+  );
+}
+
+/** Exact Figma 60% iOS cubic-Bézier + circular arc corner params (s = cornerSmoothing) */
+function computeFigmaCornerParams(r: number, s: number, maxP: number) {
+  const p = Math.min((1 + s) * r, maxP);
+  const effS = r > 0 ? Math.max(0, p / r - 1) : 0;
+  const angleAlpha = (45 * effS * Math.PI) / 180;
+  const angleBeta = (90 * (1 - effS) * Math.PI) / 180;
+  const p3p4 = r * Math.tan(angleAlpha / 2);
+  const circLen = Math.sin(angleBeta / 2) * r * Math.SQRT2;
+  const c = p3p4 * Math.cos(angleAlpha);
+  const d = c * Math.tan(angleAlpha);
+  const b = (p - circLen - c - d) / 3;
+  const a = 2 * b;
+  return { p, a, b, c, d };
+}
+
+function sampleCubic(
+  p0: [number, number],
+  p1: [number, number],
+  p2: [number, number],
+  p3: [number, number],
+  t: number
+): [number, number] {
+  const mt = 1 - t;
+  return [
+    mt * mt * mt * p0[0] + 3 * mt * mt * t * p1[0] + 3 * mt * t * t * p2[0] + t * t * t * p3[0],
+    mt * mt * mt * p0[1] + 3 * mt * mt * t * p1[1] + 3 * mt * t * t * p2[1] + t * t * t * p3[1]
+  ];
+}
+
+/**
+ * Fixed-topology (17-point) corner arc path matching Figma's 60% iOS continuous corner smoothing
+ * (s=0.6: cubic Bézier + central circular arc + symmetric cubic Bézier) vs 0% circular arc.
+ */
 export function buildCornerPath(r: number, squircle: boolean): string {
-  const p = squircle ? 0.5 : 1;
-  const segments = 16;
+  const ox = 4;
+  const oy = 4;
   const pts: string[] = [];
-  for (let k = 0; k <= segments; k++) {
-    const t = (k / segments) * (Math.PI / 2);
-    const x = 4 + r * (1 - Math.pow(Math.cos(t), p));
-    const y = 4 + r * (1 - Math.pow(Math.sin(t), p));
-    pts.push(`L ${x.toFixed(2)} ${y.toFixed(2)}`);
+
+  if (!squircle || r <= 0) {
+    const segments = 16;
+    for (let k = 0; k <= segments; k++) {
+      const t = (k / segments) * (Math.PI / 2);
+      const x = ox + r * (1 - Math.cos(t));
+      const y = oy + r * (1 - Math.sin(t));
+      pts.push(`L ${x.toFixed(2)} ${y.toFixed(2)}`);
+    }
+    return `M 4 16 ${pts.join(' ')} L 16 4`;
+  }
+
+  const { p, a, b, c, d } = computeFigmaCornerParams(r, FIGMA_CORNER_SMOOTHING, 12);
+  const effS = r > 0 ? Math.max(0, p / r - 1) : 0;
+  // When p clamps to maxP (e.g. Full/Pill glyphR = 12), zero smoothing fits — draw a clean circular arc (just like Figma)
+  if (effS <= 0.001) {
+    const segments = 16;
+    for (let k = 0; k <= segments; k++) {
+      const t = (k / segments) * (Math.PI / 2);
+      const x = ox + r * (1 - Math.cos(t));
+      const y = oy + r * (1 - Math.sin(t));
+      pts.push(`L ${x.toFixed(2)} ${y.toFixed(2)}`);
+    }
+    return `M 4 16 ${pts.join(' ')} L 16 4`;
+  }
+
+  // Entry cubic Bézier (from vertical edge inward to circular arc start)
+  const b1p0: [number, number] = [0, p];
+  const b1p1: [number, number] = [0, p - a];
+  const b1p2: [number, number] = [0, p - a - b];
+  const b1p3: [number, number] = [d, p - a - b - c];
+  // Exit cubic Bézier (from circular arc end to horizontal edge)
+  const b2p0: [number, number] = [p - a - b - c, d];
+  const b2p1: [number, number] = [p - a - b, 0];
+  const b2p2: [number, number] = [p - a, 0];
+  const b2p3: [number, number] = [p, 0];
+
+  // Normalize both angles into [-π, -π/2] so atan2 never wraps across +π/-π
+  let a1 = Math.atan2(b1p3[1] - r, b1p3[0] - r);
+  let a2 = Math.atan2(b2p0[1] - r, b2p0[0] - r);
+  if (a1 > 0) a1 -= Math.PI * 2;
+  if (a2 > 0) a2 -= Math.PI * 2;
+
+  // 5 points on Bézier 1 + 6 points on circular arc + 6 points on Bézier 2 = 17 points
+  for (let i = 0; i < 5; i++) {
+    const [px, py] = sampleCubic(b1p0, b1p1, b1p2, b1p3, i / 5);
+    pts.push(`L ${(ox + px).toFixed(2)} ${(oy + py).toFixed(2)}`);
+  }
+  for (let i = 0; i <= 5; i++) {
+    const ang = a1 + (i / 5) * (a2 - a1);
+    const px = r + r * Math.cos(ang);
+    const py = r + r * Math.sin(ang);
+    pts.push(`L ${(ox + px).toFixed(2)} ${(oy + py).toFixed(2)}`);
+  }
+  for (let i = 1; i <= 6; i++) {
+    const [px, py] = sampleCubic(b2p0, b2p1, b2p2, b2p3, i / 6);
+    pts.push(`L ${(ox + px).toFixed(2)} ${(oy + py).toFixed(2)}`);
   }
   return `M 4 16 ${pts.join(' ')} L 16 4`;
 }
@@ -98,17 +194,32 @@ export function RadiusGlyph({ value, squircle = false }: { value: number; squirc
 }
 
 export function SquircleGlyph({ size = 13 }: { size?: number }) {
-  // Closed Lamé quartic superellipse (|x|^4 + |y|^4 = r^4)
-  const pts: string[] = [];
-  const total = 24;
-  for (let i = 0; i < total; i++) {
-    const a = (i / total) * Math.PI * 2;
-    const c = Math.cos(a);
-    const s = Math.sin(a);
-    const x = 10 + Math.sign(c) * Math.pow(Math.abs(c), 0.5) * 6.8;
-    const y = 10 + Math.sign(s) * Math.pow(Math.abs(s), 0.5) * 6.8;
-    pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`);
-  }
+  // Exact closed Figma 60% iOS continuous-curvature squircle (14×14 centered in 20×20, r=4.2, s=0.6)
+  const side = 14;
+  const o = (20 - side) / 2;
+  const r = 4.2;
+  const { p, a, b, c, d } = computeFigmaCornerParams(r, FIGMA_CORNER_SMOOTHING, side / 2);
+  const f = (n: number) => n.toFixed(2);
+  const path = [
+    `M ${f(o + p)} ${f(o)}`,
+    `L ${f(o + side - p)} ${f(o)}`,
+    `C ${f(o + side - (p - a))} ${f(o)} ${f(o + side - (p - a - b))} ${f(o)} ${f(o + side - (p - a - b - c))} ${f(o + d)}`,
+    `A ${f(r)} ${f(r)} 0 0 1 ${f(o + side - d)} ${f(o + p - a - b - c)}`,
+    `C ${f(o + side)} ${f(o + p - a - b)} ${f(o + side)} ${f(o + p - a)} ${f(o + side)} ${f(o + p)}`,
+    `L ${f(o + side)} ${f(o + side - p)}`,
+    `C ${f(o + side)} ${f(o + side - (p - a))} ${f(o + side)} ${f(o + side - (p - a - b))} ${f(o + side - d)} ${f(o + side - (p - a - b - c))}`,
+    `A ${f(r)} ${f(r)} 0 0 1 ${f(o + side - (p - a - b - c))} ${f(o + side - d)}`,
+    `C ${f(o + side - (p - a - b))} ${f(o + side)} ${f(o + side - (p - a))} ${f(o + side)} ${f(o + side - p)} ${f(o + side)}`,
+    `L ${f(o + p)} ${f(o + side)}`,
+    `C ${f(o + p - a)} ${f(o + side)} ${f(o + p - a - b)} ${f(o + side)} ${f(o + p - a - b - c)} ${f(o + side - d)}`,
+    `A ${f(r)} ${f(r)} 0 0 1 ${f(o + d)} ${f(o + side - (p - a - b - c))}`,
+    `C ${f(o)} ${f(o + side - (p - a - b))} ${f(o)} ${f(o + side - (p - a))} ${f(o)} ${f(o + side - p)}`,
+    `L ${f(o)} ${f(o + p)}`,
+    `C ${f(o)} ${f(o + p - a)} ${f(o)} ${f(o + p - a - b)} ${f(o + d)} ${f(o + p - a - b - c)}`,
+    `A ${f(r)} ${f(r)} 0 0 1 ${f(o + p - a - b - c)} ${f(o + d)}`,
+    `C ${f(o + p - a - b)} ${f(o)} ${f(o + p - a)} ${f(o)} ${f(o + p)} ${f(o)}`,
+    'Z'
+  ].join(' ');
   return (
     <svg
       width={size}
@@ -120,26 +231,38 @@ export function SquircleGlyph({ size = 13 }: { size?: number }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d={`${pts.join(' ')} Z`} />
+      <path d={path} />
     </svg>
   );
 }
 
 export function radiusStageStyle(radius: number, squircle: boolean, fullClampPx?: number): CSSProperties {
-  const val = radius === 9999 ? (fullClampPx ? `${fullClampPx}px` : '9999px') : `${radius}px`;
+  const isPillOrZero = radius <= 0 || radius >= 9999;
+  if (squircle && !isPillOrZero) {
+    const scale = supportsSuperellipse() ? FIGMA_SQUIRCLE_SCALE : 1;
+    const val = `${+(radius * scale).toFixed(2)}px`;
+    return {
+      '--vi-radius-default': val,
+      '--radius-default': val,
+      '--vi-corner-shape': FIGMA_SQUIRCLE_SHAPE,
+      '--vi-radius-scale': String(scale)
+    } as CSSProperties;
+  }
+  const val = radius >= 9999 ? (fullClampPx ? `${fullClampPx}px` : '9999px') : `${radius}px`;
   return {
     '--vi-radius-default': val,
     '--radius-default': val,
-    '--vi-corner-shape': squircle ? 'squircle' : 'round'
+    '--vi-corner-shape': 'round',
+    '--vi-radius-scale': '1'
   } as CSSProperties;
 }
 
 export function applySquircleToSnippet(code: string, tab: FrameworkTab, squircle: boolean): string {
   if (!squircle) return code;
-  if (tab === 'vanilla' || tab === 'vue') {
-    return `<!-- Set --vi-corner-shape: squircle (CSS corner-shape: squircle · Lamé n=4: |x|⁴ + |y|⁴ = r⁴) -->\n${code}`;
-  }
-  return `// Set --vi-corner-shape: squircle (CSS corner-shape: squircle · Lamé n=4: |x|⁴ + |y|⁴ = r⁴)\n${code}`;
+  const isMarkup = tab === 'vanilla' || tab === 'vue';
+  const note =
+    'Set --vi-corner-shape: superellipse(1.35); --vi-radius-scale: 1.22; (Figma 60% iOS corner smoothing)';
+  return isMarkup ? `<!-- ${note} -->\n${code}` : `// ${note}\n${code}`;
 }
 
 export function RadiusControl({
@@ -189,7 +312,7 @@ export function RadiusControl({
           className={`squircle-trigger${squircle ? ' active' : ''}`}
           aria-pressed={squircle}
           disabled={disabled}
-          title="Toggle Lamé quartic squircle (|x|⁴ + |y|⁴ = r⁴ · CSS corner-shape: squircle)"
+          title="Toggle Figma 60% iOS corner smoothing (cornerSmoothing: 0.6 · CSS superellipse(1.35) + 1.22× radius)"
           onClick={() => onSquircleChange(!squircle)}
         >
           <SquircleGlyph size={12} />

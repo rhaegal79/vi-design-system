@@ -512,11 +512,26 @@ body {
 .tb-resizable-wrap[data-squircle='true'] *,
 .tb-resizable-wrap[data-squircle='true'] *::before,
 .tb-resizable-wrap[data-squircle='true'] *::after {
-  corner-shape: squircle;
+  corner-shape: var(--vi-corner-shape, round);
 }
 
 .sandbox-stage[data-squircle='true'] .vi-badge__dot,
 .sandbox-stage[data-squircle='true'] .vi-avatar-status,
+.sandbox-stage[data-squircle='true'] .vi-avatar--circle,
+.sandbox-stage[data-squircle='true'] .vi-radio-ring,
+.sandbox-stage[data-squircle='true'] .vi-radio-dot,
+.sandbox-stage[data-squircle='true'] .vi-dd-radio,
+.sandbox-stage[data-squircle='true'] .vi-dd-radio-dot,
+.sandbox-stage[data-squircle='true'] .vi-dd-dot,
+.sandbox-stage[data-squircle='true'] .vi-otp-dot,
+.sandbox-stage[data-squircle='true'] .vi-tc-dot,
+.sandbox-stage[data-squircle='true'] .vi-toggle,
+.sandbox-stage[data-squircle='true'] .vi-toggle-thumb,
+.sandbox-stage[data-squircle='true'] .vi-progress-track,
+.sandbox-stage[data-squircle='true'] .vi-progress-fill,
+.sandbox-stage[data-squircle='true'] .vi-slider-track,
+.sandbox-stage[data-squircle='true'] .vi-slider-inner,
+.sandbox-stage[data-squircle='true'] .vi-slider-range,
 .sandbox-stage[data-squircle='true'] .vi-slider-grip,
 .sandbox-stage[data-squircle='true'] .vi-slider-tick,
 .sandbox-stage[data-squircle='true'] .manip-radius-dot,
